@@ -4,17 +4,20 @@
 
 1. **Converge.** Write the task folder to `.specify/feature.json`, then run `speckit-converge` with: `Run no build, lint, typecheck or test.` It compares the code with `spec.md`, `plan.md` and `tasks.md` and adds the missing work to `tasks.md` as new tasks. It writes no code.
 2. **Review per scope**, started right after converge: one fresh **reviewer** per changed scope (`roles.md` → Scope), all at once. Never the instance that wrote the code.
-3. **Cross-app check** (main agent; a reviewer sees only its own scope):
+3. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (`roles.md` → Reviewer):
    - Shared contracts match on both sides and match `contracts/`: fields, types, names.
    - Names that cross apps (queues, topics, events, routes, permissions) match and follow the guide's naming rules.
    - Env vars and config flow through every layer that needs them.
    - The profile's `Cross-app checks`.
-   - Every FR-### and SC-### in `spec.md` has code and a test behind it (`tasks.md` cites them).
+   - Every FR-### and SC-### in `spec.md` has code and a test behind it (`tasks.md` cites them). No code → `requirement`; code but no test → `standard`.
    - Every `(rule: …)` answer in `spec.md` → Clarifications still holds in the code, and the plan's Constitution Check still passes.
-4. **Collect all findings first**: the new converge tasks and the reviewers' findings. Drop the ones that are wrong, and say why. Remove a dropped converge task from `tasks.md`.
-5. **Fix in one batch.** Send each scope's confirmed findings and new tasks to its owner, `MODE: fix`, all at once. New converge tasks are done with the `speckit-implement` skill, for those task ids only; a new `[TEST]` task is written, not run.
-6. **Re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
-7. Report: findings per scope, fixed or dropped, with the reason.
+4. **Collect all findings first**: the new converge tasks and the reviewers' findings. Drop the ones that are wrong, and say why. Remove a dropped converge task from `tasks.md`. A converge task that only adds a test is `standard`; one that adds or changes behavior is `requirement`.
+5. **Fix every `standard` finding and task in one batch**, without asking. Send each scope's findings and tasks to its owner, `MODE: fix`, all at once. Converge tasks are done with the `speckit-implement` skill, for those task ids only; a new `[TEST]` task is written, not run. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
+6. **Tell the user every `requirement` finding and task. Fix none of them yet.** One numbered list: the finding or task id, file:line, what `spec.md` says, what the code does, the fix you suggest. Wait for an answer to each:
+   - Fix → its owner, `MODE: fix` (converge tasks through `speckit-implement`), then a fresh re-review of that part.
+   - The spec changes → Phase 1 for that part (update `spec.md`, `plan.md`, `tasks.md`), then back here.
+   - Keep as is → remove its converge task from `tasks.md`, and note it under `## Status`.
+7. Report: findings per scope and type, fixed, dropped or left to the user, with the reason.
 8. **Extra review tracks** from the profile: start them beside step 2. Relay their questions to the user one at a time. Approved work runs after Phase 4, apart from the fix batch.
 
 ## Phase 5: Docs

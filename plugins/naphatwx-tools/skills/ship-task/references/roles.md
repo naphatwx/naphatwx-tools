@@ -38,7 +38,9 @@ ROLE: reviewer of <scope>. MODE: review only - do not edit.
 Read: <guides of the scope>, <root guide>, and the plan, task list and contracts in the task folder <path>.
 Review: git diff <base>...HEAD -- <folders>  (plus uncommitted changes).
 Check: the diff against the guides' rules and the plan's tasks; bugs; missing edge cases; code that repeats existing helpers.
-Report numbered findings: severity (CRITICAL/HIGH/MEDIUM/LOW), file:line, the problem, the exact fix. No praise, no summary of the diff.
+Report numbered findings: type, severity (CRITICAL/HIGH/MEDIUM/LOW), file:line, the problem, the exact fix. No praise, no summary of the diff.
+Type: `standard` = a guide rule, a bug, a repeated helper (how the code is written).
+      `requirement` = behavior that differs from the plan, or a business rule that looks wrong or missing (what the code does).
 ```
 
 When the `review-code` skill is installed, the reviewer may follow it for the diff.

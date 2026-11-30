@@ -27,7 +27,7 @@ Phase 1  Plan       explore → speckit specify → clarify rounds (YOU, or auto
 Phase 2  Code       owners run speckit implement on their tasks; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
 Phase 3  Tests      owners run speckit implement on the [TEST] tasks; run nothing
-Phase 4  Review     speckit converge + fresh reviewers + cross-app check, fix in one batch
+Phase 4  Review     speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 5  Docs       update the docs the profile lists, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```

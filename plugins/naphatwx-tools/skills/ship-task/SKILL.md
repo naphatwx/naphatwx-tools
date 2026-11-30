@@ -26,7 +26,7 @@ Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → 
 Phase 2  Code       owners split as the repo says, contract owner first; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
 Phase 3  Tests      write tests, run nothing
-Phase 4  Review     fresh reviewers (split as the repo says) + cross-app check, fix in one batch
+Phase 4  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 5  Docs       update the docs the profile lists, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```

@@ -3,17 +3,20 @@
 ## Phase 4: Review
 
 1. **Review per scope.** One fresh **reviewer** per changed scope (`roles.md` → Scope), all at once. Never the instance that wrote the code.
-2. **Cross-app check** (main agent; a reviewer sees only its own scope):
+2. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (`roles.md` → Reviewer):
    - Shared contracts match on both sides: fields, types, names.
    - Names that cross apps (queues, topics, events, routes, permissions) match and follow the guide's naming rules.
    - Env vars and config flow through every layer that needs them.
    - The profile's `Cross-app checks`.
-   - Every A# and E# in `plan.md` has code and a test behind it (`tasks.md` cites them).
+   - Every A# and E# in `plan.md` has code and a test behind it (`tasks.md` cites them). No code → `requirement`; code but no test → `standard`.
    - Every `(rule: …)` decision in `decisions.md` still holds in the code, and every Rules check line is now settled.
 3. **Collect all findings first.** Drop the ones that are wrong, and say why.
-4. **Fix in one batch.** Send each scope's confirmed findings to its owner, `MODE: fix`, all at once.
-5. **Re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
-6. Report: findings per scope, fixed or dropped, with the reason.
+4. **Fix every `standard` finding in one batch**, without asking. Send each scope's findings to its owner, `MODE: fix`, all at once. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
+5. **Tell the user every `requirement` finding. Fix none of them yet.** One numbered list: the finding, file:line, what the plan says, what the code does, the fix you suggest. Wait for an answer to each:
+   - Fix → its owner, `MODE: fix`, then a fresh re-review of that part.
+   - The plan changes → Phase 1 for that part (update `plan.md` and `decisions.md`), then back here.
+   - Keep as is → note it under `## Status`.
+6. Report: findings per scope and type, fixed, dropped or left to the user, with the reason.
 7. **Extra review tracks** from the profile: start them beside step 1. Relay their questions to the user one at a time. Approved work runs after Phase 4, apart from the fix batch.
 
 ## Phase 5: Docs

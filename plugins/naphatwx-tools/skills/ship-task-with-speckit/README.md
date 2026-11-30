@@ -36,7 +36,7 @@ flowchart TD
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
     CP -->|continue| P3[Phase 3 - Tests: owners run speckit implement on test tasks, run nothing]
-    P3 --> P4[Phase 4 - Review: speckit converge + fresh reviewers + cross-app check, fix in one batch]
+    P3 --> P4[Phase 4 - Review: speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones]
     P4 --> P5[Phase 5 - Docs + final summary]
     P5 --> P6
 
