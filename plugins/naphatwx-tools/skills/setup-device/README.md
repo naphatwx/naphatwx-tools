@@ -30,6 +30,9 @@ It installs a missing version manager first, and only adds versions: it never re
 | [gitlab-mcp](https://github.com/zereight/gitlab-mcp) | MCP | review-code, get-mr-diffs, generate-changelog, update-merge-request, deployment-plan |
 | [mcp-jenkins](https://github.com/lanbaoshen/mcp-jenkins) | MCP | check-job |
 | [omnisql-mcp](https://github.com/srthkdev/omnisql-mcp) | MCP | database questions |
+| [playwright-mcp](https://github.com/microsoft/playwright-mcp) | MCP | browser automation for agents |
+| [playwright-cli](https://github.com/microsoft/playwright-cli) | CLI + skills | browser automation for coding agents |
+| [playwright](https://playwright.dev) | npm library, global + chromium | browser automation scripts |
 | [diagram-design](https://github.com/cathrynlavery/diagram-design) | plugin | diagrams |
 | [mattpocock skills](https://github.com/mattpocock/skills) | plugin | ship-task (grilling) |
 | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | plugin, opt-in | UI design |

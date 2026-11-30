@@ -7,7 +7,7 @@ Values in `<angle brackets>` come from the user. `PASTE_<VAR>` is a placeholder 
 
 | Group | Prerequisites | Tools | Opt-in tools |
 |-------|---------------|-------|--------------|
-| `dev` | uv, Node, Python, Java | gitlab, jenkins, omnisql, diagram-design, mattpocock-skills | mobbin, spec-kit, ui-ux-pro-max, impeccable, ponytail, caveman, any other plugin from `claude-plugins-official` |
+| `dev` | uv, Node, Python, Java | gitlab, jenkins, omnisql, playwright-mcp, playwright-cli, playwright, diagram-design, mattpocock-skills | mobbin, spec-kit, ui-ux-pro-max, impeccable, ponytail, caveman, any other plugin from `claude-plugins-official` |
 | `editor` | Homebrew, ffmpeg, uv, Node | yt-dlp, whisper, remotion, hyperframes | |
 
 Opt-in tools are offered but not selected by default. Install one only when the user picks it, or names it in the arguments.
@@ -21,7 +21,7 @@ Each runtime goes through its version manager. Install the manager first when it
 | Homebrew | itself | latest | editor | ffmpeg |
 | ffmpeg | Homebrew | latest | editor | yt-dlp, whisper, hyperframes |
 | uv | itself | latest | dev, editor | Jenkins MCP (`uvx`), Python, yt-dlp, whisper |
-| Node + npm | nvm | 24 LTS | dev, editor | GitLab MCP (20+), OmniSQL MCP (`^22.15` or 24+), hyperframes (22+), `npx` installs |
+| Node + npm | nvm | 24 LTS | dev, editor | GitLab MCP (20+), Playwright MCP, CLI and library (20+), OmniSQL MCP (`^22.15` or 24+), hyperframes (22+), `npx` installs |
 | Python | uv | 3.14 | dev | ui-ux-pro-max script, diagram-design PNG export |
 | Java | SDKMAN | 25 LTS, Temurin | dev | the user's own projects (no tool here needs it) |
 
@@ -57,7 +57,7 @@ Update the "Recommended" column when a new LTS line is out (Node: even majors, L
 - Install manager: run `install.sh` of the latest release tag at https://github.com/nvm-sh/nvm (`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/<tag>/install.sh | bash`).
 - Install: `nvm install 24`
 - Default (with a yes): `nvm alias default 24`
-- npm comes with Node. Global npm packages belong to one Node version: after a new default, run `npm i -g omnisql-mcp@latest` again.
+- npm comes with Node. Global npm packages belong to one Node version: after a new default, run `npm i -g omnisql-mcp@latest @playwright/cli@latest playwright@latest` again.
 
 ### Python (uv)
 
@@ -142,6 +142,21 @@ claude mcp add omnisql-<env>-mcp --transport stdio --scope user \
 - Check: the `list_connections` and `test_connection` tools.
 - Update: `npm i -g omnisql-mcp@latest`, then restart the agent.
 
+#### playwright
+
+- Repo: https://github.com/microsoft/playwright-mcp (npm `@playwright/mcp`)
+- Needs: Node 20+ (`node -v`).
+- Ask: nothing. Secret: none. No envs: the name is `playwright-mcp`.
+- A Playwright server already there under another name (e.g. `playwright`) → skip, say so.
+
+```bash
+claude mcp add playwright-mcp --scope user -- npx @playwright/mcp@latest
+```
+
+- Codex: `codex mcp add playwright-mcp npx "@playwright/mcp@latest"`
+- Check: the `browser_navigate` tool on any page.
+- Update: none; `@latest` fetches the newest on start.
+
 #### mobbin (opt-in)
 
 - Docs: https://mobbin.com/mcp. Hosted by Mobbin: nothing installs locally.
@@ -191,6 +206,23 @@ Notes:
 - Update a plugin: `claude plugin marketplace update <marketplace>`, then `claude plugin update <plugin>@<marketplace>`.
 
 ### CLIs
+
+#### playwright-cli
+
+- Repo: https://github.com/microsoft/playwright-cli (npm `@playwright/cli`)
+- Needs: Node 20+.
+- Check: `playwright-cli --help`
+- Install: `npm i -g @playwright/cli@latest`
+- Then: `playwright-cli install --skills --global` (Claude Code skills in the home folder; Codex and other agents: `--skills=agents --global`).
+- Update: `npm i -g @playwright/cli@latest`
+
+#### playwright (library)
+
+- Docs: https://playwright.dev/docs/intro (npm `playwright`)
+- Needs: Node 20+.
+- Check: `npm ls -g playwright`
+- Install: `npm i -g playwright`, then `npx playwright install chromium`. Projects still add it per repo with `npm i playwright`.
+- Update: `npm i -g playwright@latest`, then `npx playwright install chromium`.
 
 #### spec-kit (opt-in)
 
