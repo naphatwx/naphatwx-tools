@@ -4,7 +4,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 
 ## When to use it
 
-- You start a feature, bug fix or hotfix and want a fixed flow: plan, code, your review, tests, AI review, docs, pre-merge gate.
+- You start a feature, bug fix or hotfix and want a fixed flow: plan, code, your review, AI review, tests, docs, pre-merge gate.
 - Needs Matt Pocock's `grilling` skill: `/plugin install mattpocock-skills@claude-plugins-official`.
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
@@ -34,8 +34,8 @@ flowchart TD
     P0 --> P2[Phase 2 - Code: owners split as the repo says, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
-    CP -->|continue| P3[Phase 3 - Tests: owners write unit + integration tests, run nothing]
-    P3 --> P4[Phase 4 - Review: fresh reviewers + cross-app check, auto-fix repo-rule findings, ask about requirement ones]
+    CP -->|continue| P3[Phase 3 - Review: fresh reviewers + cross-app check, auto-fix repo-rule findings, ask about requirement ones]
+    P3 --> P4[Phase 4 - Tests: owners write unit + integration tests, run nothing]
     P4 --> P5[Phase 5 - Docs + final summary]
     P5 --> P6
 
@@ -55,7 +55,7 @@ flowchart TD
 - Auto-answer: write `auto-answer` in the input or in a grill reply. You still answer the scope question; a decider sub-agent answers the rest and gives the final yes. Its answers are marked `(auto)` in the plan.
 - The grill never asks what the project's rules already answer (guides, ADRs, existing code patterns). Those go in the plan as `(rule: <source>)`, and the plan stop lists them so you can overrule one.
 - Spec verify checks the plan against the project's rules, not the requirements. The agent fixes what it finds; a decider sub-agent settles disputes.
-- At the checkpoint you try the code first; tests come after you confirm.
+- At the checkpoint you try the code first; the AI review comes next, then tests.
 - No build, lint or test runs before Phase 6, unless you ask for a gate.
 - The main agent only orchestrates. App code is changed by owner sub-agents.
 - How work is split across sub-agents (per app, per folder, one for all) is the repo's rule: the profile's `Agent split`, else the root guide, else one agent per role. Reviewers are always fresh agents.
@@ -100,14 +100,14 @@ Plus the code, tests and docs changes on the working branch. Nothing is committe
 
 | Path | What |
 |------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions: phases, Phases 2–3 and the checkpoint, hard rules |
+| [SKILL.md](SKILL.md) | The agent's instructions: phases, Phase 2, the checkpoint and Phase 4, hard rules |
 | [references/profile.md](references/profile.md) | The project profile and how to detect it |
 | [references/roles.md](references/roles.md) | Prompts for owner, reviewer, spec verifier, gate runner, decider |
 | [references/plan.md](references/plan.md) | Phase 1: number, explore, grilling and auto-answer, draft, spec verify, plan stop |
 | [assets/plan-template.md](assets/plan-template.md) | The full shape of `plan.md` |
 | `assets/tasks-template.md`, `decisions-template.md`, `contracts-template.md`, `research-template.md` | The other task files |
 | [assets/plan-template-fix.md](assets/plan-template-fix.md) | The small shape, for a bug fix with one cause |
-| [references/review-docs.md](references/review-docs.md) | Phases 4–5 |
+| [references/review-docs.md](references/review-docs.md) | Phases 3 and 5 |
 | [references/pre-merge.md](references/pre-merge.md) | Phase 6 and gates on request |
 | [references/summary.md](references/summary.md), [assets/summary-template.md](assets/summary-template.md) | `summary`: the feature summary file |
 

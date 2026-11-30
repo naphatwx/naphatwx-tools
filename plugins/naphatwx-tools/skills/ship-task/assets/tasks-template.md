@@ -4,7 +4,7 @@
 - [ ] T001 [{app}] {what, with paths} (A#, D#, E#)
 - [ ] T002 [{app}] {what} (A#) · after: T001
 
-**Phase 3 — Tests**
+**Phase 4 — Tests**
 - [ ] T003 [{app}] [TEST] {cases} (A#, E#) · after: T002
 
 **Phase 5 — Docs**

@@ -1,6 +1,6 @@
 ---
 name: ship-task-with-speckit
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases, with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, tests, review (speckit converge + fresh reviewers), docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. Works on any project. Slash only.
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases, with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, review (speckit converge + fresh reviewers), tests, docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. Works on any project. Slash only.
 argument-hint: <setup | what-you-want | task number [phase] | (empty = status)>
 disable-model-invocation: true
 ---
@@ -26,20 +26,20 @@ Phase 1  Plan       explore → speckit specify → clarify rounds (YOU, or auto
    ■ PLAN STOP: summary of the plan; "implement" to go on
 Phase 2  Code       owners run speckit implement on their tasks; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
-Phase 3  Tests      owners run speckit implement on the [TEST] tasks; run nothing
-Phase 4  Review     speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
+Phase 3  Review     speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
+Phase 4  Tests      owners run speckit implement on the [TEST] tasks; run nothing
 Phase 5  Docs       update the docs the profile lists, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```
 
-Phases 2–3 and the checkpoint are below. For the others, read **only the reference file for the phase you are entering**.
+Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
 |---|---|
 | `setup` | [references/setup.md](references/setup.md) |
 | Start, any phase | [references/profile.md](references/profile.md), [references/roles.md](references/roles.md) |
 | 1, or any edit to a plan | [references/plan.md](references/plan.md) |
-| 4, 5 | [references/review-docs.md](references/review-docs.md) |
+| 3, 5 | [references/review-docs.md](references/review-docs.md) |
 | 6, or a gate the user asks for | [references/pre-merge.md](references/pre-merge.md) |
 
 ## Spec Kit skills
@@ -86,12 +86,13 @@ Stop and end the turn. Report:
 
 Then wait. "continue" / "review" → Phase 3. Change requests → same owners, back to Phase 2 (Phase 1 if the spec changes), then stop here again.
 
-## Phase 3: Tests
+## Phase 4: Tests
 
 1. **Unit tests**: the owner of each changed scope, `MODE: tests`, the same instance when it is still reachable. Its prompt adds: `Use: the speckit-implement skill, for these [TEST] task ids only; write the tests, run nothing.` It covers the files it changed and every requirement its `[TEST]` tasks cite.
 2. **Integration tests**: if the profile has them, the integration test owner, `MODE: tests`, for the added or changed behavior. Use the project's test skill or guide.
-3. A test that cannot pass without a code change is a real bug: report it and fix the code in Phase 4, never the test.
-4. Check that the `[TEST]` tasks are ticked. Report what was written, per scope.
+3. A test that cannot pass without a code change is a real bug: never change the test. Its owner fixes the code (`MODE: fix`), then a fresh reviewer checks only that fix.
+4. **Coverage check** (main agent): every FR-### and SC-### in `spec.md` has a test (`tasks.md` cites them). A gap goes back to its owner, `MODE: tests`.
+5. Check that the `[TEST]` tasks are ticked. Report what was written, per scope.
 
 ## Hard rules
 
@@ -101,7 +102,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **The checkpoint after Phase 2 always stops.** End the turn. Go on only when the user says so ("continue", "review").
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
-- **Phase 2 never creates or edits a test file.** Tests come in Phase 3, after the user confirms the behavior.
+- **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
 - **The main agent orchestrates.** App code is changed by an owner sub-agent (`references/roles.md`), even a one-line edit. The main agent edits only the task folder, `.specify/`, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.

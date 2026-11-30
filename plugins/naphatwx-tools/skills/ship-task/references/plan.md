@@ -81,7 +81,7 @@ Write the task folder `tasks/NNN-<slug>/` from the templates. Keep each template
 - **Changes per app:** paths, marked `(new)` or `(edit)` when known.
 - **Status flow:** every entity with a status gets one diagram with every move and its trigger.
 - **Risks:** each ends in `→ mitigation: …` or `→ accepted (<who, date>)`.
-- **Tasks:** grouped by phase. Each task names one app, cites the A#, D# and E# it covers, and ends `· after: T###` when it waits on another; `after:` is the only record of order. Test tasks carry `[TEST]`; Phase 2 skips them, Phase 3 does them. A ticked task is cut to one line: its id, app, a title of a few words and the IDs it cites.
+- **Tasks:** grouped by phase. Each task names one app, cites the A#, D# and E# it covers, and ends `· after: T###` when it waits on another; `after:` is the only record of order. Test tasks carry `[TEST]`; Phase 2 skips them, Phase 4 does them. A ticked task is cut to one line: its id, app, a title of a few words and the IDs it cites.
 - **Verify locally:** the steps the user runs at the checkpoint, each citing the A# it shows.
 - **Release & rollback:** what must exist before deploy, merge order across repos, the first check after deploy, and how to undo it.
 - Every A# and E# has at least one code task and one test task.

@@ -85,7 +85,7 @@ QUICK = build, lint, typecheck. FULL = QUICK + unit tests (the default).
 
 ## Integration test owner
 
-Writes integration tests in Phase 3 (`MODE: tests`) and runs only the added or changed
+Writes integration tests in Phase 4 (`MODE: tests`) and runs only the added or changed
 ones in Phase 6 (`MODE: run-tests`). Uses the project's test skill or guide if there is one.
 For each new test, it confirms the test fails when the code under test is broken, then restores the code.
 

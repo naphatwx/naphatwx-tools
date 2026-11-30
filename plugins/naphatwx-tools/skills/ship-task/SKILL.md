@@ -1,6 +1,6 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, code, a stop for the user, tests, review, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
 argument-hint: <what-you-want | task number [phase | summary] | (empty = status)>
 disable-model-invocation: true
 ---
@@ -25,19 +25,19 @@ Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → 
    ■ PLAN STOP: summary of the plan; "implement" to go on
 Phase 2  Code       owners split as the repo says, contract owner first; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
-Phase 3  Tests      write tests, run nothing
-Phase 4  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
+Phase 3  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
+Phase 4  Tests      write tests, run nothing
 Phase 5  Docs       update the docs the profile lists, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```
 
-Phases 2–3 and the checkpoint are below. For the others, read **only the reference file for the phase you are entering**.
+Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
 |---|---|
 | Start, any phase | [references/profile.md](references/profile.md), [references/roles.md](references/roles.md) |
 | 1, or any edit to a plan | [references/plan.md](references/plan.md), then the templates it picks |
-| 4, 5 | [references/review-docs.md](references/review-docs.md) |
+| 3, 5 | [references/review-docs.md](references/review-docs.md) |
 | 6, or a gate the user asks for | [references/pre-merge.md](references/pre-merge.md) |
 | `summary` | [references/summary.md](references/summary.md) |
 
@@ -82,12 +82,13 @@ Stop and end the turn. Report:
 
 Then wait. "continue" / "review" → Phase 3. Change requests → same owners, back to Phase 2 (Phase 1 if the plan changes), then stop here again.
 
-## Phase 3: Tests
+## Phase 4: Tests
 
 1. **Unit tests**: the owner of each changed scope, `MODE: tests`, the same instance when it is still reachable. It covers the files it changed plus its `[TEST]` tasks, and every A# and E# those tasks cite.
 2. **Integration tests**: if the profile has them, the integration test owner, `MODE: tests`, for the added or changed behavior. Use the project's test skill or guide.
-3. A test that cannot pass without a code change is a real bug: report it and fix the code in Phase 4, never the test.
-4. Tick the `[TEST]` tasks and cut each to one line. Report what was written, per scope.
+3. A test that cannot pass without a code change is a real bug: never change the test. Its owner fixes the code (`MODE: fix`), then a fresh reviewer checks only that fix.
+4. **Coverage check** (main agent): every A# and E# in `plan.md` has a test (`tasks.md` cites them). A gap goes back to its owner, `MODE: tests`.
+5. Tick the `[TEST]` tasks and cut each to one line. Report what was written, per scope.
 
 ## Hard rules
 
@@ -97,7 +98,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **The checkpoint after Phase 2 always stops.** End the turn. Go on only when the user says so ("continue", "review").
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
-- **Phase 2 never creates or edits a test file.** Tests come in Phase 3, after the user confirms the behavior.
+- **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
 - **The main agent orchestrates.** App code is changed by an owner sub-agent (`references/roles.md`), even a one-line edit. The main agent edits only `tasks/`, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.

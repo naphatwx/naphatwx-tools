@@ -41,7 +41,7 @@
 - `Agent split` sets the scopes of owners, reviewers, spec verifiers and gate runners (`roles.md` → Scope). Missing → use the rule the root guide states; no rule → one for the whole change.
 - `Owner agent` `-` → the generic owner role in `roles.md`. With a split that is not per app, an owner uses the agent named for the app its scope falls in, if there is one.
 - `Follow-up owners` run after the owner of the named app's scope, in the same phase, with a clear split: the owner makes it work, the follow-up owner refines its own area.
-- `Extra review tracks` run beside Phase 4. They never join the fix batch and never hold the gate.
+- `Extra review tracks` run beside Phase 3. They never join the fix batch and never hold the gate.
 - Every field is optional. A missing field turns its step off and the final summary says so.
 
 ## Detect when there is no profile
