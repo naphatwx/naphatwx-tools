@@ -214,7 +214,7 @@ Notes:
 
 - Repo: https://github.com/microsoft/playwright-cli (npm `@playwright/cli`)
 - Needs: Node 20+.
-- Check: `playwright-cli --help`
+- Check: `playwright-cli --help`, and the skills folder the agent reads: `ls ~/.claude/skills/playwright-cli` (Codex and other agents: `~/.agents/skills/playwright-cli`). Claude Code does not read `~/.agents/skills`.
 - Install: `npm i -g @playwright/cli@latest`
 - Then: `playwright-cli install --skills --global` (Claude Code skills in the home folder; Codex and other agents: `--skills=agents --global`).
 - Update: `npm i -g @playwright/cli@latest`

@@ -46,6 +46,7 @@ Run and keep the results (names and versions only):
   claude mcp list | sed -nE 's/^(([^:]|:[^ ])*): .* - ([✔✘!].*)$/\1 - \3/p'
   ```
 - `claude plugin list`: installed plugins and versions.
+- `npx -y skills list -g`: skills copied by `npx skills`. A tool that is both a plugin and an `npx skills` copy is a duplicate (every skill shows twice): report it, remove nothing.
 
 `check` mode → go to step 7.
 
@@ -109,4 +110,4 @@ One table, one row per tool and server:
 | Group | Tool | Server / plugin / version | Status | Next step |
 |-------|------|---------------------------|--------|-----------|
 
-Prerequisites get rows too (manager, version, default). Then list each docs change found in step 3, so the user can update `references/tools.md`. Status: installed, already there, updated, needs secret, skipped (why), failed (error). Then the one-time steps the user still has (e.g. `/setup-matt-pocock-skills` or `specify init` in each repo).
+Prerequisites get rows too (manager, version, default). Then list each docs change found in step 3, so the user can update `references/tools.md`. Status: installed, already there, updated, duplicate, needs secret, skipped (why), failed (error). Then the one-time steps the user still has (e.g. `/setup-matt-pocock-skills` or `specify init` in each repo).
