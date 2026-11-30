@@ -8,6 +8,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - Needs Matt Pocock's `grilling` skill: `/plugin install mattpocock-skills@claude-plugins-official`.
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
+- `/ship-task 043 summary` writes `tasks/043-slug/summary.md`: one file that explains the whole feature, with no progress, status or IDs. Only when you ask; no phase runs it.
 - Slash only. The agent never starts it by itself.
 
 | You want | Use instead |
@@ -78,7 +79,8 @@ tasks/NNN-<slug>/
 ├── decisions.md   always: D# by topic, [ADR], the last answer only
 ├── contracts.md   when needed: Data/API (links plan/ files)
 ├── research.md    when needed: facts checked, findings
-└── log.md         when needed: dated history that git does not hold
+├── log.md         when needed: dated history that git does not hold
+└── summary.md     only on `/ship-task NNN summary`: the whole feature, no progress
 ```
 
 - `plan.md` is the only file read on every resume. It links the others; they are read only when a step needs them.
@@ -107,6 +109,7 @@ Plus the code, tests and docs changes on the working branch. Nothing is committe
 | [assets/plan-template-fix.md](assets/plan-template-fix.md) | The small shape, for a bug fix with one cause |
 | [references/review-docs.md](references/review-docs.md) | Phases 4–5 |
 | [references/pre-merge.md](references/pre-merge.md) | Phase 6 and gates on request |
+| [references/summary.md](references/summary.md), [assets/summary-template.md](assets/summary-template.md) | `summary`: the feature summary file |
 
 ## Related skills
 

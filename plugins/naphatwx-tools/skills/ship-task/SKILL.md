@@ -1,7 +1,7 @@
 ---
 name: ship-task
 description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, code, a stop for the user, tests, review, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
-argument-hint: <what-you-want | task number [phase] | (empty = status)>
+argument-hint: <what-you-want | task number [phase | summary] | (empty = status)>
 disable-model-invocation: true
 ---
 
@@ -39,6 +39,7 @@ Phases 2–3 and the checkpoint are below. For the others, read **only the refer
 | 1, or any edit to a plan | [references/plan.md](references/plan.md), then the templates it picks |
 | 4, 5 | [references/review-docs.md](references/review-docs.md) |
 | 6, or a gate the user asks for | [references/pre-merge.md](references/pre-merge.md) |
+| `summary` | [references/summary.md](references/summary.md) |
 
 ## Start
 
@@ -49,6 +50,7 @@ Phases 2–3 and the checkpoint are below. For the others, read **only the refer
 2. **Parse the input.**
    - Empty → list every `tasks/*/plan.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
+   - A task number followed by `summary` → write `summary.md` for that task (`references/summary.md`), then stop. It changes no status. `summary` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
 3. **Load the project profile** (`references/profile.md`). Missing parts → ask once, then go on.
 4. **Status**: at the end of every phase, update three things in `plan.md`:
