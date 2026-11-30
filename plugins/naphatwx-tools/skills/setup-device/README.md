@@ -32,19 +32,21 @@ It installs a missing version manager first, and only adds versions: it never re
 | [omnisql-mcp](https://github.com/srthkdev/omnisql-mcp) | MCP | database questions |
 | [playwright-mcp](https://github.com/microsoft/playwright-mcp) | MCP | browser automation for agents |
 | [playwright-cli](https://github.com/microsoft/playwright-cli) | CLI + skills | browser automation for coding agents |
-| [playwright](https://playwright.dev) | npm library, global + chromium | browser automation scripts |
+| [playwright](https://github.com/microsoft/playwright) | npm library, global + chromium | browser automation scripts |
 | [diagram-design](https://github.com/cathrynlavery/diagram-design) | plugin | diagrams |
 | [mattpocock skills](https://github.com/mattpocock/skills) | plugin | ship-task (grilling) |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | plugin | smallest-change coding style |
 | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | plugin, opt-in | UI design |
 | [impeccable](https://github.com/pbakaus/impeccable) | plugin, opt-in | UI review |
 | [Mobbin](https://mobbin.com/mcp) | MCP, opt-in | real app UI references |
+| [maestro](https://github.com/mobile-dev-inc/maestro) | CLI + MCP, opt-in | mobile and web UI flow tests (needs Java 17+) |
+| [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | plugin, opt-in | modern web best practices |
 | [spec-kit](https://github.com/github/spec-kit) | CLI, opt-in | spec-driven development (`specify init` per repo) |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | plugin, opt-in | smallest-change coding style |
 | [caveman](https://github.com/JuliusBrussee/caveman) | plugin, opt-in | short replies |
 
 Opt-in tools are offered but never selected by default.
 
-It adds Anthropic's `claude-plugins-official` marketplace when missing. From it, only `mattpocock-skills` installs by default; any other plugin there is opt-in.
+It adds Anthropic's [`claude-plugins-official`](https://github.com/anthropics/claude-plugins-official) marketplace by default; adding it installs no plugin. From it, only `mattpocock-skills` installs by default; any other plugin there is opt-in.
 
 **Editor**
 

@@ -7,7 +7,7 @@ Values in `<angle brackets>` come from the user. `PASTE_<VAR>` is a placeholder 
 
 | Group | Prerequisites | Tools | Opt-in tools |
 |-------|---------------|-------|--------------|
-| `dev` | uv, Node, Python, Java | gitlab, jenkins, omnisql, playwright-mcp, playwright-cli, playwright, diagram-design, mattpocock-skills | mobbin, spec-kit, ui-ux-pro-max, impeccable, ponytail, caveman, any other plugin from `claude-plugins-official` |
+| `dev` | uv, Node, Python, Java | claude-plugins-official (marketplace), gitlab, jenkins, omnisql, playwright-mcp, playwright-cli, playwright, diagram-design, mattpocock-skills, ponytail | mobbin, maestro, spec-kit, ui-ux-pro-max, impeccable, caveman, modern-web-guidance, any other plugin from `claude-plugins-official` |
 | `editor` | Homebrew, ffmpeg, uv, Node | yt-dlp, whisper, remotion, hyperframes | |
 
 Opt-in tools are offered but not selected by default. Install one only when the user picks it, or names it in the arguments.
@@ -21,9 +21,9 @@ Each runtime goes through its version manager. Install the manager first when it
 | Homebrew | itself | latest | editor | ffmpeg |
 | ffmpeg | Homebrew | latest | editor | yt-dlp, whisper, hyperframes |
 | uv | itself | latest | dev, editor | Jenkins MCP (`uvx`), Python, yt-dlp, whisper |
-| Node + npm | nvm | 24 LTS | dev, editor | GitLab MCP (20+), Playwright MCP, CLI and library (20+), OmniSQL MCP (`^22.15` or 24+), hyperframes (22+), `npx` installs |
+| Node + npm | nvm | 24 LTS | dev, editor | GitLab MCP (20+), Playwright MCP, CLI and library (20+), modern-web-guidance (22+), OmniSQL MCP (`^22.15` or 24+), hyperframes (22+), `npx` installs |
 | Python | uv | 3.14 | dev | ui-ux-pro-max script, diagram-design PNG export |
-| Java | SDKMAN | 25 LTS, Temurin | dev | the user's own projects (no tool here needs it) |
+| Java | SDKMAN | 25 LTS, Temurin | dev | Maestro (17+), the user's own projects |
 
 Update the "Recommended" column when a new LTS line is out (Node: even majors, LTS each October; Java: LTS every 2 years).
 
@@ -176,7 +176,7 @@ claude mcp add mobbin-mcp --scope user --transport http https://api.mobbin.com/m
 
 No secrets. Install one way per agent: a plugin plus an `npx skills` copy gives every skill twice.
 
-Required marketplace (Claude Code): `claude-plugins-official` (Anthropic's). Check `claude plugin marketplace list`; missing → `claude plugin marketplace add anthropics/claude-plugins-official`. From it install only `mattpocock-skills` by default. Any other plugin there is opt-in: install it only when the user names it (`claude plugin install <name>@claude-plugins-official`).
+Default marketplace (Claude Code): `claude-plugins-official` (Anthropic's, https://github.com/anthropics/claude-plugins-official). Check `claude plugin marketplace list`; missing → `claude plugin marketplace add anthropics/claude-plugins-official`. Adding it installs no plugin. From it only `mattpocock-skills` installs by default. Any other plugin there is opt-in: install it only when the user names it (`claude plugin install <name>@claude-plugins-official`).
 
 | Tool | Claude Code | Codex | Other agents |
 |------|-------------|-------|--------------|
@@ -184,7 +184,8 @@ Required marketplace (Claude Code): `claude-plugins-official` (Anthropic's). Che
 | mattpocock-skills | `claude plugin install mattpocock-skills@claude-plugins-official` | `codex plugin marketplace add mattpocock/skills`<br>`codex plugin add mattpocock-skills@mattpocock` | `npx skills@latest add mattpocock/skills` |
 | ui-ux-pro-max (opt-in) | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`<br>`claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill` | `npm i -g ui-ux-pro-max-cli && uipro init --ai codex --global` | `uipro init --ai universal --global` |
 | impeccable (opt-in) | `claude plugin marketplace add pbakaus/impeccable`<br>`claude plugin install impeccable@impeccable` | `npx impeccable install --providers=codex --scope=global` | same, other `--providers` |
-| ponytail (opt-in) | `claude plugin marketplace add DietrichGebert/ponytail`<br>`claude plugin install ponytail@ponytail` | `codex plugin marketplace add DietrichGebert/ponytail`<br>`codex plugin add ponytail@ponytail` | see https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md |
+| ponytail | `claude plugin marketplace add DietrichGebert/ponytail`<br>`claude plugin install ponytail@ponytail` | `codex plugin marketplace add DietrichGebert/ponytail`<br>`codex plugin add ponytail@ponytail` | see https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md |
+| modern-web-guidance (opt-in) | `claude plugin marketplace add GoogleChrome/modern-web-guidance`<br>`claude plugin install modern-web-guidance@googlechrome` | `codex plugin marketplace add GoogleChrome/modern-web-guidance`<br>`codex plugin add modern-web-guidance@googlechrome` | `npx skills add GoogleChrome/modern-web-guidance` |
 | caveman (opt-in) | `claude plugin marketplace add JuliusBrussee/caveman`<br>`claude plugin install caveman@caveman` | the repo's `install.sh --only codex` (download, review, then run) | see https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md |
 
 Docs:
@@ -195,6 +196,7 @@ Docs:
 - impeccable: https://github.com/pbakaus/impeccable
 - ponytail: https://github.com/DietrichGebert/ponytail
 - caveman: https://github.com/JuliusBrussee/caveman
+- modern-web-guidance: https://github.com/GoogleChrome/modern-web-guidance (source: https://github.com/GoogleChrome/modern-web-guidance-src)
 
 Notes:
 
@@ -203,6 +205,7 @@ Notes:
 - **ui-ux-pro-max**: its search script needs `python3`.
 - **impeccable**: ships a hook that runs outside model approval and may download its engine on first use.
 - **ponytail**, **caveman**: each ships hooks that change how the agent writes replies. Needs Node on the non-interactive shell's PATH. Both at once give two reply styles: tell the user before installing the second. Codex: open `/hooks` and trust the hooks, then start a new thread.
+- **modern-web-guidance**: install from Google's marketplace, not `claude-plugins-official` (that copy no longer updates). Installed from there → tell the user; replace only with a yes. Needs Node 22+. Its CLI sends anonymous telemetry; `DISABLE_TELEMETRY=1` turns it off.
 - Update a plugin: `claude plugin marketplace update <marketplace>`, then `claude plugin update <plugin>@<marketplace>`.
 
 ### CLIs
@@ -218,11 +221,20 @@ Notes:
 
 #### playwright (library)
 
-- Docs: https://playwright.dev/docs/intro (npm `playwright`)
+- Repo: https://github.com/microsoft/playwright (npm `playwright`). Docs: https://playwright.dev/docs/intro
 - Needs: Node 20+.
 - Check: `npm ls -g playwright`
 - Install: `npm i -g playwright`, then `npx playwright install chromium`. Projects still add it per repo with `npm i playwright`.
 - Update: `npm i -g playwright@latest`, then `npx playwright install chromium`.
+
+#### maestro (opt-in)
+
+- Repo: https://github.com/mobile-dev-inc/maestro. Docs: https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli
+- Needs: Java 17+ (`java -version`). iOS testing needs Xcode.
+- Check: `maestro --version`
+- Install: `curl -fsSL "https://get.maestro.mobile.dev" | bash` (pipe-to-shell: show it, run on a yes).
+- MCP (ask): it ships in the CLI. `claude mcp add maestro-mcp --scope user -- maestro mcp`. Local tools need no secret.
+- Update: run the install line again, then reconnect `maestro-mcp` with `/mcp`.
 
 #### spec-kit (opt-in)
 
