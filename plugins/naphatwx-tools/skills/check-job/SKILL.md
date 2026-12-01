@@ -2,6 +2,7 @@
 name: check-job
 description: Watch a Jenkins build from its URL until it ends, then explain any failure. Use when the user pastes a build link or says "why did the build fail". Read-only.
 argument-hint: <jenkins-build-url>
+context: fork
 allowed-tools: Bash(sleep:*)
 ---
 
@@ -27,6 +28,8 @@ $ARGUMENTS
 - Tool names below are the first choice. If the server lacks one, use its
   full console output tool (e.g. `get_build_console_output`) and search it
   yourself.
+- If no Jenkins MCP tool is reachable from this sub-agent, report that and
+  stop. Do not hand the polling back to the main session.
 - If the MCP returns an authentication error, tell the user the Jenkins MCP
   needs credentials (Jenkins URL, user, API token) and stop.
 
@@ -69,14 +72,13 @@ Skip this step if `building` is false.
 **Average build time.** Take the last 10 finished builds before this one
 (`number - 1` down; skip any still building or with `duration` 0). Call
 `get_build` on each and average their `duration`. If none are found, use
-`estimatedDuration`. Tell the user the average and how many builds it used.
+`estimatedDuration`. Put in the report the average and how many builds it used.
 
-**Wait in the background.** Never block the chat while waiting. Run every
-wait as a Bash `sleep <seconds>` with `run_in_background: true`, tell the
-user in one line when the next check is due, then end the turn. The
-notification that the sleep ended wakes you; continue from there. Keep each
-sleep at 1500 seconds or less (a background command is cut at 30 minutes);
-chain sleeps for a longer wait.
+**How to wait.** This skill runs as a background sub-agent, so the main
+session stays free and gets only the final report. Wait with Bash `sleep`
+calls of at most 300 seconds each (a single long sleep can hit the shell
+timeout). If a foreground `sleep` is refused, run it with
+`run_in_background: true` and wait for its end notification.
 
 **First wait.** Wait = average − time already elapsed (`now - timestamp`).
 If the wait is 0 or less, skip it.
@@ -87,16 +89,14 @@ before the first check.
 **Then every minute.** While `building` is true:
 
 1. Call `get_build`.
-2. Print one short line: build number, elapsed time vs. the average, and the
+2. Note one short line: build number, elapsed time vs. the average, and the
    current stage if the console tail shows one.
-3. Wait 60 seconds in the background (`sleep 60`).
+3. Sleep 60 seconds (`sleep 60`).
 
 Limits:
 
 - Stop polling 30 minutes after the first wait ends. Report "still running"
   with the last known state and the build URL. Do not keep waiting.
-- If the user chats meanwhile, answer them, then keep polling.
-- If the user says stop, stop polling and start no more sleeps.
 
 ### 4. Verify the result
 
