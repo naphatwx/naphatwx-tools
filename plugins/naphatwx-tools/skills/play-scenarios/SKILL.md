@@ -1,6 +1,6 @@
 ---
 name: play-scenarios
-description: Play a feature's use-case scenarios by hand on the real running app, in the same framed layout as the mock UI. Each pick creates new data through the app's API, signs in as the scenario's role and opens the screen; mark Pass / Fail. A scenario with no screen (API, MCP, job) gets a prompt for your AI agent; the agent plays it on the local app and records each call and its Pass / Fail. Works on any project. Use when the user says "play the scenarios on my local app" or "test this spec folder by hand". Manual testing only; the mock with fake data is generate-mock-ui, automated browser tests are e2e-test.
+description: Play a feature's use-case scenarios by hand on the real running app, in the same framed layout as the mock UI. Each pick creates new data through the app's API, signs in as the scenario's role and opens the screen; mark Pass / Fail. A scenario with no screen (API, MCP, job) gets a prompt for Claude Code; Claude Code plays it on the local app and records each call and its Pass / Fail. Works on any project. Use when the user says "play the scenarios on my local app" or "test this spec folder by hand". Manual testing only; the mock with fake data is naphatwx-tools:generate-mock-ui, automated browser tests are naphatwx-tools:e2e-test.
 argument-hint: <plan-folder | spec-folder> [base-url] [app-repo-path]
 ---
 
@@ -13,15 +13,15 @@ The page shows the same tree as every skill that reads `use-cases.js`: use cases
 | Surface | Who plays it | How |
 |---------|--------------|-----|
 | `ui` | you, by hand | the real screen in the frame |
-| `mcp` | an AI agent | calls the app's MCP tools |
-| `api` | an AI agent | calls REST or gRPC directly (`curl`, `grpcurl`) |
-| `job` | an AI agent | runs the job's command |
+| `mcp` | Claude Code | calls the app's MCP tools |
+| `api` | Claude Code | calls REST or gRPC directly (`curl`, `grpcurl`) |
+| `job` | Claude Code | runs the job's command |
 
 A **core** scenario (`"core": true` in `use-cases.js`: play it first) shows a solid **Core** pill in the list and in its heading. The Results line shows core results apart ("Core: 18/20 pass").
 
 A scenario with **no screen** shows in its frame a **prompt** for the agent (▶ Seed fills in the ids of new data) and the **recorded calls** of the agent's last run: each request and the response as returned. The agent writes its Pass / Fail to `results.js`, which the page reads, and a report to `ai-results.md`.
 
-The use cases and scenarios are not written here. They live in `<plan>/use-cases.js`, written by the `generate-use-case` skill (`naphatwx-tools:generate-use-case` in Claude Code). This skill reads that file directly, never another skill's output, and only adds how to play each one on the real app.
+The use cases and scenarios are not written here. They live in `<plan>/use-cases.js`, written by the `naphatwx-tools:generate-use-case` skill. This skill reads that file directly, never another skill's output, and only adds how to play each one on the real app.
 
 It is generic: it needs a way to start the app, a health URL and an HTTP API. It needs no seed framework, no database access and no change to the app's code, except a dev login route when the app has none (step 3).
 
@@ -42,7 +42,7 @@ live/
     └── <name>.mjs         one seed per kind of data a scenario needs; ends by printing {"url": "/...", "values": {...}}
 ```
 
-`assets/` already has this working against a stand-in app (`assets/preview/`): copy it and fill it in, don't rebuild it. Its index reads `../use-cases.js`, which is this skill's `use-cases.js` (preview data only; never copy it).
+`${CLAUDE_SKILL_DIR}/assets/` already has this working against a stand-in app (`assets/preview/`): copy it and fill it in, don't rebuild it. Its index reads `../use-cases.js`, which is `${CLAUDE_SKILL_DIR}/use-cases.js` (preview data only; never copy it).
 
 ## How it works
 
@@ -54,15 +54,13 @@ Flow diagrams: [README.md](README.md).
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 **Expected format:** `<plan-folder | spec-folder> [base-url] [app-repo-path]`
 
-- Plan folder (has `overview.html`, from the `design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/live/`.
+- Plan folder (has `overview.html`, from the `naphatwx-tools:design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/live/`.
 - Spec folder only → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/live/`.
-- `<plan>/use-cases.js` missing → run the `generate-use-case` skill with the same input first. Never write use cases or scenarios here.
-- Check it first: `node <generate-use-case skill dir>/scripts/check.js <plan>/use-cases.js --strict`. Errors → fix them through `generate-use-case`. A scenario with `"source": "spec"` was never traced in the code: run `generate-use-case` in verify mode first.
-- No base URL → read the app's dev config (compose file, `package.json` dev script, `.env`) for its local web port, or ask once (use AskUserQuestion when the agent has it).
+- `<plan>/use-cases.js` missing → run the `naphatwx-tools:generate-use-case` skill with the Skill tool, with the same input, first. Never write use cases or scenarios here.
+- Check it first: `node ${CLAUDE_SKILL_DIR}/../generate-use-case/scripts/check.js <plan>/use-cases.js --strict`. Errors → fix them through `naphatwx-tools:generate-use-case`. A scenario with `"source": "spec"` was never traced in the code: run `naphatwx-tools:generate-use-case` in verify mode first.
+- No base URL → read the app's dev config (compose file, `package.json` dev script, `.env`) for its local web port, or ask once with AskUserQuestion.
 - No app repo path → the repo that holds the plan folder, when it has the app; otherwise ask once.
 
 ## Hard Rules
@@ -74,7 +72,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 5. **Commands come from `live.js` only.** The server reads them by scenario id; the page never sends one. Keep the `X-Play` header check: it stops other sites from triggering a pick.
 6. **Secrets live only in `live/.env`.** The agent writes `.env.example` (keys, no values) and never reads, prints or writes `.env`; `live.js`, seeds and output name keys, never values. `.env` stays git-ignored (`.gitignore` next to it), the server never serves a dotfile, and it hides every `.env` value and credential in output shown on the page.
 7. **Same host name as the app** (`localhost` or `127.0.0.1`, never mixed), so login cookies reach the frame.
-8. **Use cases and scenarios are data, owned by `<plan>/use-cases.js`.** `LIVE_PLAY` has exactly one entry per scenario, same id, same order. A wrong or missing scenario → fix it with the `generate-use-case` skill.
+8. **Use cases and scenarios are data, owned by `<plan>/use-cases.js`.** `LIVE_PLAY` has exactly one entry per scenario, same id, same order. A wrong or missing scenario → fix it with the `naphatwx-tools:generate-use-case` skill.
 9. **The surface decides who plays it.** `ui` → `steps` played by hand in the frame, no `prompt`. `mcp`, `api`, `job` → a `prompt` the AI plays. `check-live.js` fails on any other mix.
 10. **AI results are recorded, never invented.** Every status in `results.js` comes from calls the agent really made on the local app, kept in `calls` as sent and as answered. Mask tokens, cookies and internal hosts in them; never record a credential. A viewer's own Pass / Fail on the page wins.
 11. **`live.js` and `results.js` are strict JSON** (double quotes, no trailing commas, no comments inside the values).
@@ -96,7 +94,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 
 Read the repo's guide files first (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`). They often name the start command, roles, sign-in, the API that creates data and the MCP endpoint, and they win over this skill. A fact neither the guide nor the code shows → ask the user. Never guess.
 
-Delegate to a read-only sub-agent when the agent can. Ask for concrete answers with `file:line`:
+Delegate to an `Explore` sub-agent. Ask for concrete answers with `file:line`:
 
 - **Start**: how the repo starts locally, as its docs say (`docker compose up -d`, `make dev`, `npm run dev`). Follow the repo's rules (e.g. "everything runs in Docker"). The web port, the API origin, a health route.
 - **API**: the create / read / update calls for every entity the scenarios need, their request shapes, validation (name length and characters, for `unique()`), and which states only a background job reaches (`PENDING → READY`).
@@ -118,7 +116,7 @@ Delegate to a read-only sub-agent when the agent can. Ask for concrete answers w
 
 ### 4. Copy the template
 
-- New `live/` → copy `assets/` → `<plan>/live/`, without `preview/`. In `seeds/lib.mjs`, delete the `API_BASE === 'preview'` line. Empty `results.js` to `var PLAYED_RESULTS = {};` (keep its comment lines).
+- New `live/` → copy `${CLAUDE_SKILL_DIR}/assets/` → `<plan>/live/`, without `preview/`. In `seeds/lib.mjs`, delete the `API_BASE === 'preview'` line. Empty `results.js` to `var PLAYED_RESULTS = {};` (keep its comment lines).
 - `live/` already exists → never copy the whole folder, never empty `results.js`. Keep the feature's files (`live.js`, `results.js`, `ai-results.md`, `.env*`, its own seeds), but copy `server.mjs`, `index.html`, `README.md` and `seeds/lib.mjs` again on every run, so the page and server are the plugin's newest. Then redo two edits: delete the `lib.mjs` preview line, and set the page title and `<h1>` (below). List the files the copy changed (`git status`) in the reply.
 - Replace the example seeds in `seeds/` with the feature's own.
 - Set the page title and `<h1>` to the feature name.
@@ -164,14 +162,14 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 | `url` | only for a scenario with no seed: a fixed path starting with `/` |
 | `role` | optional role for this scenario (read-only user, another team) |
 | `steps` | "How to play": imperative; name the exact values the reviewer picks and should see, with `{key}` for what the seed creates (`Read the {ownerName} list: Second thing, then First thing.`) |
-| `prompt` | AI scenarios only: the text a viewer pastes into an AI agent, below. `{key}` tokens are filled from the seed's `values`; with no seed, the viewer types them |
+| `prompt` | AI scenarios only: the text a viewer pastes into Claude Code, below. `{key}` tokens are filled from the seed's `values`; with no seed, the viewer types them |
 | `skip` | instead of the fields above, for a scenario you can't play live: one sentence saying why and where to play it instead |
 
-- **One scenario = one screen = one result.** An entry opens one screen from one seed or url. Never `parts`, part buttons or a list of seeds; `check-live.js` errors on a `parts` field. A scenario that needs a second seed or screen is two scenarios: report it for the `generate-use-case` skill.
+- **One scenario = one screen = one result.** An entry opens one screen from one seed or url. Never `parts`, part buttons or a list of seeds; `check-live.js` errors on a `parts` field. A scenario that needs a second seed or screen is two scenarios: report it for the `naphatwx-tools:generate-use-case` skill.
 - `title`, `story`, `surface` and `expect` come from `use-cases.js`; the file's last lines merge both lists. Keep those lines as the template has them: they keep every scenario in file order, skipped ones included.
 - The reviewer compares the screen with "What you should see", so the steps must lead to those exact values:
     - A scenario that signs in as a role other than the default starts with that role and its relevant permissions: "You are signed in as VIEWER: has things.read, not things.create." Add any upstream rule the scenario depends on ("Your SSO user is in a group that can't edit this owner").
-    - Use the values the seed really creates (names, tags, versions, titles). When they differ from the scenario's `e.g.` values, the seed wins in the steps; tell the user so the scenario can be updated with the `generate-use-case` skill.
+    - Use the values the seed really creates (names, tags, versions, titles). When they differ from the scenario's `e.g.` values, the seed wins in the steps; tell the user so the scenario can be updated with the `naphatwx-tools:generate-use-case` skill.
     - Never write `that <thing>`, `the newest <thing>`, `<placeholder>` or `owner-…` for a value the seed knows. Write a fixed value, or a `{key}` the seed returns in `values`. Before the seed runs, the page shows `[<label>: filled in after the seed]`. Only secrets keep a `<placeholder>`.
     - Before writing "tooltip", "hover" or "point at", read the control's component: a tooltip replaced by inline text is read, not hovered (`Read the amber reason under the card's title`).
 - Skip, with a reason, only what can't be caused safely on a dev machine (an upstream outage, a 502 from a proxy; point to the mock or the unit tests). A scenario with no screen is not skipped: it gets a `prompt`. A skipped scenario still shows in the tree, with its reason.
@@ -184,7 +182,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
     - Names the scenario's `evidence.entry` (`path:line`), so the agent can read the handler when an answer surprises it.
     - Ends by asking for the values `expect` checks ("Tell me the new thing's status and the audit message, and the second call's error").
     - A value MCP can't give (e.g. a number only the screen shows) → the seed returns it in `values`. With no seed, a `{key}` the viewer types, and a `lookup` line in the recorded calls saying where it came from.
-- An AI scenario's `steps`: for `mcp`, connect the agent to the local MCP server once (the agent's add-MCP-server command, e.g. `claude mcp add …`, the token's source; never a token); for `api`, where the agent gets the API token. Then press ▶ Seed, copy the prompt into the agent and approve its calls, check its answer against What you should see.
+- An AI scenario's `steps`: for `mcp`, connect Claude Code to the local MCP server once (`claude mcp add …`, the token's source; never a token); for `api`, where Claude Code gets the API token. Then press ▶ Seed, copy the prompt into Claude Code and approve its calls, check its answer against What you should see.
 - A scenario whose `expect` doesn't match what the app should do → report it; don't change `use-cases.js`.
 
 ### 5b. List the secrets (`.env.example`)
@@ -206,7 +204,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 
 ### 7. Verify
 
-- `node <this skill dir>/scripts/check-live.js <plan>/live`: fix every error and every `WARN` (a "tooltip" warning: confirm the control still has one, then keep it).
+- `node ${CLAUDE_SKILL_DIR}/scripts/check-live.js <plan>/live`: fix every error and every `WARN` (a "tooltip" warning: confirm the control still has one, then keep it).
 - Pre-test: `node <plan>/live/server.mjs --up`. It runs `pretest.up`, waits for `health`, warns about framing headers, and prints the page URL.
 - With the app up, `.env` filled in and `server.mjs` running, `check-live.js <plan>/live --run-seeds [--server http://localhost:4000]`: picks every seeded scenario twice through the server, with the same `.env` and auth as playing. Both picks must succeed; a writing scenario must get a **new** URL each time (it prints which ones get the same).
 - Open the page in a headless browser when one is available and pick every playable scenario: no console errors, the "Creating data…" cover clears, the frame shows the right screen signed in as the right role. After each seed, every `{key}` in the steps and the prompt shows a value, not `[…: filled in after the seed]`. Look at the screenshots.
@@ -214,7 +212,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 
 ### 7b. Review the layout (always)
 
-- Follow [references/layout-review.md](references/layout-review.md): one fresh sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout. The page is the plugin's template, so problems in it are reported, not patched.
+- Follow `${CLAUDE_SKILL_DIR}/references/layout-review.md`: one fresh `general-purpose` sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout. The page is the plugin's template, so problems in it are reported, not patched.
 
 ### 8. Play the AI scenarios
 
@@ -224,7 +222,7 @@ Do this after step 7 with the app up and `server.mjs` running, or when the user 
 - For each AI scenario, in order:
     - Seed it through the server, as the page does: `POST /__play/<id>` with header `X-Play: 1`. Fill the prompt's `{key}` tokens from the answer's `values`.
     - Do what the prompt says, as the scenario's role:
-        - `mcp`: `tools/call` through the agent's own MCP tools when they point at the local app, else JSON-RPC over HTTP to the local endpoint (`initialize`, `notifications/initialized`, `tools/call`).
+        - `mcp`: `tools/call` through your own MCP tools when they point at the local app, else JSON-RPC over HTTP to the local endpoint (`initialize`, `notifications/initialized`, `tools/call`).
         - `api`: `curl` or `grpcurl` to the local endpoint.
         - `job`: its command, run in `appDir`.
     - Record every call in order: `{ role, tool, arguments, isError, response }` for MCP, `{ command, isError, response }` for an API call (the `curl` / `grpcurl` line, token masked) or a job, `{ lookup }` for a value found another way. The response as returned, masked (Hard Rule 10).
@@ -242,7 +240,7 @@ Do this after step 7 with the app up and `server.mjs` running, or when the user 
 - Output: `✅ Play page created at: <plan>/live/index.html`
 - The layout review: files reviewed, count per verdict, and each problem not fixed.
 - Counts copied from `check-live.js`: scenarios (by surface), playable live, by the AI (recorded pass, fail), skipped, seed commands.
-- The AI's FAILs from `ai-results.md`, each with the call and the answer. For each, open its scenario's `evidence.expect` line: when the code there gives the answer the AI got, the scenario has drifted (run `generate-use-case` verify), not the app.
+- The AI's FAILs from `ai-results.md`, each with the call and the answer. For each, open its scenario's `evidence.expect` line: when the code there gives the answer the AI got, the scenario has drifted (run `naphatwx-tools:generate-use-case` verify), not the app.
 - The open `MISMATCHES` from `use-cases.js`, one line each, so a tester knows which spec lines the app doesn't follow on purpose or yet.
 - App changes made (login route, headers), each with its path.
 - The keys to fill in `live/.env`, each with where to get it (from `.env.example`).
@@ -251,4 +249,4 @@ Do this after step 7 with the app up and `server.mjs` running, or when the user 
     1. Copy `live/.env.example` to `live/.env` and fill in the values. A value already set in the shell wins.
     2. `node <plan>/live/server.mjs --up` (starts the app, waits for it, serves the page). Without `--up` when the app is already running.
     3. Open the URL it prints. Pick a scenario, play it, mark Pass or Fail, then "Copy as Markdown" under Results. To test again, **Clear** (per use case) or **Clear all** (bottom right) drops the Pass / Fail marks and notes.
-    4. An AI scenario already shows the agent's result and its calls. To check it yourself: ▶ Seed, Copy prompt, paste it into your agent.
+    4. An AI scenario already shows the agent's result and its calls. To check it yourself: ▶ Seed, Copy prompt, paste it into Claude Code.

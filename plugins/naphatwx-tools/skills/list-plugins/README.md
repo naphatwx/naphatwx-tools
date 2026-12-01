@@ -10,8 +10,8 @@ Lists the installed Claude Code plugins and marketplaces, with versions, skills 
 
 | You want | Use instead |
 |----------|-------------|
-| A styled HTML page about a topic | `generate-html-docs` |
-| A user guide for a feature | `write-user-guide` |
+| A styled HTML page about a topic | `naphatwx-tools:generate-html-docs` |
+| A user guide for a feature | `naphatwx-tools:write-user-guide` |
 
 ## How it works
 
@@ -41,13 +41,3 @@ Output: a chat reply.
     #### Commands           table: Command | Description
     #### Skills             table: Skill | Description
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions and the output format |
-
-## Related skills
-
-- None. It reads plugins; it does not use other skills.

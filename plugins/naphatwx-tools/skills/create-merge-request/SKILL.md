@@ -1,7 +1,8 @@
 ---
 name: create-merge-request
-description: Open a GitLab merge request for the current branch through the GitLab MCP, with the user as assignee and delete source branch always on. The target branch comes from the user's guide (CLAUDE.md / AGENTS.md), else the user is asked. Use when the user says "create an MR", "open a merge request" or "MR this branch". To rewrite an MR that already exists, use update-merge-request.
+description: Open a GitLab merge request for the current branch through the GitLab MCP, with the user as assignee and delete source branch always on. The target branch comes from the user's guide (CLAUDE.md / AGENTS.md), else the user is asked. Use when the user says "create an MR", "open a merge request" or "MR this branch". To rewrite an MR that already exists, use naphatwx-tools:update-merge-request.
 argument-hint: "[target-branch]"
+allowed-tools: Bash(git rev-parse:*) Bash(git remote get-url:*) Bash(git status:*) Bash(git log:*) Bash(git diff:*)
 ---
 
 # Create Merge Request
@@ -12,7 +13,7 @@ argument-hint: "[target-branch]"
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input. It may name a target branch; anything else is extra context for the title and description.
+`$ARGUMENTS` may name a target branch; anything else is extra context for the title and description.
 
 ## Prerequisite
 
@@ -37,7 +38,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 2. **Pick the target branch**, first match wins:
    1. A branch named in `$ARGUMENTS`.
    2. The branch the user's guides name for this repo: read the global and repo `CLAUDE.md` / `AGENTS.md` (e.g. a repo → base / MR target branch table).
-   3. None found → ask the user which branch to target (use AskUserQuestion when the agent has it; offer the project's default branch as one option). Wait for the answer.
+   3. None found → ask the user which branch to target with AskUserQuestion (offer the project's default branch as one option). Wait for the answer.
    - Current branch is the target branch → stop and say why.
    - Check the remote: `git fetch origin <source> <target>` and compare `origin/<source>` with `HEAD`. Branch not on the remote, or local commits not pushed → stop and tell the user to push first. Never push.
    - Uncommitted changes → mention they will not be in the MR, then go on.

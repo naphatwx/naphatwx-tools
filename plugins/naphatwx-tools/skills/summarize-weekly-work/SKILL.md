@@ -32,7 +32,7 @@ If the user named specific repos, resolve each name against the current director
 ## Steps
 
 1. Discover repos (or use the user-specified list), then for each repo run
-   (all repos in parallel when the agent can):
+   (all repos in parallel):
 
    ```bash
    git -C <repo-path> log --all --author="$(git -C <repo-path> config user.email)" --since="<YYYY-MM-DD> 00:00" --until="<YYYY-MM-DD> 23:59" \

@@ -6,8 +6,7 @@ project's rules, and fixes the files they write. Phase 1 edits nothing but the t
 ## 1. Explore
 
 Map the code before anything else: facts the code answers are never questions.
-- Use the `Explore` sub-agent in Claude Code (any read-only sub-agent elsewhere). It reads the root guide,
-  the constitution (`.specify/memory/constitution.md`), the guides of the areas the task touches, and that code.
+- Use the `Explore` sub-agent. It reads the root guide, the constitution (`.specify/memory/constitution.md`), the guides of the areas the task touches, and that code.
 - It returns a short map, not file dumps: files and symbols, current behavior, existing tests, docs, gaps.
 - It also returns **Rules that apply**: each guide rule, constitution principle, ADR and existing code
   pattern that settles a choice in this task, with its source, like `<folder>/AGENTS.md → <section>` or
@@ -29,7 +28,7 @@ Run `speckit-clarify`. Repeat it until it reports no open question, or every ope
   1. **Rules.** The Rules that apply list, then the guides, the constitution and ADRs.
   2. **No rule → a similar feature.** Find an existing feature that solves the same kind of problem and see
      how it settles this point.
-  - One read-only sub-agent does the lookups for all such questions in the round.
+  - One `Explore` sub-agent does the lookups for all such questions in the round.
   - Answered → give that answer to `speckit-clarify` yourself, ending `(rule: <source>)`.
   - Otherwise → ask the user. Two sources of the same rank that disagree don't answer it.
     Where this task differs from the similar feature, that point is a question.
@@ -40,7 +39,7 @@ Run `speckit-clarify`. Repeat it until it reports no open question, or every ope
 ### Auto-answer
 
 The user turns it on with "auto-answer" (or "auto") in the input or in any reply.
-- The **decider** (`roles.md`) answers each question in place of the user, from the code, the guides and the
+- The **decider** (ship-task's `references/roles.md`) answers each question in place of the user, from the code, the guides and the
   recommended answer. End each answer `(auto)`.
 - **Scope stays with the user.** The first question (what to build, what is out) goes to the user when the
   input does not settle it, or when the feature already exists. Auto-answer starts after it.
@@ -68,7 +67,7 @@ Run `speckit-tasks` with these lines in its input:
 Two checks, started together:
 - Run `speckit-analyze`. It reads `spec.md`, `plan.md` and `tasks.md` and reports gaps and conflicts. It
   edits nothing.
-- Start one fresh **spec verifier** per changed scope (`roles.md` → Scope), all at once. They only read. They
+- Start one fresh **spec verifier** per changed scope (ship-task's `references/roles.md` → Scope), all at once. They only read. They
   check the plan files against the guides and the real code: paths, symbols, fields, patterns, helpers to
   reuse. A plan that touches another repo → one more verifier per repo.
 

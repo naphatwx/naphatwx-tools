@@ -13,8 +13,6 @@ argument-hint: "[--dry-run] [extra report folder ...]"
 $ARGUMENTS
 ```
 
-No `$ARGUMENTS` support → read the flags from the user's message.
-
 ## Rules
 
 - Run only from inside a git worktree. In the main checkout the script exits 2; say so and stop.
@@ -22,6 +20,6 @@ No `$ARGUMENTS` support → read the flags from the user's message.
 
 ## Steps
 
-1. Run `bash <this skill's folder>/scripts/copy-reports.sh $ARGUMENTS` from the worktree root.
+1. Run `bash ${CLAUDE_SKILL_DIR}/scripts/copy-reports.sh $ARGUMENTS` from the worktree root.
 2. Show the user the script's output as is: one line per entry, then the totals. Point out every `replace` and `keep` line: a replace overwrites main's older report or task for that spec or task.
 3. A `FAILED copy check` line → tell the user which entry failed, and that its worktree copy is unchanged.

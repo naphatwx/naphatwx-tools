@@ -109,16 +109,3 @@ Output: one HTML file, at the repo root unless the repo already has a place for 
 - Ticks are saved in the browser under the plan's `id`, so a reopened page keeps them.
 - Plus a chat reply: default branch, version to cut, deploy order, steps per phase, high-risk steps, steps still marked check, the layout review result, the file path.
 
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [assets/deploy-plan-template.html](assets/deploy-plan-template.html) | The checklist page; the agent fills in the plan JSON and changes nothing else |
-| [references/layout-review.md](references/layout-review.md) | The layout review brief, given to a fresh sub-agent for the HTML file |
-
-## Related skills
-
-- `get-mr-diffs`: fetches the MR diff this skill reads.
-- `smoke-test`: the post-deploy service check; the plan adds a smoke step only when the repo's smoke tests cover the change.
-- `generate-changelog`: the changelog a user-facing step can link.

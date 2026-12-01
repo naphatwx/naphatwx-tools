@@ -13,10 +13,10 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 
 | You want | Use instead |
 |----------|-------------|
-| A full HTML plan of a feature, no code | `design-feature` |
-| Only the use cases and scenarios | `generate-use-case` |
-| A review of a diff you already have | `review-code` |
-| To try the scenarios by hand on the running app | `play-scenarios` |
+| A full HTML plan of a feature, no code | `naphatwx-tools:design-feature` |
+| Only the use cases and scenarios | `naphatwx-tools:generate-use-case` |
+| A review of a diff you already have | `naphatwx-tools:review-code` |
+| To try the scenarios by hand on the running app | `naphatwx-tools:play-scenarios` |
 
 ## How it works
 
@@ -95,25 +95,3 @@ tasks/NNN-<slug>/
 - An older plan (no IDs, or everything in one `plan.md`) is moved to the new files only when you say yes.
 
 Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask.
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions: phases, Phase 2, the checkpoint and Phase 4, hard rules |
-| [references/profile.md](references/profile.md) | The project profile and how to detect it |
-| [references/roles.md](references/roles.md) | Prompts for owner, reviewer, spec verifier, gate runner, decider |
-| [references/plan.md](references/plan.md) | Phase 1: number, explore, grilling and auto-answer, draft, spec verify, plan stop |
-| [assets/plan-template.md](assets/plan-template.md) | The full shape of `plan.md` |
-| `assets/tasks-template.md`, `decisions-template.md`, `contracts-template.md`, `research-template.md` | The other task files |
-| [assets/plan-template-fix.md](assets/plan-template-fix.md) | The small shape, for a bug fix with one cause |
-| [references/review-docs.md](references/review-docs.md) | Phases 3 and 5 |
-| [references/pre-merge.md](references/pre-merge.md) | Phase 6 and gates on request |
-| [references/summary.md](references/summary.md), [assets/summary-template.md](assets/summary-template.md) | `summary`: the feature summary file |
-
-## Related skills
-
-- `grilling` (mattpocock-skills): the Phase 1 questions.
-- `generate-use-case`, `design-feature`: can take the task folder as input.
-- `review-code`: reviewers may use it for the diff.
-- `play-scenarios`: try the code by hand at the checkpoint.

@@ -27,14 +27,14 @@ It installs a missing version manager first, and only adds versions: it never re
 
 | Tool | Kind | Used by |
 |------|------|---------|
-| [gitlab-mcp](https://github.com/zereight/gitlab-mcp) | MCP | review-code, get-mr-diffs, generate-changelog, update-merge-request, deployment-plan |
-| [mcp-jenkins](https://github.com/lanbaoshen/mcp-jenkins) | MCP | check-job |
+| [gitlab-mcp](https://github.com/zereight/gitlab-mcp) | MCP | `naphatwx-tools:review-code`, `naphatwx-tools:get-mr-diffs`, `naphatwx-tools:generate-changelog`, `naphatwx-tools:update-merge-request`, `naphatwx-tools:deployment-plan` |
+| [mcp-jenkins](https://github.com/lanbaoshen/mcp-jenkins) | MCP | `naphatwx-tools:check-job` |
 | [omnisql-mcp](https://github.com/srthkdev/omnisql-mcp) | MCP | database questions |
-| [playwright-mcp](https://github.com/microsoft/playwright-mcp) | MCP | browser automation for agents |
-| [playwright-cli](https://github.com/microsoft/playwright-cli) | CLI + skills | browser automation for coding agents |
+| [playwright-mcp](https://github.com/microsoft/playwright-mcp) | MCP | browser automation for Claude Code |
+| [playwright-cli](https://github.com/microsoft/playwright-cli) | CLI + skills | browser automation for Claude Code |
 | [playwright](https://github.com/microsoft/playwright) | npm library, global + chromium | browser automation scripts |
 | [diagram-design](https://github.com/cathrynlavery/diagram-design) | plugin | diagrams |
-| [mattpocock skills](https://github.com/mattpocock/skills) | plugin | ship-task (grilling) |
+| [mattpocock skills](https://github.com/mattpocock/skills) | plugin | `naphatwx-tools:ship-task` (grilling) |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | plugin | smallest-change coding style |
 | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | plugin, opt-in | UI design |
 | [impeccable](https://github.com/pbakaus/impeccable) | plugin, opt-in | UI review |
@@ -54,8 +54,8 @@ It adds Anthropic's [`claude-plugins-official`](https://github.com/anthropics/cl
 |------|------|---------|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | CLI | `uv tool`, set to use Node for YouTube |
 | [whisper](https://github.com/openai/whisper) | CLI | `uv tool`, Python 3.12, large PyTorch download |
-| [remotion](https://github.com/remotion-dev/remotion) | agent skills | `npx skills`, global |
-| [hyperframes](https://github.com/heygen-com/hyperframes) | agent skills | `npx skills`, global; asks before `media-use` |
+| [remotion](https://github.com/remotion-dev/remotion) | Claude Code skills | `npx skills`, global |
+| [hyperframes](https://github.com/heygen-com/hyperframes) | Claude Code skills | `npx skills`, global; asks before `media-use` |
 
 ## How it works
 
@@ -87,9 +87,4 @@ setup-device [all | dev | editor | <tool or prerequisite> ...] [check | update]
 
 Output: a table per group and tool (installed, already there, updated, needs secret, skipped, failed) and the steps left for you.
 
-## Files
-
-| File | Purpose |
-|------|---------|
-| `SKILL.md` | Workflow |
-| `references/tools.md` | Each tool's install, secret and update commands. Add a tool here. |
+To add a tool, edit `references/tools.md`.

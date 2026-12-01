@@ -59,14 +59,3 @@ Output: a chat reply, or one markdown file.
 docs/features/<feature-domain>/
 └── user-guide.md     default path; or the custom path the user gave
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions, including the guide's structure |
-
-## Related skills
-
-- `generate-html-docs`: turns the guide into a styled HTML page.
-- `generate-html-slides`: the same content as slides.

@@ -3,20 +3,22 @@
 ## Layout
 
 - `plugins/naphatwx-tools/skills/<name>/SKILL.md` is the single source for every tool. Edit only here.
-- Frontmatter: `name` + `description` are required by every agent. Claude-only keys (`allowed-tools`, `argument-hint`, `disable-model-invocation`, `user-invocable`, `context`, `background`) are allowed; other agents ignore them.
+- The plugin targets Claude Code only. Use its features freely: `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, AskUserQuestion, the Agent and Skill tools.
+- Frontmatter: `name` + `description` are required. Optional: `allowed-tools` (read-only commands only, never writes or MCP tools), `argument-hint`, `disable-model-invocation`, `user-invocable`, `context`, `background`.
 - `context: fork` runs a skill in a fresh sub-agent that does not see the chat. Use it only for skills that ask the user nothing and return one report (e.g. `check-job`). Add `background: false` when the skill needs MCP tools.
-- Keep skill bodies agent-neutral: name a Claude-only tool as an option ("use AskUserQuestion when the agent has it"), and give a fallback for `$ARGUMENTS`.
-- Refer to other skills by bare name, e.g. the `get-mr-diffs` skill (`naphatwx-tools:get-mr-diffs` in Claude Code).
+- Refer to other skills by full name, e.g. the `naphatwx-tools:get-mr-diffs` skill.
+- Paths an agent opens, runs or copies: `${CLAUDE_SKILL_DIR}/...` for the skill's own files, `${CLAUDE_SKILL_DIR}/../<skill>/...` for another skill's files.
+- Sub-agents: name the type, `Explore` for read-only search, `general-purpose` for work that edits, runs commands or uses a browser.
 - Skill folders: `scripts/` (code the agent runs), `references/` (docs loaded when needed), `assets/` (files that go into the output or the repo: templates, copied code, preview data). No other folder names.
 - `skills/<name>/README.md` is for people; agents follow `SKILL.md` only. `assets/README.md` ships inside the generated folder.
 - No filler text in any skill or template. Add no intro line, subtitle, legend or note that repeats a heading or explains what the page shows, and no section or example block the user did not ask for. Every page-making `SKILL.md` repeats this as a rule, because agents read only `SKILL.md`.
-- `plugins/naphatwx-tools/hooks/` holds the Claude Code hooks: response rules (always on) and herdr tab name (opt-in by `NAPHATWX_HERDR_TAB_NAME=1`). They are Claude Code only, wired inline in the Claude `plugin.json`. Don't add a `hooks/hooks.json`: Claude auto-loads it too, and the hook would run twice.
+- `plugins/naphatwx-tools/hooks/` holds the Claude Code hooks: response rules (always on) and herdr tab name (opt-in by `NAPHATWX_HERDR_TAB_NAME=1`). They are wired inline in `plugin.json`. Don't add a `hooks/hooks.json`: Claude auto-loads it too, and the hook would run twice.
 
 ## Theme
 
 - Every HTML a skill makes uses one dark-only theme. No light theme, no toggle.
 - Source: `theme/tokens.css` (colors, fonts, radius) and `theme/base.css` (element defaults).
-- `node theme/sync.mjs` copies them into each template between `/* theme:tokens:start */ … end */` and `/* theme:base:start */ … end */` markers. Each skill folder stays self-contained, because `npx skills add` installs one folder only.
+- `node theme/sync.mjs` copies them into each template between `/* theme:tokens:start */ … end */` and `/* theme:base:start */ … end */` markers. Generated pages are copied out of the skill, so each template carries its own copy.
 - Export PDF: `theme/pdf.css` (print rules, `.no-print`) syncs into `/* theme:pdf:start */ … end */`; `theme/pdf.js` (`addExportPdf(target, prepare)`) syncs into `/* theme:pdf-js:start */ … end */` inside a `<script>` or `.js` file. Every HTML template has both and calls `addExportPdf` once. With no target, Export PDF goes into the bottom-right `.float-bar` (one long box); put page tools in a `<div class="float-bar no-print">` before it. Page-specific print layout goes in its own `@media print`, outside the markers.
 - Diagrams: `theme/diagram-labels.js` (`fitDiagramLabels`: each `.edge-label` box fits its rendered text) syncs into `/* theme:diagram-labels-js:start */ … end */`; `theme/diagram-embed.js` (Export PDF, 1:1 SVGs, the iframe embed contract) into `/* theme:diagram-embed-js:start */ … end */`. generate-diagram's `assets/embed.html` holds both, for diagram-design files.
 - Opt-in shared blocks, each synced into `/* theme:<name>:start */ … end */` only where a page has the marker:
@@ -55,23 +57,18 @@
 |------|------|
 | `.claude-plugin/marketplace.json` | Claude Code marketplace |
 | `plugins/naphatwx-tools/.claude-plugin/plugin.json` | Claude Code plugin (lists each skill) |
-| `.agents/plugins/marketplace.json` | Codex marketplace |
-| `plugins/naphatwx-tools/.codex-plugin/plugin.json` | Codex plugin |
-| `plugins/naphatwx-tools/gemini-extension.json` | Gemini CLI extension |
 
-Cursor, Windsurf, Cline and Copilot install through `npx skills add` and need no manifest.
+Codex, Gemini and `npx skills add` support was removed in 1.9.333. See `docs/claude-code-only.md` to bring it back.
 
 ## Versioning Rule
 
-When any skill or hook is added, updated, or removed, you **must** bump the `version` field (patch increment) in all of:
+When any skill or hook is added, updated, or removed, you **must** bump the `version` field (patch increment) in both:
 
 1. `plugins/naphatwx-tools/.claude-plugin/plugin.json`
 2. `.claude-plugin/marketplace.json`
-3. `plugins/naphatwx-tools/.codex-plugin/plugin.json`
-4. `plugins/naphatwx-tools/gemini-extension.json`
 
-All four files must always have matching versions.
+Both files must always have matching versions.
 
-A README-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps all four.
+A README-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps both.
 
 When adding or removing a skill, also update the `skills` list in `plugins/naphatwx-tools/.claude-plugin/plugin.json`.

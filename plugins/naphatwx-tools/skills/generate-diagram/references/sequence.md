@@ -60,7 +60,7 @@ SeqDiagrams.define("01-edit-thing", {
 | `["alt", cond]` … `["else", cond]` … `["end"]` | Branches |
 | `["opt", cond]` / `["loop", cond]` … `["end"]` | Optional or repeated block |
 
-- The `.js` files need a host page. A caller with its own page (design-feature's `overview.html`) loads them there.
+- The `.js` files need a host page. A caller with its own page (the `overview.html` of `naphatwx-tools:design-feature`) loads them there.
 - No host page → also copy `assets/sequence-diagram/index.html` to the output folder: set its title, and add one `<h2>` + `<div class="sequence" data-flow="NN-<slug>">` and one `<script src="NN-<slug>.js">` per flow.
 
 ## Checks

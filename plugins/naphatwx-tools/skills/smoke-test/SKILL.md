@@ -1,7 +1,8 @@
 ---
 name: smoke-test
-description: Check after a deploy that every service in a real flow still reaches the next one, using a no-op probe. Use when the user says "smoke test staging" or "set up a smoke test". Checks service links and env vars, not the UI; for browser tests use e2e-test.
+description: Check after a deploy that every service in a real flow still reaches the next one, using a no-op probe. Use when the user says "smoke test staging" or "set up a smoke test". Checks service links and env vars, not the UI; for browser tests use naphatwx-tools:e2e-test.
 argument-hint: "setup [flow ...] | run [<env>] [flow ...] [--spec <spec>]"
+allowed-tools: Bash(git status:*) Bash(git diff:*)
 ---
 
 # Smoke Test
@@ -16,8 +17,6 @@ It does this with a **simulation probe**. One API/RPC call sends a marked messag
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 - `setup [flow ...]`: build the probe for these flows, or ask which flows.
 - `run [<env>] [flow ...] [--spec <spec>]`: run the probe on `<env>` for all flows, or only for the named ones. `<env>` and the spec may come from `scripts/smoke/.env` (`SMOKE_ENV`, `SMOKE_SPEC`); an argument wins.
 - `--spec`: the spec this deploy check belongs to (its spec folder name, from any spec tool). Give it when the request names a spec or the work belongs to one.
@@ -26,7 +25,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 ## Rules
 
 - **Read the target repo's guide files first** (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, per-app guides). Their naming, permission, routing and "who edits what" rules win over this skill. If the repo routes app edits to specialist agents, send the code changes to them. A step needs a fact they don't give (the services, how they talk, the probe route) and the code doesn't show it → ask the user. Never guess.
-- **No real work on the smoke path**: no business writes, no notifications, no real builds, no git writes (`references/probe-contract.md` → Safety rules).
+- **No real work on the smoke path**: no business writes, no notifications, no real builds, no git writes (`${CLAUDE_SKILL_DIR}/references/probe-contract.md` → Safety rules).
 - **Secrets never appear in plain text**, not in code, flow files, reports or chat. Only env var names and `sha256:<8 hex>` are shown.
 - **One HTML report per run.** Never hand over raw logs instead of it.
 - Never run `run` against a production environment unless the user named it for this run.
@@ -44,22 +43,20 @@ Without deep reading, list:
 - **Links**: queue names, HTTP/gRPC clients, CI triggers, webhook or callback routes, outside API clients. Grep for client constructors and the queue/exchange/route constants.
 - **Candidate flows**: chains of 3 or more services that a real user action starts, for example "create thing: web → api → queue → worker → CI → git host → api callback".
 
-Show the services and the candidate flows. Ask which flows to cover. Use a multi-select question when the agent has one (AskUserQuestion in Claude Code), otherwise a numbered list. If `setup` named flows, skip the question.
+Show the services and the candidate flows. Ask which flows to cover with AskUserQuestion (multi-select). If `setup` named flows, skip the question.
 
 If `scripts/smoke/flows/<flow>.json` already exists, read its `mapVersion`. Re-explore that flow only if `git diff --name-only <commit> HEAD -- <paths>` lists a change. Otherwise reuse the saved map.
 
 ### S2. Explore: one sub-agent per flow, in parallel
 
-Spawn one read-only agent per flow that needs exploring, **all in one message**, with the prompt in `references/explore-agent.md`. Each one returns a hop table: the transport, the send and receive code, the wire names, the env vars used, where the data lands, how to see the hop from outside, the branch point, and auth.
-
-Agents with no sub-agents trace the flows one after another with the same checklist.
+Spawn one `Explore` sub-agent per flow that needs exploring, **all in one message**, with the prompt in `${CLAUDE_SKILL_DIR}/references/explore-agent.md`. Each one returns a hop table: the transport, the send and receive code, the wire names, the env vars used, where the data lands, how to see the hop from outside, the branch point, and auth.
 
 ### S3. Design and confirm
 
-Merge the tables, as `references/explore-agent.md` → Merging describes. Then show the user:
+Merge the tables, as `${CLAUDE_SKILL_DIR}/references/explore-agent.md` → Merging describes. Then show the user:
 
 1. One diagram per flow: the hops, with the real transport on each arrow. Use ASCII in chat.
-2. The probe design, following `references/probe-contract.md`:
+2. The probe design, following `${CLAUDE_SKILL_DIR}/references/probe-contract.md`:
    - the entry RPC/route
    - the shared store
    - the marker on each transport
@@ -72,10 +69,10 @@ Merge the tables, as `references/explore-agent.md` → Merging describes. Then s
 
 ### S4. Build
 
-1. **Probe code** in each service, following `references/probe-contract.md`. Use the repo's own patterns:
-2. **Runner** in `scripts/smoke/` (layout in `references/flow-map.md`):
-   - Copy `assets/run.mjs` and `assets/report-template.html` unchanged. Run mode copies them again on every run (R1).
-   - Copy `assets/README.md` to `scripts/smoke/README.md` unchanged: how teammates run it and read failures.
+1. **Probe code** in each service, following `${CLAUDE_SKILL_DIR}/references/probe-contract.md`. Use the repo's own patterns:
+2. **Runner** in `scripts/smoke/` (layout in `${CLAUDE_SKILL_DIR}/references/flow-map.md`):
+   - Copy `${CLAUDE_SKILL_DIR}/assets/run.mjs` and `${CLAUDE_SKILL_DIR}/assets/report-template.html` unchanged. Run mode copies them again on every run (R1).
+   - Copy `${CLAUDE_SKILL_DIR}/assets/README.md` to `scripts/smoke/README.md` unchanged: how teammates run it and read failures.
    - Write `envs.json`, using the base URLs the repo's config files show for each env. Ask for any you cannot find.
    - Write one `flows/<flow>.json` per flow, filled from the hop table, with `mapVersion`.
    - Add `scripts/smoke/results/` and `scripts/smoke/.env` to `.gitignore`. Write `scripts/smoke/.env.example` with `SMOKE_ENV=` and `SMOKE_SPEC=`, no values.
@@ -99,8 +96,8 @@ Report:
 
 ### R1. Preconditions
 
-- `scripts/smoke/envs.json` and `flows/*.json` exist. If not, say "run `smoke-test setup` first" and stop.
-- Copy `assets/run.mjs` and `assets/report-template.html` over `scripts/smoke/`, unchanged, on every run, so the runner and the report are the plugin's newest. Never run an old copy as it is. List the files the copy changed (`git status`) in the reply.
+- `scripts/smoke/envs.json` and `flows/*.json` exist. If not, say "run `/naphatwx-tools:smoke-test setup` first" and stop.
+- Copy `${CLAUDE_SKILL_DIR}/assets/run.mjs` and `${CLAUDE_SKILL_DIR}/assets/report-template.html` over `scripts/smoke/`, unchanged, on every run, so the runner and the report are the plugin's newest. Never run an old copy as it is. List the files the copy changed (`git status`) in the reply.
 - `<env>` (argument, else `SMOKE_ENV`) is a key in `envs.json`. If not, list the known envs and ask.
 - No env given anywhere → use the repo's shared non-production env from `envs.json` (a dev or staging key), and say which.
 - The auth env vars named in the flow files are set. Check the names only, never print values. If any are missing, list them and stop.
@@ -118,7 +115,7 @@ node scripts/smoke/run.mjs <env> [flow ...] [--spec <spec>]
 
 Open the HTML file named on the last line of the output (`report: <path>`). For each failed flow, find the first failed hop and give a likely cause from its detail, using the "When it fails" table in `scripts/smoke/README.md`.
 
-Then review the report's layout with [references/layout-review.md](references/layout-review.md) (one fresh sub-agent). The report is built from the plugin's template, so it reports problems and doesn't patch the file.
+Then review the report's layout with `${CLAUDE_SKILL_DIR}/references/layout-review.md` (one fresh `general-purpose` sub-agent). The report is built from the plugin's template, so it reports problems and doesn't patch the file.
 
 Reply with:
 - the overall status

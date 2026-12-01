@@ -1,6 +1,6 @@
 # Explore agent prompt (one agent per flow)
 
-Spawn one read-only agent per picked flow, all in **one message** so they run in parallel. Use an explore or general-purpose agent type, and give each one the prompt below with the `<...>` parts filled in.
+Spawn one read-only agent per picked flow, all in **one message** so they run in parallel. Use the `Explore` agent type, and give each one the prompt below with the `<...>` parts filled in.
 
 ```text
 READ ONLY — do not edit any file.

@@ -17,12 +17,11 @@ mock built + verified
 ```
 
 - Spawn both reviewers in **one message**, so they run in parallel. Each is a **fresh** agent (not the one that built the mock) with a **review-only** prompt: it edits no file.
-- The agent can't spawn sub-agents → do the two reviews yourself, one after the other, then the fixes. Say so in the confirm step: a self-review is weaker.
 - Give each reviewer: the spec folder, the mock folder, the plan's `overview.html` when it exists, the frontend app path (or "none"), and its brief below.
 
 ## 1. UI fidelity reviewer
 
-Agent: the repo's design specialist agent when it has one, else a general-purpose agent.
+Agent: the repo's design specialist agent when it has one, else `general-purpose`.
 
 Question: **"Would a user think this IS the real app?"**
 
@@ -42,7 +41,7 @@ Question: **"Would a user think this IS the real app?"**
 
 ## 2. Functional reviewer
 
-Agent: general-purpose.
+Agent: `general-purpose`.
 
 Question: **"Does every scenario behave as the spec says?"**
 
@@ -59,8 +58,8 @@ Question: **"Does every scenario behave as the spec says?"**
 
 - Merge the two reports into one numbered list.
 - When the UI review and a scenario disagree (e.g. the mock has a control the real app lacks), settle it against the **spec first, then the real code**. Write down which won and why.
-- Apply every fix with **one fresh fix agent** — never one of the reviewers. Give it the merged list and the files; it reports each finding as fixed or not fixable, with why.
-    - A missing or wrong scenario (title, `expect`, a gap) is fixed in `<plan>/use-cases.js` with the `generate-use-case` skill's rules, then `scripts/check.js` there. Everything else is fixed in the mock.
+- Apply every fix with **one fresh `general-purpose` fix agent** — never one of the reviewers. Give it the merged list and the files; it reports each finding as fixed or not fixable, with why.
+    - A missing or wrong scenario (title, `expect`, a gap) is fixed in `<plan>/use-cases.js` with the `naphatwx-tools:generate-use-case` skill's rules, then generate-use-case's `scripts/check.js`. Everything else is fixed in the mock.
 - Then regenerate the overview's Scenarios views (`scenarios-panels.js`, see `SKILL.md` step 7) and re-run Verify.
 - Don't run the reviewers a second time, unless the fix agent reports a finding it could not apply.
 - Confirm step: the two verdicts, the number of findings by severity, how many were fixed, and every conflict with the side that won.

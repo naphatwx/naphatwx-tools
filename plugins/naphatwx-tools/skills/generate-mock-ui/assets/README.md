@@ -2,7 +2,7 @@
 
 A clickable mock of this feature's screens, in the app's design system, with data shaped like the real API answers and every edge state. Play each screen scenario and mark it Pass or Fail.
 
-The scenario lists show every scenario of the feature, in the same order as the other tools. MCP, API and job scenarios are greyed: picking one shows "No mock". Play those with the `play-scenarios` skill, or test them with `e2e-test`.
+The scenario lists show every scenario of the feature, in the same order as the other tools. MCP, API and job scenarios are greyed: picking one shows "No mock". Play those with the `naphatwx-tools:play-scenarios` skill, or test them with `naphatwx-tools:e2e-test`.
 
 ## How to open it
 

@@ -11,10 +11,10 @@ Reviews only the changed lines of staged changes, files or a GitLab merge reques
 
 | You want | Use instead |
 |----------|-------------|
-| Just the MR diff, no review | `get-mr-diffs` |
-| A copy-paste changelog of the MR | `generate-changelog` |
-| A new MR title and description | `update-merge-request` |
-| To commit the staged changes | `commit-staged-changes` |
+| Just the MR diff, no review | `naphatwx-tools:get-mr-diffs` |
+| A copy-paste changelog of the MR | `naphatwx-tools:generate-changelog` |
+| A new MR title and description | `naphatwx-tools:update-merge-request` |
+| To commit the staged changes | `naphatwx-tools:commit-staged-changes` |
 
 ## How it works
 
@@ -71,15 +71,3 @@ When a spec folder matches the branch, a copy is also saved:
 ```
 
 `<n>` starts at 1 and never overwrites: each run takes the next free number.
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-
-## Related skills
-
-- `get-mr-diffs`: fetches the MR diff in MR mode.
-- `commit-staged-changes`: commits the staged changes once the review passes.
-- `update-merge-request`: rewrites the MR text after review.

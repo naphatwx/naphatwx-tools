@@ -9,9 +9,9 @@ Commits your staged changes with a conventional commit message written from the 
 
 | You want | Use instead |
 |----------|-------------|
-| A review of the staged changes first | `review-code` |
-| A new title and description for an MR | `update-merge-request` |
-| Your commits summed up as weekly achievements | `summarize-weekly-work` |
+| A review of the staged changes first | `naphatwx-tools:review-code` |
+| A new title and description for an MR | `naphatwx-tools:update-merge-request` |
+| Your commits summed up as weekly achievements | `naphatwx-tools:summarize-weekly-work` |
 
 ## How it works
 
@@ -61,14 +61,3 @@ Output: one commit in the local repo, and a chat reply:
 <message in a fenced block>
 - <X> files changed, <Y> insertions(+), <Z> deletions(-)
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-
-## Related skills
-
-- `review-code`: review the staged changes before you commit.
-- `update-merge-request`: write the MR text once the commits are pushed.

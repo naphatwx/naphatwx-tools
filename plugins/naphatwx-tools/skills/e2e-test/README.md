@@ -135,26 +135,3 @@ Output, in the target repo:
 
 Plus a `playwright.config.*` and login setup when the repo had none.
 
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [references/data-helper-agent.md](references/data-helper-agent.md) | Prompt for the data helper agent: seed copies, naming, sweep, runner |
-| [references/writer-agent.md](references/writer-agent.md) | Prompt for each writer agent: per-surface rules, selectors, data, waits |
-| [references/ai-tester-agent.md](references/ai-tester-agent.md) | Prompt for the AI tester: plays mcp and job scenarios, records each call |
-| [references/reviewer-agent.md](references/reviewer-agent.md) | Prompt for the fresh reviewer: the per-step checklist and flags |
-| [references/layout-review.md](references/layout-review.md) | Layout review brief for the report HTML |
-| [assets/step.ts](assets/step.ts) | `step()`, `apiStep()` and `reveal()` |
-| [assets/run-data-reporter.ts](assets/run-data-reporter.ts) | Playwright reporter: writes `run-data.json` + `shots/` |
-| [assets/build-report.mjs](assets/build-report.mjs) | Merges the run folder into one HTML |
-| [assets/e2e-report-template.html](assets/e2e-report-template.html) | The report page the build fills in |
-| [assets/README.md](assets/README.md) | Ships as the e2e folder's `README.md` |
-| [assets/use-cases.types.d.ts](assets/use-cases.types.d.ts) | Type of `use-cases.js`, copied to `reporters/` |
-
-## Related skills
-
-- `generate-use-case`: writes `use-cases.js`, the scenarios this skill tests.
-- `play-scenarios`: the same scenarios, played by hand.
-- `design-feature`, `generate-mock-ui`: the same use case tree, as a plan and a mock.
-- `smoke-test`: service checks after a deploy, not the feature.

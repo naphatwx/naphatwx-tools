@@ -431,7 +431,7 @@
         <header>
             <a href="../overview.html#use-cases" class="link">← Feature plan</a>
             <h1 class="font-bold mt-2">Play · Feature name</h1>
-            <p class="muted mt-1">Each frame is the running app. Picking a scenario creates new data for it through the app's API, then opens it. A scenario with no screen shows a prompt for your AI agent and the calls of a recorded run instead.</p>
+            <p class="muted mt-1">Each frame is the running app. Picking a scenario creates new data for it through the app's API, then opens it. A scenario with no screen shows a prompt for Claude Code and the calls of a recorded run instead.</p>
         </header>
 
         <div id="banner"></div>
@@ -684,7 +684,7 @@
         document.addEventListener('click', e => { const chip = e.target.closest('.references-chip'); if (chip) chip.setAttribute('aria-expanded', String(chip.getAttribute('aria-expanded') !== 'true')); });
         const scenariosOf = useCaseId => SCENARIOS.filter(s => s.useCase === useCaseId);
         const playable = s => !s.skip;
-        const SURFACE = { ui: 'Played by hand on the screen', mcp: 'Played by your AI agent over MCP', api: 'Played by your AI agent over the API', job: 'Played by your AI agent: runs the job' };
+        const SURFACE = { ui: 'Played by hand on the screen', mcp: 'Played by Claude Code over MCP', api: 'Played by Claude Code over the API', job: 'Played by Claude Code: runs the job' };
         const byId = id => SCENARIOS.find(s => s.id === id);
         const isCore = scenario => scenario.core === true;
         const kindPill = scenario => scenario.kind ? `<span class="scenario-kind ${escapeHtml(scenario.kind)}">${escapeHtml(scenario.kind)}</span>` : '';
@@ -714,7 +714,7 @@
             if (LOGIN.type !== 'link') return LIVE_CONFIG.base + pathOf(scenario);
             return LIVE_CONFIG.base + LOGIN.path.replace('{role}', encodeURIComponent(roleOf(scenario))).replace('{next}', encodeURIComponent(pathOf(scenario)));
         }
-        const screenUrl = scenario => scenario.skip ? 'Skipped: not played live' : pathOf(scenario) ? (LIVE_CONFIG.base + pathOf(scenario)).replace(/^https?:\/\//, '') : scenario.prompt ? 'No screen: a prompt for your AI agent' : 'The seed sets the URL';
+        const screenUrl = scenario => scenario.skip ? 'Skipped: not played live' : pathOf(scenario) ? (LIVE_CONFIG.base + pathOf(scenario)).replace(/^https?:\/\//, '') : scenario.prompt ? 'No screen: a prompt for Claude Code' : 'The seed sets the URL';
         /** server.mjs is needed for a seed to run or a sign-in to post. */
         const needsServer = scenario => !!scenario.seed || LOGIN.type === 'post';
 
@@ -902,14 +902,14 @@
             const calls = recordedRun.calls || [];
             let callIndex = 0;
             return `<section class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap"><span class="label">Prompt for your AI agent</span>
+                <div class="flex items-center gap-2 flex-wrap"><span class="label">Prompt for Claude Code</span>
                   ${scenario.seed ? `<button type="button" class="button-ghost result-control" onclick="restart('${scenario.id}')">▶ Seed</button>` : ''}
                   ${slotsOf(scenario).map(key => `<label class="meta">${escapeHtml(key)} <input class="slot" data-slot="${escapeHtml(key)}" value="${escapeHtml(values[scenario.id]?.[key] || '')}" oninput="setValue('${scenario.id}', this.dataset.slot, this.value)"></label>`).join('')}
                   <button type="button" class="button-ghost result-control ml-auto" onclick="navigator.clipboard.writeText(promptText(byId('${scenario.id}'))).then(() => { this.textContent = 'Copied'; setTimeout(() => { this.textContent = 'Copy prompt'; }, 1500); })">Copy prompt</button>
                   <span class="api-status meta w-full"></span></div>
                 <div class="prompt">${escapeHtml(promptText(scenario))}</div></section>
               <section class="space-y-2"><div class="label">Recorded calls${calls.length ? `<span class="label-note"> · ${calls.filter(call => !call.lookup).length} calls${recordedRun.by ? ', ' + escapeHtml(recordedRun.by) : ''}${recordedRun.at ? ', ' + escapeHtml(recordedRun.at) : ''}</span>` : ''}</div>
-                ${calls.length ? calls.map(call => callHtml(call, call.lookup ? callIndex : callIndex++)).join('') : '<p class="muted">No recorded run yet. Ask your agent to play the AI scenarios of this plan.</p>'}</section>`;
+                ${calls.length ? calls.map(call => callHtml(call, call.lookup ? callIndex : callIndex++)).join('') : '<p class="muted">No recorded run yet. Ask Claude Code to play the AI scenarios of this plan.</p>'}</section>`;
         }
         async function loadApi(scenario, block, token) {
             const status = html => { const element = block.querySelector('.api-status'); if (element) element.innerHTML = html; };

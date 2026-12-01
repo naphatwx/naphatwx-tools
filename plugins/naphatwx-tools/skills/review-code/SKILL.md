@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Review only the changed lines of staged changes, files or a GitLab merge request against the repo's guidelines. Use when the user says "review my staged changes" or "review this MR". Reports only, never edits code. Fetching the diff alone is get-mr-diffs.
+description: Review only the changed lines of staged changes, files or a GitLab merge request against the repo's guidelines. Use when the user says "review my staged changes" or "review this MR". Reports only, never edits code. Fetching the diff alone is naphatwx-tools:get-mr-diffs.
 argument-hint: "[staged | <merge-request-url> | file paths...]"
 allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*), Bash(git remote:*), Bash(git branch:*), Bash(git fetch:*), Bash(git status:*), Bash(git -C:*)
 ---
@@ -28,8 +28,6 @@ CONTRIBUTING.md.
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 ## Workflow
 
 ### 1. Determine Review Target
@@ -41,7 +39,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 
 **B. GitLab merge request** — `$ARGUMENTS` contains an MR URL like
 `https://<host>/<group>/<project>/-/merge_requests/<iid>`:
-- Invoke the `get-mr-diffs` skill (`naphatwx-tools:get-mr-diffs` in Claude Code) with the MR URL. Keep test files in the diff.
+- Run `naphatwx-tools:get-mr-diffs` with the Skill tool, with the MR URL. Keep test files in the diff.
 
 **C. Files / directories** — `$ARGUMENTS` contains file paths or directory
 names:

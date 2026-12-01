@@ -139,21 +139,3 @@ Output:
         ├── shell.js        the app's chrome + the mock-only panel
         └── states.js       pages (the nav), data sets, roles, faults, mock states
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [references/mock-review.md](references/mock-review.md) | The review: two fresh reviewers, then one fix agent |
-| [scripts/check-scenarios.js](scripts/check-scenarios.js) | Syntax-checks every script; checks every `ui` scenario has one play entry with a real state and page, and no `mcp` / `api` / `job` scenario has one; checks free play can reach every scenario; prints the counts |
-| [assets/](assets/) | The `mock/` folder on a placeholder domain; copied whole and filled in per feature |
-| [assets/README.md](assets/README.md) | Ships as `mock/README.md` |
-| [use-cases.js](use-cases.js) | Example use cases for the template preview; never copied |
-
-## Related skills
-
-- `generate-use-case`: writes the `use-cases.js` this skill plays.
-- `design-feature`: makes the plan folder that holds `mock/`, and runs the mock review.
-- `play-scenarios`: the same layout, on the real running app with real data.
-- `e2e-test`: tests the same scenarios as automated browser tests.

@@ -10,9 +10,9 @@ Rewrites a GitLab merge request's title and description from its diff, then save
 
 | You want | Use instead |
 |----------|-------------|
-| A copy-paste changelog, MR left alone | `generate-changelog` |
-| A code review of the MR | `review-code` |
-| A commit message for staged changes | `commit-staged-changes` |
+| A copy-paste changelog, MR left alone | `naphatwx-tools:generate-changelog` |
+| A code review of the MR | `naphatwx-tools:review-code` |
+| A commit message for staged changes | `naphatwx-tools:commit-staged-changes` |
 
 ## How it works
 
@@ -49,7 +49,7 @@ Rules the diagram doesn't show:
 
 ## Input → output
 
-Input: `<merge-request-url-or-iid>` (also `project!iid`, see `get-mr-diffs`).
+Input: `<merge-request-url-or-iid>` (also `project!iid`, see `naphatwx-tools:get-mr-diffs`).
 
 Output: a chat reply with two code blocks, and the same text saved to the MR.
 
@@ -57,15 +57,3 @@ Output: a chat reply with two code blocks, and the same text saved to the MR.
 **Title**        one line, e.g. feat(scope): <title>
 **Description**  raw Markdown: ## What, ## Why, ## Changes, ## Scope, ## Testing, spec link if any
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-
-## Related skills
-
-- `get-mr-diffs`: fetches the MR metadata and diff.
-- `generate-changelog`: the same summary as a copy-paste block, MR untouched.
-- `review-code`: reviews the MR before you update its text.

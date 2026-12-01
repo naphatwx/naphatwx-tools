@@ -96,7 +96,6 @@ claude mcp add gitlab-<env>-mcp --transport stdio --scope user \
   -- npx -y @zereight/mcp-gitlab
 ```
 
-- Codex: `codex mcp add gitlab-<env>-mcp --env GITLAB_API_URL=<api-url> --env GITLAB_PERSONAL_ACCESS_TOKEN=PASTE_GITLAB_PERSONAL_ACCESS_TOKEN -- npx -y @zereight/mcp-gitlab`
 - Check: the `whoami` or `health_check` tool.
 - Update: npx may reuse its cache. Run `npx -y @zereight/mcp-gitlab@latest --version` once, or pin a version in the args.
 - Never set `GITLAB_TOOLSETS=all` (very large tool list).
@@ -138,9 +137,8 @@ claude mcp add omnisql-<env>-mcp --transport stdio --scope user \
   -- omnisql-mcp
 ```
 
-- Codex: `codex mcp add omnisql-<env>-mcp --env OMNISQL_ALLOWED_CONNECTIONS=<connections> --env OMNISQL_READ_ONLY=<true|false> -- omnisql-mcp`
 - Check: the `list_connections` and `test_connection` tools.
-- Update: `npm i -g omnisql-mcp@latest`, then restart the agent.
+- Update: `npm i -g omnisql-mcp@latest`, then restart Claude Code.
 
 #### playwright
 
@@ -153,7 +151,6 @@ claude mcp add omnisql-<env>-mcp --transport stdio --scope user \
 claude mcp add playwright-mcp --scope user -- npx @playwright/mcp@latest
 ```
 
-- Codex: `codex mcp add playwright-mcp npx "@playwright/mcp@latest"`
 - Check: the `browser_navigate` tool on any page.
 - Update: none; `@latest` fetches the newest on start.
 
@@ -168,25 +165,24 @@ claude mcp add mobbin-mcp --scope user --transport http https://api.mobbin.com/m
 ```
 
 - Then: the user runs `/mcp`, picks `mobbin-mcp`, chooses **Authenticate** and signs in.
-- Codex: `codex mcp add mobbin-mcp --url https://api.mobbin.com/mcp`, then `codex mcp login mobbin-mcp`.
 - Update: none (hosted).
 - Never use the npm `mobbin-mcp` package: it is archived.
 
 ### Plugins
 
-No secrets. Install one way per agent: a plugin plus an `npx skills` copy gives every skill twice.
+No secrets. Install each tool one way: a plugin plus an `npx skills` copy gives every skill twice in Claude Code.
 
-Default marketplace (Claude Code): `claude-plugins-official` (Anthropic's, https://github.com/anthropics/claude-plugins-official). Check `claude plugin marketplace list`; missing → `claude plugin marketplace add anthropics/claude-plugins-official`. Adding it installs no plugin. From it only `mattpocock-skills` installs by default. Any other plugin there is opt-in: install it only when the user names it (`claude plugin install <name>@claude-plugins-official`).
+Default marketplace: `claude-plugins-official` (Anthropic's, https://github.com/anthropics/claude-plugins-official). Check `claude plugin marketplace list`; missing → `claude plugin marketplace add anthropics/claude-plugins-official`. Adding it installs no plugin. From it only `mattpocock-skills` installs by default. Any other plugin there is opt-in: install it only when the user names it (`claude plugin install <name>@claude-plugins-official`).
 
-| Tool | Claude Code | Codex | Other agents |
-|------|-------------|-------|--------------|
-| diagram-design | `claude plugin marketplace add cathrynlavery/diagram-design`<br>`claude plugin install diagram-design@diagram-design` | `codex plugin marketplace add cathrynlavery/diagram-design`<br>`codex plugin add diagram-design@diagram-design` | `npx skills add cathrynlavery/diagram-design` |
-| mattpocock-skills | `claude plugin install mattpocock-skills@claude-plugins-official` | `codex plugin marketplace add mattpocock/skills`<br>`codex plugin add mattpocock-skills@mattpocock` | `npx skills@latest add mattpocock/skills` |
-| ui-ux-pro-max (opt-in) | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`<br>`claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill` | `npm i -g ui-ux-pro-max-cli && uipro init --ai codex --global` | `uipro init --ai universal --global` |
-| impeccable (opt-in) | `claude plugin marketplace add pbakaus/impeccable`<br>`claude plugin install impeccable@impeccable` | `npx impeccable install --providers=codex --scope=global` | same, other `--providers` |
-| ponytail | `claude plugin marketplace add DietrichGebert/ponytail`<br>`claude plugin install ponytail@ponytail` | `codex plugin marketplace add DietrichGebert/ponytail`<br>`codex plugin add ponytail@ponytail` | see https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md |
-| modern-web-guidance (opt-in) | `claude plugin marketplace add GoogleChrome/modern-web-guidance`<br>`claude plugin install modern-web-guidance@googlechrome` | `codex plugin marketplace add GoogleChrome/modern-web-guidance`<br>`codex plugin add modern-web-guidance@googlechrome` | `npx skills add GoogleChrome/modern-web-guidance` |
-| caveman (opt-in) | `claude plugin marketplace add JuliusBrussee/caveman`<br>`claude plugin install caveman@caveman` | the repo's `install.sh --only codex` (download, review, then run) | see https://github.com/JuliusBrussee/caveman/blob/main/INSTALL.md |
+| Tool | Install |
+|------|---------|
+| diagram-design | `claude plugin marketplace add cathrynlavery/diagram-design`<br>`claude plugin install diagram-design@diagram-design` |
+| mattpocock-skills | `claude plugin install mattpocock-skills@claude-plugins-official` |
+| ui-ux-pro-max (opt-in) | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill`<br>`claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill` |
+| impeccable (opt-in) | `claude plugin marketplace add pbakaus/impeccable`<br>`claude plugin install impeccable@impeccable` |
+| ponytail | `claude plugin marketplace add DietrichGebert/ponytail`<br>`claude plugin install ponytail@ponytail` |
+| modern-web-guidance (opt-in) | `claude plugin marketplace add GoogleChrome/modern-web-guidance`<br>`claude plugin install modern-web-guidance@googlechrome` |
+| caveman (opt-in) | `claude plugin marketplace add JuliusBrussee/caveman`<br>`claude plugin install caveman@caveman` |
 
 Docs:
 
@@ -204,7 +200,7 @@ Notes:
 - **mattpocock-skills**: after install, run `/setup-matt-pocock-skills` once in each repo.
 - **ui-ux-pro-max**: its search script needs `python3`.
 - **impeccable**: ships a hook that runs outside model approval and may download its engine on first use.
-- **ponytail**, **caveman**: each ships hooks that change how the agent writes replies. Needs Node on the non-interactive shell's PATH. Both at once give two reply styles: tell the user before installing the second. Codex: open `/hooks` and trust the hooks, then start a new thread.
+- **ponytail**, **caveman**: each ships hooks that change how Claude writes replies. Needs Node on the non-interactive shell's PATH. Both at once give two reply styles: tell the user before installing the second.
 - **modern-web-guidance**: install from Google's marketplace, not `claude-plugins-official` (that copy no longer updates). Installed from there → tell the user; replace only with a yes. Needs Node 22+. Its CLI sends anonymous telemetry; `DISABLE_TELEMETRY=1` turns it off.
 - Update a plugin: `claude plugin marketplace update <marketplace>`, then `claude plugin update <plugin>@<marketplace>`.
 
@@ -214,9 +210,9 @@ Notes:
 
 - Repo: https://github.com/microsoft/playwright-cli (npm `@playwright/cli`)
 - Needs: Node 20+.
-- Check: `playwright-cli --help`, and the skills folder the agent reads: `ls ~/.claude/skills/playwright-cli` (Codex and other agents: `~/.agents/skills/playwright-cli`). Claude Code does not read `~/.agents/skills`.
+- Check: `playwright-cli --help`, and the skills folder Claude Code reads: `ls ~/.claude/skills/playwright-cli`. Claude Code does not read `~/.agents/skills`.
 - Install: `npm i -g @playwright/cli@latest`
-- Then: `playwright-cli install --skills --global` (Claude Code skills in the home folder; Codex and other agents: `--skills=agents --global`).
+- Then: `playwright-cli install --skills --global` (Claude Code skills in the home folder).
 - Update: `npm i -g @playwright/cli@latest`
 
 #### playwright (library)
@@ -243,7 +239,7 @@ Notes:
 - Check: `specify --help`
 - Install: `uv tool install specify-cli`
 - Update: `uv tool upgrade specify-cli`
-- Per project, not here: `specify init . --integration claude` (Codex: `--integration codex`). Tell the user this is their next step in each repo.
+- Per project, not here: `specify init . --integration claude`. Tell the user this is their next step in each repo.
 
 ## Editor tools
 
@@ -269,20 +265,18 @@ No secrets.
 
 ### remotion
 
-- Repo: https://github.com/remotion-dev/remotion. The app is made per project (`npx create-video`), so only the agent skills install here.
+- Repo: https://github.com/remotion-dev/remotion. The app is made per project (`npx create-video`), so only the Claude Code skills install here.
 - Needs: Node.
 - Check: `npx -y skills list -g`, look for `remotion-best-practices`.
 - Install: `npx -y skills add remotion-dev/skills -g -y --agent claude-code`
-- Codex: same with `--agent codex`. Other agents: drop `--agent`, pick in the prompt.
 - Update: `npx -y skills update -g`
 
 ### hyperframes
 
-- Repo: https://github.com/heygen-com/hyperframes. The CLI runs per project (`npx hyperframes`), so only the agent skills install here.
+- Repo: https://github.com/heygen-com/hyperframes. The CLI runs per project (`npx hyperframes`), so only the Claude Code skills install here.
 - Needs: Node 22+, ffmpeg.
 - Check: `npx -y skills list -g`, look for `hyperframes`.
 - List the skills first: `npx -y skills add heygen-com/hyperframes --list`
 - Ask before installing `media-use`: when used, it runs `curl -fsSL https://static.heygen.ai/cli/install.sh | bash` (a pipe-to-shell install of HeyGen's CLI).
 - Install the chosen skills: `npx -y skills add heygen-com/hyperframes -g -y --agent claude-code --skill <name> <name> …` (all: `--skill '*'`).
-- Codex: same with `--agent codex`. Other agents: drop `--agent`, pick in the prompt.
 - Update: `npx -y skills update -g`

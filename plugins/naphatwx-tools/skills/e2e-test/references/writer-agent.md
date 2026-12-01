@@ -2,7 +2,7 @@
 
 Spawn one agent per use case, **all in one message** so they run in parallel. Each writes the tests for its own use case and runs nothing.
 
-If the target repo routes code in its e2e folder to a specialist agent (read its guide files), spawn that agent type. Otherwise use a general-purpose agent.
+If the target repo routes code in its e2e folder to a specialist agent (read its guide files), spawn that agent type. Otherwise use a `general-purpose` agent.
 
 ```text
 Write the e2e tests for ONE use case. Do not run them. Do not edit any other file, and never app code.
@@ -78,7 +78,7 @@ M2. Play each scenario from its entry in <plan>/mock/shared/scenario-play.js. Op
     page.goto('page/<page>.html?state=<state>&embed=1&<params as query>') (relative to the file:// baseURL),
     then turn each line of its `steps` into one step(). Assert the scenario's `expect` from use-cases.js.
 M3. Selectors come from the mock's page and shared/*.js code (rule 6). The mock does not do what `expect`
-    says → a finding for generate-mock-ui, not a different test.
+    says → a finding for naphatwx-tools:generate-mock-ui, not a different test.
 
 Shared rules for the spec file
 14. Tests in the file must not depend on each other. Data setup and cleanup live in each test or its hooks.

@@ -7,7 +7,7 @@ Checks after a deploy that every service in a real flow still reaches the next o
 - You deployed and want to know each service still talks to the next one: HTTP, gRPC, queue, CI, callbacks.
 - You want to catch a wrong queue name, URL or credential before a user does.
 - You want a probe and runner set up once in the repo, then rerun after every deploy.
-- Say: "smoke test staging", "set up a smoke test", "smoke-test run dev thing-create".
+- Say: "smoke test staging", "set up a smoke test", "/naphatwx-tools:smoke-test run dev thing-create".
 
 | You want | Use instead |
 |----------|-------------|
@@ -127,21 +127,3 @@ scripts/smoke/results/
 
 Plus a chat summary: overall status, one line per flow, every failed hop with its likely cause, the report path.
 
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [references/explore-agent.md](references/explore-agent.md) | Prompt for the per-flow explore agent, and how to merge the hop tables |
-| [references/probe-contract.md](references/probe-contract.md) | What each service builds: entry call, hop report, shared store, safety rules |
-| [references/flow-map.md](references/flow-map.md) | `scripts/smoke/` layout, `envs.json` and `flows/<flow>.json` fields, report data |
-| [assets/run.mjs](assets/run.mjs) | The runner: triggers each flow, polls each hop, writes the report. Node 18+, no dependencies |
-| [assets/report-template.html](assets/report-template.html) | The report page; the runner fills in the data |
-| [assets/README.md](assets/README.md) | Ships as `scripts/smoke/README.md` |
-
-## Related skills
-
-- `deployment-plan`: lists the post-deploy steps; a smoke run is one of them.
-- `e2e-test`: checks the UI in a browser; its report has the same layout.
-- `check-job`: explains a failed Jenkins build.
-- `play-scenarios`: plays a feature's scenarios by hand on the running app.

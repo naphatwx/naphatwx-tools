@@ -3,8 +3,8 @@
 ## Phase 3: Review
 
 1. **Converge.** Write the task folder to `.specify/feature.json`, then run `speckit-converge` with: `Run no build, lint, typecheck or test.` It compares the code with `spec.md`, `plan.md` and `tasks.md` and adds the missing work to `tasks.md` as new tasks. It writes no code.
-2. **Review per scope**, started right after converge: one fresh **reviewer** per changed scope (`roles.md` → Scope), all at once. Never the instance that wrote the code.
-3. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (`roles.md` → Reviewer):
+2. **Review per scope**, started right after converge: one fresh **reviewer** per changed scope (ship-task's `references/roles.md` → Scope), all at once. Never the instance that wrote the code.
+3. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (ship-task's `references/roles.md` → Reviewer):
    - Shared contracts match on both sides and match `contracts/`: fields, types, names.
    - Names that cross apps (queues, topics, events, routes, permissions) match and follow the guide's naming rules.
    - Env vars and config flow through every layer that needs them.

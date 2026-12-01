@@ -10,8 +10,8 @@ Turns your git commits for one week into up to 5 achievement items, each 140 cha
 
 | You want | Use instead |
 |----------|-------------|
-| A changelog for one merge request | `generate-changelog` |
-| A commit message for staged changes | `commit-staged-changes` |
+| A changelog for one merge request | `naphatwx-tools:generate-changelog` |
+| A commit message for staged changes | `naphatwx-tools:commit-staged-changes` |
 
 ## How it works
 
@@ -56,13 +56,3 @@ Output: a chat reply.
 
 <1-2 sentence week overview>
 ````
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions: which repos, git command, item rules |
-
-## Related skills
-
-- `generate-changelog`: the same kind of summary, for one merge request.

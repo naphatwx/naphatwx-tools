@@ -1,7 +1,8 @@
 ---
 name: deployment-plan
-description: Build a production deployment plan as a clickable HTML checklist (merge into the default branch, cut a version, deploy it to production, then Post-deploy and Rollback steps) from a GitLab MR, a branch, a spec or a described release. Use when the user says "deployment plan for this MR" or "what do I need to do before and after deploy". Plans only; it never deploys or changes anything. Post-deploy service checks are smoke-test.
+description: Build a production deployment plan as a clickable HTML checklist (merge into the default branch, cut a version, deploy it to production, then Post-deploy and Rollback steps) from a GitLab MR, a branch, a spec or a described release. Use when the user says "deployment plan for this MR" or "what do I need to do before and after deploy". Plans only; it never deploys or changes anything. Post-deploy service checks are naphatwx-tools:smoke-test.
 argument-hint: "<MR url | !iid | branch | spec path | description>"
+allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(git rev-parse:*)
 ---
 
 # Deploy Plan
@@ -14,9 +15,7 @@ A deploy plan always means: merge the change into the default branch (`master` o
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
-- MR URL or `!iid`: get the diff with the `get-mr-diffs` skill (`naphatwx-tools:get-mr-diffs` in Claude Code). The MR's own target branch does not change the plan.
+- MR URL or `!iid`: get the diff: run `naphatwx-tools:get-mr-diffs` with the Skill tool. The MR's own target branch does not change the plan.
 - Branch name: `git diff --stat <default>...<branch>`, then `git diff` on the files that matter.
 - Spec path or number: read the spec files, then the code they point to.
 - Description only: use it as the source. Mark every step you could not confirm in code as `"check": true`.
@@ -92,7 +91,7 @@ Pre-deploy holds only what must exist before the new code starts: env vars the n
 These are not always added. Add each one only when it applies to this change and can be done as written.
 - Pre: the people who must know are told (only for a change with downtime, risk, or users who will notice).
 - Post: the deployed version matches the release; the health check passes; logs show no new errors for the services touched (quote the log lines to watch).
-- **Smoke test: only when the repo has smoke coverage for this change.** Grep the repo's smoke-test folder (for example the one the `smoke-test` skill writes) for the spec folder name, the feature name, the RPC or the page. If a smoke file covers it, add one step that runs that file. No coverage → no smoke step. Never add a generic full-suite run.
+- **Smoke test: only when the repo has smoke coverage for this change.** Grep the repo's smoke-test folder (for example the one the `naphatwx-tools:smoke-test` skill writes) for the spec folder name, the feature name, the RPC or the page. If a smoke file covers it, add one step that runs that file. No coverage → no smoke step. Never add a generic full-suite run.
 
 ### Rollback
 
@@ -106,7 +105,7 @@ These are not always added. Add each one only when it applies to this change and
 
 ## 5. Resolve "check" items with read-only tools
 
-Before you ask the user, try to answer each `check` item with a read-only tool the agent has. Turn the answer into a concrete step, or drop the step if it is already done.
+Before you ask the user, try to answer each `check` item with a read-only tool you have. Turn the answer into a concrete step, or drop the step if it is already done.
 
 Examples:
 - The config / env-var platform's tool, if the repo has one: whether the key is already set for the service in that env. "Check the key exists" becomes "Set FOO_URL on api" or goes away.
@@ -128,7 +127,7 @@ Wait for answers. If the user says go on, keep those steps marked `check`.
 
 ## 8. Write the HTML
 
-1. Copy `assets/deploy-plan-template.html` to `deploy-plans/<YYYY-MM-DD>-<slug>.html` at the repo root, unless the repo already has a place for deploy docs.
+1. Copy `${CLAUDE_SKILL_DIR}/assets/deploy-plan-template.html` to `deploy-plans/<YYYY-MM-DD>-<slug>.html` at the repo root, unless the repo already has a place for deploy docs.
    - Updating a plan made earlier → write to the old file's path (keep its name and date): read its plan JSON first, copy the template over it, put the JSON back with the same `id` (the ticks are saved in the browser under it); never edit the old file in place. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
 2. Replace `/*__PLAN_DATA__*/null` with the plan JSON below. Change nothing else in the file.
 3. Escape `</` as `<\/` inside JSON strings, so the script tag stays closed.
@@ -174,7 +173,7 @@ Wait for answers. If the user says go on, keep those steps marked `check`.
 
 ## 8b. Review the layout (always)
 
-- Follow [references/layout-review.md](references/layout-review.md): one fresh sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
+- Follow `${CLAUDE_SKILL_DIR}/references/layout-review.md`: one fresh `general-purpose` sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
 
 ## 9. Report
 

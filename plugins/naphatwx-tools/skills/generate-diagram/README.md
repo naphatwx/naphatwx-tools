@@ -100,23 +100,3 @@ diagrams/
 ```
 
 Plus, in chat: the mode used, the embed snippet per file, and every `TBD` and open question.
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [references/flowchart.md](references/flowchart.md) | Flowchart shapes, detail lines with real values, words-not-symbols table, checks |
-| [references/sequence.md](references/sequence.md) | Sequence labels, step format, step details fragment, checks |
-| [references/er.md](references/er.md) | What tables to include, change tags, layout, checks |
-| [assets/flowchart/](assets/flowchart/) | Example flowchart `.html`: inline SVG, Export PDF, the embed contract |
-| [assets/embed.html](assets/embed.html) | Page kit pasted into every diagram-design file: Export PDF, label fitting, the embed contract |
-| [assets/sequence-diagram/](assets/sequence-diagram/) | `render.js`, an example flow `.js` and the `index.html` host page |
-| [assets/er/](assets/er/) | `er-diagram.html`: the `ER` object, hover to trace relations, Export PDF |
-
-## Related skills
-
-- `design-feature`: calls this skill for every flow and the database section of a plan.
-- `diagram-design`: draws the file in diagram-design mode, when installed.
-- `generate-use-case`: its use cases are the flows a plan draws.
-- `generate-mock-ui`: the screens for the same flows.

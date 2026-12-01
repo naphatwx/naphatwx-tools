@@ -59,17 +59,3 @@ Output:
 <project root>/
 └── <topic>.html     the docs page: numbered rail with search, active-section highlight, text size, Export PDF
 ```
-
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [assets/index.html](assets/index.html) | The docs page with sample content; copied, then its content replaced |
-
-## Related skills
-
-- `generate-html-slides`: the same theme, as slides.
-- `write-user-guide`: an end-user guide in markdown, which this skill can turn into a page.
-- `design-feature`: a browsable plan folder for a feature.

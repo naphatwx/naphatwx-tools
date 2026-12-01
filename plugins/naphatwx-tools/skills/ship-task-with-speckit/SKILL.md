@@ -3,6 +3,7 @@ name: ship-task-with-speckit
 description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases, with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, review (speckit converge + fresh reviewers), tests, docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. Works on any project. Slash only.
 argument-hint: <setup | what-you-want | task number [phase] | (empty = status)>
 disable-model-invocation: true
+allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
 
 # Work Flow with Spec Kit
@@ -14,8 +15,6 @@ The project's own rules come from its guide files, its Spec Kit constitution and
 ```text
 $ARGUMENTS
 ```
-
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
 
 ## Phases
 
@@ -36,29 +35,29 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 
 | Phase | Read |
 |---|---|
-| `setup` | [references/setup.md](references/setup.md) |
-| Start, any phase | [references/profile.md](references/profile.md), [references/roles.md](references/roles.md) |
-| 1, or any edit to a plan | [references/plan.md](references/plan.md) |
-| 3, 5 | [references/review-docs.md](references/review-docs.md) |
-| 6, or a gate the user asks for | [references/pre-merge.md](references/pre-merge.md) |
+| `setup` | `${CLAUDE_SKILL_DIR}/references/setup.md` |
+| Start, any phase | `${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`, `${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md` |
+| 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md` |
+| 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
+| 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
 
 ## Spec Kit skills
 
-- Spec Kit installs its skills into the repo (`speckit-specify`, `speckit-clarify`, `speckit-plan`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`, `speckit-converge`, ...). Run each with the agent's own syntax: `/speckit-specify <text>` in Claude Code.
+- Spec Kit installs its skills into the repo (`speckit-specify`, `speckit-clarify`, `speckit-plan`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`, `speckit-converge`, ...). Run each with the Skill tool, e.g. `speckit-specify` with `<text>`.
 - The phase decides what a skill may do. Each call passes the limits of its phase in its input ("run no build, lint, typecheck or test", "skip [TEST] tasks").
-- A skill that stops to ask the user (a checklist gate, a question) → pass the question to the user, or to the decider under auto-answer (`references/plan.md`).
+- A skill that stops to ask the user (a checklist gate, a question) → pass the question to the user, or to the decider under auto-answer (`${CLAUDE_SKILL_DIR}/references/plan.md`).
 - Before any skill call on a task, write its folder to `.specify/feature.json` (`{ "feature_directory": "specs/NNN-slug" }`), so the skill works on that task.
 
 ## Start
 
 1. **Parse the input.**
-   - `setup` → follow `references/setup.md`. Stop.
+   - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
    - Empty → list every `specs/*/status.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
-2. **Spec Kit check.** No `.specify/` at the repo root (`git rev-parse --show-toplevel`), or no `speckit-*` skills for this agent → stop: "Spec Kit is not set up here. Run `/ship-task-with-speckit setup`."
-3. **Load the project profile** (`references/profile.md`). Missing parts → ask once, then go on.
-4. **Status**: at the end of every phase, update `specs/NNN-slug/status.md` ([assets/status-template.md](assets/status-template.md)):
+2. **Spec Kit check.** No `.specify/` at the repo root (`git rev-parse --show-toplevel`), or no `speckit-*` skills → stop: "Spec Kit is not set up here. Run `/ship-task-with-speckit setup`."
+3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`). Missing parts → ask once, then go on.
+4. **Status**: at the end of every phase, update `specs/NNN-slug/status.md` (`${CLAUDE_SKILL_DIR}/assets/status-template.md`):
    - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`
    - Line 3: `- Branch: <branch per repo> · Updated: <today>`
    - `## Status`: what is done, what is written but not run, open questions and reviews, the next steps. A snapshot: replace its lines, never add to them. A new session resumes from it.
@@ -67,10 +66,10 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 
 ## Phase 2: Code
 
-1. **Split into scopes.** Split the non-`[TEST]` tasks in `tasks.md` into owner scopes by the profile's `Agent split` (`references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
+1. **Split into scopes.** Split the non-`[TEST]` tasks in `tasks.md` into owner scopes by the profile's `Agent split` (`${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
 2. **Order.** Follow the phases and dependencies in `tasks.md`. With codegen in the profile, the owner of the contract scope goes first; the scopes that use the contract start after it. Scopes with no link start at the same time.
-3. Start one **owner** per scope, `MODE: code` (`roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Add one line to its prompt: `Use: the speckit-implement skill, for these task ids only; skip [TEST] tasks; run no build, lint, typecheck or test.` Owners that start at the same time go in one message.
-4. Keep each owner's id: a later fix goes back to the same instance (SendMessage when the agent has it).
+3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Add one line to its prompt: `Use: the speckit-implement skill, for these task ids only; skip [TEST] tasks; run no build, lint, typecheck or test.` Owners that start at the same time go in one message.
+4. Keep each owner's id: a later fix goes back to the same instance (SendMessage).
 5. Follow-up owners from the profile start after the owner of their scope, `MODE: code`.
 6. An owner reports an edit outside its scope → route it to that scope's owner, or do it yourself if it is main-agent territory.
 7. Check that the done tasks are ticked in `tasks.md`.
@@ -81,7 +80,7 @@ Stop and end the turn. Report:
 
 - The task folder path.
 - What was built and the files changed, per scope. Name any file Spec Kit touched outside the plan (ignore files, config).
-- How to try it by hand: the steps in `quickstart.md`, updated to what was built. Mention the `play-scenarios` skill if the task has use cases.
+- How to try it by hand: the steps in `quickstart.md`, updated to what was built. Mention the `naphatwx-tools:play-scenarios` skill if the task has use cases.
 - Plainly: no tests are written yet and no build, lint or typecheck has run. The user can ask for a gate at any time.
 
 Then wait. "continue" / "review" → Phase 3. Change requests → same owners, back to Phase 2 (Phase 1 if the spec changes), then stop here again.
@@ -103,7 +102,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
-- **The main agent orchestrates.** App code is changed by an owner sub-agent (`references/roles.md`), even a one-line edit. The main agent edits only the task folder, `.specify/`, root config and docs.
+- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), even a one-line edit. The main agent edits only the task folder, `.specify/`, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
@@ -116,11 +115,3 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 ## Decisions without the user
 
 - A step that fails or loops more than 3 times → stop and report the blocker.
-
-## Agents without sub-agents
-
-If the agent cannot start sub-agents, run each role yourself, one scope at a time:
-
-- Before each role, re-read the guide files of that scope.
-- For a review, read only the diff and the rules, as if you had not written the code.
-- Say in the report that roles ran in one context.

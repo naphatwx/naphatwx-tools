@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.333
+
+**Claude Code only**
+
+- Removed the Codex and Gemini manifests and the `npx skills add` install path.
+- Skills use Claude Code features directly: `${CLAUDE_SKILL_DIR}` paths, AskUserQuestion, named sub-agent types, full `naphatwx-tools:` skill names.
+- ship-task-with-speckit reads ship-task's `roles.md` and `profile.md` instead of its own copies.
+- What changed and how to undo it: `docs/claude-code-only.md`.
+
 ## 1.9.292
 
 **Remove four skills**

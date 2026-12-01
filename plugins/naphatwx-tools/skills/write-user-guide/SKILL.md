@@ -1,6 +1,6 @@
 ---
 name: write-user-guide
-description: Write a markdown user guide for a feature, in plain words for end users, from its docs and UI code. Use when the user says "write a user guide for X" or "explain this feature to users". Shows it in chat or saves a .md; a styled HTML page is generate-html-docs.
+description: Write a markdown user guide for a feature, in plain words for end users, from its docs and UI code. Use when the user says "write a user guide for X" or "explain this feature to users". Shows it in chat or saves a .md; a styled HTML page is naphatwx-tools:generate-html-docs.
 ---
 
 # User Guide Generator
@@ -11,15 +11,13 @@ description: Write a markdown user guide for a feature, in plain words for end u
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 **Expected format:** `<feature-domain>` or `<feature-domain> <output-path>`
 
 ## Workflow
 
 ### 0. Ask Output Preference (if no output path provided)
 
-Ask the user (use AskUserQuestion when the agent has it):
+Ask the user with AskUserQuestion:
 
 ```
 Question: "How would you like to receive the user guide?"

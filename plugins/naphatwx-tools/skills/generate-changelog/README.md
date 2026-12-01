@@ -10,9 +10,9 @@ Turns a GitLab merge request diff into a short changelog, grouped by spec or are
 
 | You want | Use instead |
 |----------|-------------|
-| The MR's title and description rewritten and saved | `update-merge-request` |
-| A code review of the MR | `review-code` |
-| Your own commits as weekly achievements | `summarize-weekly-work` |
+| The MR's title and description rewritten and saved | `naphatwx-tools:update-merge-request` |
+| A code review of the MR | `naphatwx-tools:review-code` |
+| Your own commits as weekly achievements | `naphatwx-tools:summarize-weekly-work` |
 
 ## How it works
 
@@ -48,14 +48,3 @@ Output: one short chat note (which MR, its state), then one code block in chat, 
 - <area> (spec 101): <what changed>
 - <area>: <what changed>
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-
-## Related skills
-
-- `get-mr-diffs`: fetches the MR diff.
-- `update-merge-request`: writes the same facts into the MR itself.

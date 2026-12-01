@@ -43,7 +43,7 @@ Type: `standard` = a guide rule, a bug, a repeated helper (how the code is writt
       `requirement` = behavior that differs from the plan, or a business rule that looks wrong or missing (what the code does).
 ```
 
-When the `review-code` skill is installed, the reviewer may follow it for the diff.
+When the `naphatwx-tools:review-code` skill is installed, the reviewer may follow it for the diff.
 
 ## Spec verifier (fresh instance per scope)
 

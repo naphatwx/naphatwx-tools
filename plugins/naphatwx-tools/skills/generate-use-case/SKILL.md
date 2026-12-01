@@ -1,6 +1,6 @@
 ---
 name: generate-use-case
-description: Write a feature's use cases (one per user goal), their scenarios (one per rule or outcome, on every channel users reach it - UI, MCP, API, job) and the spec's acceptance criteria to one use-cases.js file. Scenarios are traced in the code, each with file:line evidence; where the spec and the code disagree, the code wins and the gap is listed. Use when the user says "use cases for this spec folder", "list the use cases", or "verify the use cases" after a merge or refactor. Data only; design-feature, generate-mock-ui, play-scenarios and e2e-test read the file.
+description: Write a feature's use cases (one per user goal), their scenarios (one per rule or outcome, on every channel users reach it - UI, MCP, API, job) and the spec's acceptance criteria to one use-cases.js file. Scenarios are traced in the code, each with file:line evidence; where the spec and the code disagree, the code wins and the gap is listed. Use when the user says "use cases for this spec folder", "list the use cases", or "verify the use cases" after a merge or refactor. Data only; naphatwx-tools:design-feature, naphatwx-tools:generate-mock-ui, naphatwx-tools:play-scenarios and naphatwx-tools:e2e-test read the file.
 argument-hint: [verify] <spec-folder | plan-folder | use-cases.js | feature description> [output-folder]
 ---
 
@@ -26,8 +26,6 @@ The file holds real example values but no mock wiring and no selectors, so it wo
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 **Expected format:** `[verify] <spec-folder | plan-folder | use-cases.js | feature description> [output-folder]`
 
 - Starts with `verify`, or the user asks to re-check the use cases after a merge or refactor → **verify mode** (end of this file). It changes nothing until the user agrees.
@@ -37,16 +35,16 @@ Where the file goes (`<plan>`):
 | Input | `<plan>` |
 |-------|----------|
 | output folder given | that folder |
-| plan folder (has `overview.html`, from design-feature) | the plan folder |
-| spec folder (any folder that holds the spec, from any tool) | `<spec-folder>/plan/` (where design-feature writes its plan) |
+| plan folder (has `overview.html`, from `naphatwx-tools:design-feature`) | the plan folder |
+| spec folder (any folder that holds the spec, from any tool) | `<spec-folder>/plan/` (where `naphatwx-tools:design-feature` writes its plan) |
 | feature description | `plans/<feature-slug>/` at the project root |
 
 - `<plan>/use-cases.js` already exists → read it and update it in place. Keep every existing scenario `id` that still matches, so links from the mock, the plan and test files keep working. When the merge pass (step 2b) folds scenarios together, the merged one keeps the first id; list every removed id in the reply.
-- No `<plan>/use-cases.js` yet, but an earlier spec changed the same feature (a `<spec-folder>/plan/use-cases.js` next to this spec folder has use cases with the same goals) → start from the newest such file. Copy the use cases and scenarios this spec keeps, with their ids, then change, add and drop scenarios as this spec says. Number the use cases from `UC1` again, in this spec's order. Name the file you started from and list every dropped id in the reply. Reason: `e2e-test` finds the existing tests by scenario id and updates them in place; a new id for an unchanged rule makes it add a duplicate test.
+- No `<plan>/use-cases.js` yet, but an earlier spec changed the same feature (a `<spec-folder>/plan/use-cases.js` next to this spec folder has use cases with the same goals) → start from the newest such file. Copy the use cases and scenarios this spec keeps, with their ids, then change, add and drop scenarios as this spec says. Number the use cases from `UC1` again, in this spec's order. Name the file you started from and list every dropped id in the reply. Reason: `naphatwx-tools:e2e-test` finds the existing tests by scenario id and updates them in place; a new id for an unchanged rule makes it add a duplicate test.
 - The file is in the old format (`USE_CASE_FLOWS` + `USE_CASES`, grouped by flow `3.N`) → rewrite it in the new one: each flow that is a user goal becomes a use case, each old use case becomes a scenario with the same `id`. Move the scenarios of a flow that is not a goal (step 1).
 - A file with no `channels`, no `ACCEPTANCE`, no `kind`, or MCP scenarios marked `surface: "api"` → update it in place: set `mcp`, add `channels`, `ACCEPTANCE` and `kind`, then add the missing twins. Keep every id.
 - A file with scenarios but no `evidence` (written before code tracing) → trace each scenario as in step 1b and add its `evidence`, keeping its id. A scenario whose trace shows other behaviour is rewritten to the code's behaviour, and the gap goes in `MISMATCHES`.
-- Run by design-feature → it passes `<plan>` and `.parts/brief.md`; read the brief for the goals and the intent. Step 1b still applies: every scenario is traced in the code when the code exists.
+- Run by `naphatwx-tools:design-feature` → it passes `<plan>` and `.parts/brief.md`; read the brief for the goals and the intent. Step 1b still applies: every scenario is traced in the code when the code exists.
 
 ## Hard Rules
 
@@ -54,7 +52,7 @@ Where the file goes (`<plan>`):
 2. **The code is the source of truth.** The spec picks the goals and says what was intended. What a scenario says happens is what the code does, traced from its entry point (step 1b), on every channel. Specs drift and get written before the code. A scenario copied from spec prose can describe a screen the actor never reaches. Example: the spec says a VIEWER sees "Name is required." on the Create thing form, but the route needs `things.create`, so VIEWER never sees the form. Never invent behaviour. When the code does not exist yet, see rule 5.
 3. **Every scenario carries evidence.** `evidence.entry` is where the actor starts on that channel. `evidence.gate` is the check that lets them in or stops them. `evidence.expect` holds one ref per `expect` line: the code that produces that line. Refs are repo-relative `path:line` or `path:from-to`. `check.js` fails on a missing entry, a missing file or a line out of range.
 4. **Quoted text is copied from the code.** In `expect`, double quotes hold only text the code holds: messages, labels, statuses, error reasons. Copy them from the source, never from the spec. Write user input and example values without quotes (name Third thing, owner 1204). `check.js` searches the repo for each quoted string and fails when it is not there. Values inside a quote may differ from the code's placeholders (`"Third thing was created."` matches `` `${name} was created.` ``).
-5. **Spec and code disagree → keep the code, list the gap.** The scenario describes the code. The gap goes in `MISMATCHES` with the spec ref, both texts, the code evidence and the side to fix. Never resolve it silently, either way. No code yet (design phase) → write the scenario from the spec with `"source": "spec"` and no evidence. `check.js` warns, and verify mode must pass before play-scenarios or e2e-test use it.
+5. **Spec and code disagree → keep the code, list the gap.** The scenario describes the code. The gap goes in `MISMATCHES` with the spec ref, both texts, the code evidence and the side to fix. Never resolve it silently, either way. No code yet (design phase) → write the scenario from the spec with `"source": "spec"` and no evidence. `check.js` warns, and verify mode must pass before `naphatwx-tools:play-scenarios` or `naphatwx-tools:e2e-test` use it.
 6. **Every scenario carries a concrete, true example** (step 2, "Examples"). A reviewer playing it must be able to tell pass from fail by comparing the screen with the text. Prose alone ("The user is not allowed", "the tooltip explains why") is not enough.
 7. **No mock or test details.** No mock state ids, pages, query params or selectors. Example values (names, counts, ids, statuses the seed creates) are welcome; mock wiring is not. It belongs to the mock (`scenario-play.js`) and the test file.
 8. **Ids are stable.** Use cases are `UC1`, `UC2`, … (numbered per file). Scenarios are kebab-case and unique, and keep their id across specs while the rule is the same. Never reuse an id for another meaning. Other files link to `#sc-<scenario id>`.
@@ -71,7 +69,7 @@ Where the file goes (`<plan>`):
 - Plan folder → `overview.html` for the use case numbers and names, plus the spec it names.
 - Feature description → it is the requirement. Mark every unknown as `TBD`.
 - List:
-    - **Use cases**: each goal a user wants to reach. Number them `UC1`, `UC2`, … in the order a reader meets them. They are section 4 of a design-feature plan, so a plan made later uses the same numbers. A plan already exists → use its numbers and names exactly.
+    - **Use cases**: each goal a user wants to reach. Number them `UC1`, `UC2`, … in the order a reader meets them. They are section 4 of a `naphatwx-tools:design-feature` plan, so a plan made later uses the same numbers. A plan already exists → use its numbers and names exactly.
         - A step shared by several goals ("Open the form") is not a use case. Its scenarios go under the goal they belong to.
         - Refusals and timeouts are not a use case. Each one is a scenario of the goal it blocks.
     - **Acceptance scenarios**, **edge cases**, **refusal rows** and testable **functional requirements**, each with its id (`US1 · AC2`, `FR-003`, a decision id) and the exact user-facing message.
@@ -80,7 +78,7 @@ Where the file goes (`<plan>`):
 
 ### 1b. Trace the code
 
-For each use case and channel, find the entry point and follow it to every outcome. Delegate each channel (or each use case on a big feature) to a read-only sub-agent when the agent can, and ask for `path:line` on every fact. Tell it the spec is only a list of goals.
+For each use case and channel, find the entry point and follow it to every outcome. Delegate each channel (or each use case on a big feature) to an `Explore` sub-agent, and ask for `path:line` on every fact. Tell it the spec is only a list of goals.
 
 | Channel | Trace |
 |---------|-------|
@@ -95,12 +93,12 @@ For each use case and channel, find the entry point and follow it to every outco
 - **Example data**: what the dev seed or fixtures really create (names, counts, ids, statuses), and what a real request returns.
 - **Controls**: read each control as the component renders it now. A tooltip replaced by inline text is inline text; never write "tooltip" or "hover" without seeing it in the component.
 - **Mismatches.** Every place the spec's intent or text differs from the code's (behaviour, gate, message, status, field): one `MISMATCHES` entry (step 2). Suggest `fix: "spec"` when the code looks deliberate (newer, tested, consistent with the rest), `fix: "code"` when the code looks like a bug or an unbuilt requirement.
-- **e2e run vs scenario**: when an e2e-test run shows the code's message, status or list differs from a scenario (e.g. 200 vs 201, an RBAC refusal string), update the scenario to the code's text and its evidence.
+- **e2e run vs scenario**: when a `naphatwx-tools:e2e-test` run shows the code's message, status or list differs from a scenario (e.g. 200 vs 201, an RBAC refusal string), update the scenario to the code's text and its evidence.
 - **No code yet** (planning before the build) → write each scenario from the spec's own examples, contracts and data model with `"source": "spec"` and no `evidence`. Code for some channels only → trace those; mark the rest `"source": "spec"`.
 
 ### 2. Write `<plan>/use-cases.js`
 
-Start from `assets/use-cases.js`. Copy `assets/use-cases.types.d.ts` next to it, unchanged, on every run (overwrite an old copy, so it matches `check.js`): it is the type of every field below. Write `MISMATCHES` too, empty (`[]`) when there are none.
+Start from `${CLAUDE_SKILL_DIR}/assets/use-cases.js`. Copy `${CLAUDE_SKILL_DIR}/assets/use-cases.types.d.ts` next to it, unchanged, on every run (overwrite an old copy, so it matches `check.js`): it is the type of every field below. Write `MISMATCHES` too, empty (`[]`) when there are none.
 
 - Keep the `// @ts-check` line and the `/** @type {import("./use-cases.types").…[]} */` line above each list. An editor then flags a wrong field or value.
 - Never add a field the type does not have. `check.js` rejects it.
@@ -136,7 +134,7 @@ Start from `assets/use-cases.js`. Copy `assets/use-cases.types.d.ts` next to it,
 - Write `given`, `when` and `expect` in plain words a reviewer who never read the spec can follow. Name what the user sees, not how the code works.
 - An `mcp` scenario's `when` names the tool and operation with its arguments (`CreateThing {ownerId 1204, name "Third thing"}`), and its `expect` the answer or the error code and message the caller gets. Prefix its id with `mcp-` (`mcp-create-archived`), so it reads as the twin of `create-archived`.
 
-- `ACCEPTANCE`: one entry per acceptance scenario in the spec, in spec order. design-feature shows them in its Acceptance criteria section, each with the scenarios that cite it. No spec (a feature description) → `var ACCEPTANCE = [];`.
+- `ACCEPTANCE`: one entry per acceptance scenario in the spec, in spec order. `naphatwx-tools:design-feature` shows them in its Acceptance criteria section, each with the scenarios that cite it. No spec (a feature description) → `var ACCEPTANCE = [];`.
 
 | Field | What |
 |-------|------|
@@ -208,8 +206,8 @@ Before and after:
 
 ### 3. Check
 
-- `node <this skill dir>/scripts/check.js <plan>/use-cases.js`. It checks the file against the hard rules and step 2, and prints the counts and the acceptance coverage. Fix every error. Fix each warning, or say in the reply why it stays.
-- It finds the repo root by walking up from the file to `.git`. Pass `--root <repo>` when the file is outside the repo. `--strict` makes `"source": "spec"` warnings errors (play-scenarios and e2e-test run it so).
+- `node ${CLAUDE_SKILL_DIR}/scripts/check.js <plan>/use-cases.js`. It checks the file against the hard rules and step 2, and prints the counts and the acceptance coverage. Fix every error. Fix each warning, or say in the reply why it stays.
+- It finds the repo root by walking up from the file to `.git`. Pass `--root <repo>` when the file is outside the repo. `--strict` makes `"source": "spec"` warnings errors (`naphatwx-tools:play-scenarios` and `naphatwx-tools:e2e-test` run it so).
 - Fix every error and re-run until it exits 0.
 - Every acceptance scenario, edge case and refusal row in the source has a scenario. List any you left out, with why.
 
@@ -222,16 +220,16 @@ Before and after:
 - **Channel gaps**: every `na` reason, one line each, so the user can disagree.
 - **Mismatches**: every `MISMATCHES` entry, one line each: `M1 · FR-017 · fix the spec: <differs> (<evidence>)`. They need a decision, so put them last before next steps. Say "none found" when there are none, or "no code yet: N scenarios from the spec" when `source: "spec"` was used.
 - **Evidence**: the evidence line from `check.js` (`evidence: N of M scenarios; …`).
-- Scenarios name seed records; e2e-test runs them on copies named `<seed name>-e2e<N>-<tag>`.
-- Next steps, one line each: design-feature shows the acceptance criteria and each use case's scenarios, generate-mock-ui mocks the `ui` scenarios, play-scenarios plays every scenario on the running app, e2e-test runs every scenario as an automated test.
+- Scenarios name seed records; `naphatwx-tools:e2e-test` runs them on copies named `<seed name>-e2e<N>-<tag>`.
+- Next steps, one line each: `naphatwx-tools:design-feature` shows the acceptance criteria and each use case's scenarios, `naphatwx-tools:generate-mock-ui` mocks the `ui` scenarios, `naphatwx-tools:play-scenarios` plays every scenario on the running app, `naphatwx-tools:e2e-test` runs every scenario as an automated test.
 
 ## Verify mode
 
 Re-check an existing `use-cases.js` against the current code, after a merge, a refactor or the build of a design-phase feature. It reports first and changes the file only when the user agrees.
 
 1. Find the file: a `use-cases.js` path, or `<plan>/use-cases.js` by the table under User Input.
-2. Run `check.js` on it. Every missing file, out-of-range line and quoted string not found is drift.
-3. Re-trace each scenario from its `evidence.entry` (step 1b), one sub-agent per use case when the agent can. For each, check:
+2. Run `node ${CLAUDE_SKILL_DIR}/scripts/check.js` on it. Every missing file, out-of-range line and quoted string not found is drift.
+3. Re-trace each scenario from its `evidence.entry` (step 1b), one `Explore` sub-agent per use case. For each, check:
     - **entry**: the route, RPC, tool or command still exists and still leads to this behaviour.
     - **gate**: the actor still reaches (or is still refused) the first step: route guard, permission map, button gate, role seed.
     - **expect**: each line still holds. Every quoted string is still shown at that point; codes and statuses are the same.
@@ -240,4 +238,4 @@ Re-check an existing `use-cases.js` against the current code, after a merge, a r
     - New branches the code gained with no scenario → candidates.
     - Each `MISMATCHES` entry: still true, fixed (drop it), or changed.
 4. Report, one line per changed scenario, grouped: **Drifted** (behaviour, gate or string changed: what changed, the new evidence, the proposed `given` / `when` / `expect`), **Moved** (refs only), **Now traced** (was `source: "spec"`), **New candidates**, **Mismatches** (added, dropped, changed). End with the count of scenarios still OK.
-5. Ask to apply (use AskUserQuestion when the agent has it: apply all, refs only, or none). Apply → edit the file, keep every id, run `check.js` until it exits 0, and give step 4's reply. Ids a test or the mock links to stay; a scenario whose rule is gone is listed for removal, not removed silently.
+5. Ask to apply with AskUserQuestion: apply all, refs only, or none. Apply → edit the file, keep every id, run `check.js` until it exits 0, and give step 4's reply. Ids a test or the mock links to stay; a scenario whose rule is gone is listed for removal, not removed silently.

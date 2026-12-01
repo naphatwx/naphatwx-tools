@@ -1,6 +1,6 @@
 # Reviewer agent prompt (one fresh agent per run)
 
-Spawn **one new agent** after the run. It must not be a writer or a tester of this run: a fresh pair of eyes catches a test that "passed" without showing anything. After a re-run, spawn another fresh one for just the re-run scenarios.
+Spawn **one new `general-purpose` agent** after the run. It must not be a writer or a tester of this run: a fresh pair of eyes catches a test that "passed" without showing anything. After a re-run, spawn another fresh one for just the re-run scenarios.
 
 ```text
 Review every step of one e2e run. You did not write or run these tests. Do not edit any file

@@ -10,9 +10,9 @@ Watches one Jenkins build from its URL until it ends, then explains any failure 
 
 | You want | Use instead |
 |----------|-------------|
-| A review of the code before it builds | `review-code` |
-| Checks that services reach each other after a deploy | `smoke-test` |
-| Steps to do before and after a deploy | `deployment-plan` |
+| A review of the code before it builds | `naphatwx-tools:review-code` |
+| Checks that services reach each other after a deploy | `naphatwx-tools:smoke-test` |
+| Steps to do before and after a deploy | `naphatwx-tools:deployment-plan` |
 
 ## How it works
 
@@ -64,14 +64,3 @@ Evidence          the exact log lines, trimmed
 Where to look     each item marked "confirmed by log" or "likely"
 Next step
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-
-## Related skills
-
-- `review-code`: catches problems before the build runs.
-- `smoke-test`: checks the services after the build deploys.

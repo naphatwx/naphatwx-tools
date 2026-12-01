@@ -51,7 +51,7 @@
 | Apps | `apps/*`, `packages/*`, `services/*`, workspace files (`package.json` workspaces, `go.work`, `nx.json`, `turbo.json`, `pnpm-workspace.yaml`, `Cargo.toml` workspace); a single-app repo is one app at `.` |
 | Agent split | a rule in the root guide about sub-agents, owners or who edits which folder |
 | Guide | `<app>/AGENTS.md`, `<app>/CLAUDE.md`, `<app>/CONTRIBUTING.md`, then the root ones |
-| Owner agent | `.claude/agents/*.md` (or the agent's own folder) whose description names the app's folder |
+| Owner agent | `.claude/agents/*.md` whose description names the app's folder |
 | Gate commands | `Makefile` targets, package scripts, workspace tools, CI files |
 | Run checks | the guide says checks run in a container or a wrapper |
 | Integration tests | an integration, e2e or features test folder, or an integration script |

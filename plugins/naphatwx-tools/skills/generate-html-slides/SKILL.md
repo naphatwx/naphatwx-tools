@@ -1,6 +1,6 @@
 ---
 name: generate-html-slides
-description: Create a single-file full-window HTML slide deck, one click per slide, from a topic. Use when the user says "make HTML slides about X", "build a presentation" or "make a slideshow". Slides only; a scrolling docs page is generate-html-docs, an end-user guide is write-user-guide.
+description: Create a single-file full-window HTML slide deck, one click per slide, from a topic. Use when the user says "make HTML slides about X", "build a presentation" or "make a slideshow". Slides only; a scrolling docs page is naphatwx-tools:generate-html-docs, an end-user guide is naphatwx-tools:write-user-guide.
 ---
 
 # HTML Presentation Generator
@@ -10,8 +10,6 @@ description: Create a single-file full-window HTML slide deck, one click per sli
 ```text
 $ARGUMENTS
 ```
-
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
 
 **Expected format:** `<topic>` or `<topic> <output-path>` (both optional)
 
@@ -33,9 +31,9 @@ The output **must** keep all of these:
 
 ### 1. Copy the template
 
-- Read `assets/index.html` from this skill folder.
+- Read `${CLAUDE_SKILL_DIR}/assets/index.html`.
 - This file already satisfies every hard rule. Do not rewrite it from scratch.
-- Updating a deck made earlier → Read the old file first (rename it to `*.old.html`), copy the template to the same path, move the content over, then delete the old file. Start from `assets/index.html` and move every slide over as it is, changing only what was asked; never edit the old file in place. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
+- Updating a deck made earlier → Read the old file first (rename it to `*.old.html`), copy the template to the same path, move the content over, then delete the old file. Start from `${CLAUDE_SKILL_DIR}/assets/index.html` and move every slide over as it is, changing only what was asked; never edit the old file in place. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
 
 ### 2. Fill in content
 
@@ -51,7 +49,7 @@ The output **must** keep all of these:
 
 ### 3b. Review the layout (always)
 
-- Follow [references/layout-review.md](references/layout-review.md): one fresh sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout. Step through every slide.
+- Follow `${CLAUDE_SKILL_DIR}/references/layout-review.md`: one fresh `general-purpose` sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout. Step through every slide.
 
 ### 4. Confirm
 

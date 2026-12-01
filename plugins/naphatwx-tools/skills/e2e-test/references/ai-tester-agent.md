@@ -1,6 +1,6 @@
 # AI tester agent prompt (mcp and job scenarios, one agent per use case)
 
-Spawn one agent per use case that has a `.ai-tests.json`, when SKILL.md step 4 says. Each needs the MCP tools of the app under test and a shell. A fresh agent, not a writer.
+Spawn one `general-purpose` agent per use case that has a `.ai-tests.json`, when SKILL.md step 4 says. Each needs the MCP tools of the app under test and a shell. A fresh agent, not a writer.
 
 ```text
 Play the mcp and job scenarios of ONE use case on the app under test, and record every call.

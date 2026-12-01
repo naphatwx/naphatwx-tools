@@ -64,15 +64,3 @@ Output:
 <project root>/
 └── <topic>.html     the deck: 4-6 slides, click or arrow keys to move, Export PDF
 ```
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [assets/index.html](assets/index.html) | The deck with placeholder slides; copied, then the slide text replaced |
-
-## Related skills
-
-- `generate-html-docs`: the same theme, as a scrolling docs page.
-- `write-user-guide`: an end-user guide in markdown.

@@ -20,9 +20,8 @@ files written + verified
 
 ## 2. Spawn the agents
 
-- Spawn one **fresh** agent per file, all in **one message**, so they run in parallel.
+- Spawn one **fresh** `general-purpose` agent per file, all in **one message**, so they run in parallel.
 - Give each: the file's path, the page type (slides, docs, report, diagram, mock screen, …), its brief below and the reply format.
-- The agent can't spawn sub-agents → review the files yourself, one after the other, with the same brief. Say so in the reply: a self-review is weaker.
 
 ## 3. Brief for each agent
 

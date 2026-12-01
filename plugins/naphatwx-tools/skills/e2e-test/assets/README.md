@@ -1,6 +1,6 @@
 # E2E tests
 
-Automated tests for the app's scenarios, one test per scenario in a spec's `use-cases.js`. Tests are kept by domain (`<domain>/`) and always match the latest code: a later spec updates them in place. Reports are kept by spec: one folder, `e2e-results/<spec>/`, updated by every run. Browser steps take a screenshot; API steps record the request and response. MCP and job scenarios are played by an AI agent. Every run ends in one HTML report.
+Automated tests for the app's scenarios, one test per scenario in a spec's `use-cases.js`. Tests are kept by domain (`<domain>/`) and always match the latest code: a later spec updates them in place. Reports are kept by spec: one folder, `e2e-results/<spec>/`, updated by every run. Browser steps take a screenshot; API steps record the request and response. MCP and job scenarios are played by Claude Code. Every run ends in one HTML report.
 
 ## How to run it
 
@@ -19,7 +19,7 @@ Automated tests for the app's scenarios, one test per scenario in a spec's `use-
     - The repo's guide may say to run tools another way (for example inside Docker). Follow it.
     - To watch the browsers live, open the dashboard first with `npx -y @playwright/cli show`, then add `PLAYWRIGHT_DASHBOARD=1` to the command. Each worker's browser shows as `worker-<n>`. Click one to watch it or take over. Needs `@playwright/test` 1.59 or newer.
 
-3. MCP and job scenarios (`*.ai-tests.json`): ask your AI agent to run the `e2e-test` skill, or to play the file with the skill's AI tester prompt. It writes `ai-results-<UC>.json` into the same run folder. Skip this step when you only need the browser and API tests.
+3. MCP and job scenarios (`*.ai-tests.json`): ask Claude Code to run the `naphatwx-tools:e2e-test` skill, or to play the file with the skill's AI tester prompt. It writes `ai-results-<UC>.json` into the same run folder. Skip this step when you only need the browser and API tests.
 
 4. Build the report:
 

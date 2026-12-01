@@ -3,6 +3,7 @@ name: ship-task
 description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
 argument-hint: <what-you-want | task number [phase | summary] | (empty = status)>
 disable-model-invocation: true
+allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
 
 # Work Flow
@@ -14,8 +15,6 @@ The project's own rules come from its guide files and its **flow profile**.
 ```text
 $ARGUMENTS
 ```
-
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
 
 ## Phases
 
@@ -35,11 +34,11 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 
 | Phase | Read |
 |---|---|
-| Start, any phase | [references/profile.md](references/profile.md), [references/roles.md](references/roles.md) |
-| 1, or any edit to a plan | [references/plan.md](references/plan.md), then the templates it picks |
-| 3, 5 | [references/review-docs.md](references/review-docs.md) |
-| 6, or a gate the user asks for | [references/pre-merge.md](references/pre-merge.md) |
-| `summary` | [references/summary.md](references/summary.md) |
+| Start, any phase | `${CLAUDE_SKILL_DIR}/references/profile.md`, `${CLAUDE_SKILL_DIR}/references/roles.md` |
+| 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md`, then the templates it picks |
+| 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
+| 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
+| `summary` | `${CLAUDE_SKILL_DIR}/references/summary.md` |
 
 ## Start
 
@@ -50,26 +49,26 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 2. **Parse the input.**
    - Empty → list every `tasks/*/plan.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
-   - A task number followed by `summary` → write `summary.md` for that task (`references/summary.md`), then stop. It changes no status. `summary` with no number → ask which task.
+   - A task number followed by `summary` → write `summary.md` for that task (`${CLAUDE_SKILL_DIR}/references/summary.md`), then stop. It changes no status. `summary` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
-3. **Load the project profile** (`references/profile.md`). Missing parts → ask once, then go on.
+3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.
 4. **Status**: at the end of every phase, update three things in `plan.md`:
    - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`
    - Line 3: `- Branch: <branch per repo> · Updated: <today>`
    - `## Status`: what is done, what is written but not run, open questions and reviews, the next steps. A snapshot: replace its lines, never add to them. A new session resumes from it.
    - History (what changed, test runs, things found) goes to `log.md`, 1–3 dated lines per phase.
 5. **Task files.** `plan.md` is read on every resume. Read `tasks.md`, `decisions.md`, `contracts.md` and `research.md` only when the step needs them; never read `log.md` to resume.
-6. **Old plans.** A `plan.md` without `## Status` or IDs (A#, D#, T#), with `## Order` or `## Dependencies & assumptions`, or with `## Decisions` or `## Data / API` inside it, is an older shape. Before its next phase, offer once to move it to the current files (`references/plan.md` → 4. Draft). Move it only on a yes: regroup, keep every current fact and every ID, drop struck text, move history to `log.md`.
+6. **Old plans.** A `plan.md` without `## Status` or IDs (A#, D#, T#), with `## Order` or `## Dependencies & assumptions`, or with `## Decisions` or `## Data / API` inside it, is an older shape. Before its next phase, offer once to move it to the current files (`${CLAUDE_SKILL_DIR}/references/plan.md` → 4. Draft). Move it only on a yes: regroup, keep every current fact and every ID, drop struck text, move history to `log.md`.
 
 ## Phase 2: Code
 
-1. **Split into scopes.** Split the non-`[TEST]` tasks into owner scopes by the profile's `Agent split` (`references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
+1. **Split into scopes.** Split the non-`[TEST]` tasks into owner scopes by the profile's `Agent split` (`${CLAUDE_SKILL_DIR}/references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
 2. **Order.** Follow each task's `after:`. With codegen in the profile, the owner of the contract scope goes first; the scopes that use the contract start after it. Scopes with no link start at the same time.
-3. Start one **owner** per scope, `MODE: code` (`roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message.
-4. Keep each owner's id: a later fix goes back to the same instance (SendMessage when the agent has it).
+3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/references/roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message.
+4. Keep each owner's id: a later fix goes back to the same instance (SendMessage).
 5. Follow-up owners from the profile start after the owner of their scope, `MODE: code`.
 6. An owner reports an edit outside its scope → route it to that scope's owner, or do it yourself if it is main-agent territory.
-7. Tick the done tasks in `tasks.md` and cut each to one line (`references/plan.md` → Tasks).
+7. Tick the done tasks in `tasks.md` and cut each to one line (`${CLAUDE_SKILL_DIR}/references/plan.md` → Tasks).
 
 ## User checkpoint
 
@@ -77,7 +76,7 @@ Stop and end the turn. Report:
 
 - The task folder path.
 - What was built and the files changed, per scope.
-- How to try it by hand: the plan's `## Verify locally` steps, updated to what was built. Mention the `play-scenarios` skill if the task has use cases.
+- How to try it by hand: the plan's `## Verify locally` steps, updated to what was built. Mention the `naphatwx-tools:play-scenarios` skill if the task has use cases.
 - Plainly: no tests are written yet and no build, lint or typecheck has run. The user can ask for a gate at any time.
 
 Then wait. "continue" / "review" → Phase 3. Change requests → same owners, back to Phase 2 (Phase 1 if the plan changes), then stop here again.
@@ -99,7 +98,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
-- **The main agent orchestrates.** App code is changed by an owner sub-agent (`references/roles.md`), even a one-line edit. The main agent edits only `tasks/`, root config and docs.
+- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/references/roles.md`), even a one-line edit. The main agent edits only `tasks/`, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
@@ -111,11 +110,3 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 ## Decisions without the user
 
 - A step that fails or loops more than 3 times → stop and report the blocker.
-
-## Agents without sub-agents
-
-If the agent cannot start sub-agents, run each role yourself, one scope at a time:
-
-- Before each role, re-read the guide files of that scope.
-- For a review, read only the diff and the rules, as if you had not written the code.
-- Say in the report that roles ran in one context.

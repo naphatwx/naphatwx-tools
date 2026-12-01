@@ -1,6 +1,6 @@
 ---
 name: generate-mock-ui
-description: Build a clickable mock UI for a feature in the app's real design system, as plain HTML that opens from disk, with every edge state and a free-play mode that reaches every scenario. Use when the user says "mock UI for this spec folder" or "clickable prototype". Screens only, no real API; the full plan is design-feature.
+description: Build a clickable mock UI for a feature in the app's real design system, as plain HTML that opens from disk, with every edge state and a free-play mode that reaches every scenario. Use when the user says "mock UI for this spec folder" or "clickable prototype". Screens only, no real API; the full plan is naphatwx-tools:design-feature.
 argument-hint: <plan-folder | spec-folder> [frontend-app-path]
 ---
 
@@ -11,9 +11,9 @@ Build `<plan>/mock/` — a clickable mock of a planned feature that opens straig
 - Its index shows the same tree as every skill that plays or tests the feature: each **use case**, then its **scenarios** in file order, each with a small surface tag (`ui` / `mcp` / `api` / `job`) and a **Core** pill on core scenarios.
 - A `ui` scenario plays on the real screen in a frame.
 - **Free play** (always built): `page/<first screen>.html?free=1`, linked as "Free play ↗" from the index. The app's nav links every screen, data written on one screen shows on the others, and a pink drawer changes the data set, role and faults live. Every mock state is one pick of those three, so every `ui` scenario can be reached by playing freely.
-- An `mcp`, `api` or `job` scenario stays in the tree, greyed. Picking it shows an empty frame with "No mock". There is no fake API call, console or request / response play for it: the `play-scenarios` and `e2e-test` skills cover those.
+- An `mcp`, `api` or `job` scenario stays in the tree, greyed. Picking it shows an empty frame with "No mock". There is no fake API call, console or request / response play for it: the `naphatwx-tools:play-scenarios` and `naphatwx-tools:e2e-test` skills cover those.
 
-The use cases and scenarios are not written here. They live in `<plan>/use-cases.js`, written by the `generate-use-case` skill (`naphatwx-tools:generate-use-case` in Claude Code). It is the one source for every skill that plays or tests the feature. This skill only adds how to play each `ui` scenario. A mock **state** (`shared/states.js`) is not a scenario: it is the data, permissions and faults a screen starts with, and several scenarios can share one.
+The use cases and scenarios are not written here. They live in `<plan>/use-cases.js`, written by the `naphatwx-tools:generate-use-case` skill. It is the one source for every skill that plays or tests the feature. This skill only adds how to play each `ui` scenario. A mock **state** (`shared/states.js`) is not a scenario: it is the data, permissions and faults a screen starts with, and several scenarios can share one.
 
 ```
 <plan>/use-cases.js         USE_CASES + SCENARIOS (generate-use-case); read-only here
@@ -33,7 +33,7 @@ mock/
     └── states.js           pages (the nav) + data sets, roles, faults; each mock state is one pick of each
 ```
 
-`assets/` already has this layout working on a placeholder domain: copy it and replace the domain, don't rebuild it. Its pages read `../use-cases.js`, which is this skill's `use-cases.js` (preview data only; never copy it).
+`${CLAUDE_SKILL_DIR}/assets/` already has this layout working on a placeholder domain: copy it and replace the domain, don't rebuild it. Its pages read `../use-cases.js`, which is `${CLAUDE_SKILL_DIR}/use-cases.js` (preview data only; never copy it).
 
 ## User Input
 
@@ -41,14 +41,12 @@ mock/
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 **Expected format:** `<plan-folder | spec-folder> [frontend-app-path]`
 
-- Plan folder (has `overview.html` + `sequence-diagram/`, from the `design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/mock/`, and read its use cases.
+- Plan folder (has `overview.html` + `sequence-diagram/`, from the `naphatwx-tools:design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/mock/`, and read its use cases.
 - Spec folder only → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/mock/`.
-- `<plan>/use-cases.js` missing → run the `generate-use-case` skill with the same input first, then go on. Never write use cases or scenarios here, and never read them from another skill's output.
-- No frontend path → find the app: look for `package.json` with a UI framework, a `components/` folder, or ask once (use AskUserQuestion when the agent has it).
+- `<plan>/use-cases.js` missing → run the `naphatwx-tools:generate-use-case` skill with the Skill tool, with the same input, first, then go on. Never write use cases or scenarios here, and never read them from another skill's output.
+- No frontend path → find the app: look for `package.json` with a UI framework, a `components/` folder, or ask once with AskUserQuestion.
 - No frontend exists at all → ask whether to use plain Tailwind defaults instead of a real design system.
 
 ## Hard Rules
@@ -63,7 +61,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 8. **Mock-only UI is obvious**: the state / scenario / free-play panel stays pink and dashed. Nothing mock-only uses product styling.
 9. Wrap every `sessionStorage` / `localStorage` call in `try/catch`; the mock must still work when storage is blocked.
 10. No absolute local paths in any file. Code comments max 3 lines.
-11. **Use cases and scenarios are data, owned by `<plan>/use-cases.js`.** Never add, remove or rename one here; when one is wrong or missing, fix it with the `generate-use-case` skill. The mock adds only `shared/scenario-play.js`: one entry per `ui` scenario id, a strict-JSON array (double quotes, no trailing commas, no comments inside) so other tools can parse it after stripping `var NAME = `.
+11. **Use cases and scenarios are data, owned by `<plan>/use-cases.js`.** Never add, remove or rename one here; when one is wrong or missing, fix it with the `naphatwx-tools:generate-use-case` skill. The mock adds only `shared/scenario-play.js`: one entry per `ui` scenario id, a strict-JSON array (double quotes, no trailing commas, no comments inside) so other tools can parse it after stripping `var NAME = `.
 12. **Only `ui` scenarios play.** `mcp`, `api` and `job` scenarios get no play entry, no page, no console and no fake call. The index shows them greyed with "No mock".
 13. **Controls follow the spec, then the real app.**
     - No permission → do what the real app does: a control the app hides is **hidden** in the mock too.
@@ -84,7 +82,7 @@ If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the 
 
 ### 2. Scan the design system
 
-This is the expensive step — delegate it to a read-only sub-agent when the agent can, and ask for concrete values, not advice:
+This is the expensive step — delegate it to an `Explore` sub-agent, and ask for concrete values, not advice:
 
 - Theme: tokens or palette, dark mode mechanism (class / attribute / media), fonts, icon set.
 - App shell: sidebar / nav / top bar markup and active states, page padding.
@@ -94,7 +92,7 @@ This is the expensive step — delegate it to a read-only sub-agent when the age
 
 ### 3. Copy the template
 
-- New mock → copy `assets/` → `<output>/mock/`.
+- New mock → copy `${CLAUDE_SKILL_DIR}/assets/` → `<output>/mock/`.
 - `mock/` already exists → never copy the whole folder. Keep the feature's files (`page/`, `shared/`, `contract/`), but copy `index.html` and `README.md` again on every run, then redo the edits below in them (the header text, `screenUrl()`). This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time. List the files the copy changed (`git status`) in the reply.
 - Rename `page/example.html` to the first real screen; add one page per screen from the same skeleton. Register each in `States.PAGES`.
 - The template's "Thing" domain is a placeholder — replace all of it, including `screenUrl()` in `index.html` (the URL the real app would show) and `FakeApi.STORE` (`naphatwx:mock:<feature-slug>`).
@@ -121,7 +119,7 @@ This is the expensive step — delegate it to a read-only sub-agent when the age
 | `params` | optional query params the screen needs (`{ "status": "FAILED" }`, `{ "modal": "CREATE" }`) |
 | `steps` | "How to play": imperative, with real values from the mock data (`Open the list of pluto`, `Type Third thing in Name`); a role scenario starts with the role and its permissions |
 
-- **One scenario = one screen = one result.** An entry plays exactly one `state` with one `params`. Never `parts`, part buttons or a list of states; `check-scenarios.js` errors on a `parts` field. A scenario that needs a second state or screen is two scenarios: report it for the `generate-use-case` skill.
+- **One scenario = one screen = one result.** An entry plays exactly one `state` with one `params`. Never `parts`, part buttons or a list of states; `check-scenarios.js` errors on a `parts` field. A scenario that needs a second state or screen is two scenarios: report it for the `naphatwx-tools:generate-use-case` skill.
 
 - `title`, `story`, `surface` and `expect` come from `use-cases.js`; the file's last lines merge both lists into `SCENARIOS` for the pages and define `isPlayable()`. Keep those lines as the template has them.
 - Steps name what is on screen, not how the code works. A reviewer who never read the spec should be able to follow them.
@@ -155,11 +153,11 @@ Keep the template's layout; only change the header text and `screenUrl()`. Don't
 
 ### 7. Link the plan (when a plan folder exists)
 
-- Run `node <design-feature skill dir>/scripts/scenarios-panels.js <plan-folder>` (the design-feature skill is this skill's sibling folder, `../design-feature/`). It rewrites every use case's "Scenarios (N)" view in `overview.html` (each `ui` scenario with a play entry → `Play ↗` to `mock/index.html#sc-<id>`, new tab; the others → "not in the mock") from `use-cases.js` and `scenario-play.js`, and adds "Open the mock ↗" to the Use cases heading. Don't edit those parts by hand; re-run the script after any change to the scenarios.
+- Run `node ${CLAUDE_SKILL_DIR}/../design-feature/scripts/scenarios-panels.js <plan-folder>`. It rewrites every use case's "Scenarios (N)" view in `overview.html` (each `ui` scenario with a play entry → `Play ↗` to `mock/index.html#sc-<id>`, new tab; the others → "not in the mock") from `use-cases.js` and `scenario-play.js`, and adds "Open the mock ↗" to the Use cases heading. Don't edit those parts by hand; re-run the script after any change to the scenarios.
 
 ### 8. Verify
 
-- `node <this skill dir>/scripts/check-scenarios.js <output>/mock` (`--use-cases <file>` for another path). Exit code 0 before you go on. A scenario that is wrong in `use-cases.js` → report it for the `generate-use-case` skill; don't edit it here.
+- `node ${CLAUDE_SKILL_DIR}/scripts/check-scenarios.js <output>/mock` (`--use-cases <file>` for another path). Exit code 0 before you go on. A scenario that is wrong in `use-cases.js` → report it for the `naphatwx-tools:generate-use-case` skill; don't edit it here.
 - Type-check the contract when Node is available (a temporary install is fine):
   `npx -y -p typescript@5 tsc --noEmit --allowJs --checkJs --strict --lib es2022,dom contract/types.ts contract/rules.js contract/data.js`
 - Open `index.html` and every page × state in a headless browser when one is available (`--allow-file-access-from-files`). Check the console for errors and look at the screenshots: each frame shows its screen scaled to fit, `#sc-<id>` opens the right scenario, a non-ui scenario shows "No mock", core rows show the Core pill, and the search bar (title text, Type, Kind, Core only) gives the right "n of N".
@@ -170,13 +168,13 @@ Keep the template's layout; only change the header text and `screenUrl()`. Don't
 
 ### 8b. Review the mock (always)
 
-- Follow [references/mock-review.md](references/mock-review.md): two fresh review-only agents (UI fidelity, functional) in parallel, then one fresh fix agent, then step 7 and step 8 again.
-- Run by the design-feature skill → skip it here; design-feature runs the review as its step 6b, after its own checks.
+- Follow `${CLAUDE_SKILL_DIR}/references/mock-review.md`: two fresh review-only sub-agents (UI fidelity, functional) in parallel, then one fresh `general-purpose` fix agent, then step 7 and step 8 again.
+- Run by the `naphatwx-tools:design-feature` skill → skip it here; `naphatwx-tools:design-feature` runs the review as its step 6b, after its own checks.
 
 ### 8c. Review the layout (always)
 
-- Follow [references/layout-review.md](references/layout-review.md): one fresh sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
-- Run by the design-feature skill → skip it here; design-feature reviews every file as its step 6c.
+- Follow `${CLAUDE_SKILL_DIR}/references/layout-review.md`: one fresh `general-purpose` sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
+- Run by the `naphatwx-tools:design-feature` skill → skip it here; `naphatwx-tools:design-feature` reviews every file as its step 6c.
 
 ### 9. Confirm
 

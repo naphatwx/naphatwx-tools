@@ -123,28 +123,3 @@ Output:
 
 
 Step 8 (only when asked) writes a publish copy outside the plan folder: `overview.html` becomes `index.html`, and links lose `target="_blank"`.
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
-| [scripts/scenarios-panels.js](scripts/scenarios-panels.js) | Writes each use case's Scenarios view from `use-cases.js`, with Play links when a mock exists; prints the counts |
-| [scripts/acceptance-section.js](scripts/acceptance-section.js) | Writes the Acceptance criteria section from `use-cases.js`: each criterion's scenarios per channel, and every gap; prints the coverage |
-| [scripts/publish-copy.js](scripts/publish-copy.js) | Builds a copy that works as a claude.ai Artifact and prints the publish arguments |
-| [assets/overview.html](assets/overview.html) | The entry page; copied, then filled in |
-| [assets/assets/](assets/assets/) | `overview.css` + `overview.js`; copied unchanged |
-| [assets/flowchart/](assets/flowchart/) | Preview diagrams; not copied. Synced from `generate-diagram` |
-| [assets/sequence-diagram/](assets/sequence-diagram/) | Preview diagrams + `render.js`; not copied. Synced from `generate-diagram` |
-| [assets/database/](assets/database/) | Preview ER diagram; not copied. Synced from `generate-diagram` |
-| [assets/api/contracts.html](assets/api/contracts.html) | The API contracts board; the API agent copies it and fills its `API` data |
-| [assets/mock/](assets/mock/) | Preview mock; not copied. Synced from `generate-mock-ui` |
-| [assets/use-cases.js](assets/use-cases.js) | Example use cases, scenarios and acceptance criteria for the preview (one gap on purpose); not copied |
-
-## Related skills
-
-- `generate-use-case`: writes `use-cases.js` (use cases, scenarios on every channel, acceptance criteria).
-- `generate-diagram`: draws every flowchart, sequence and ER diagram.
-- `generate-mock-ui`: builds the optional mock and its Play links.
-- `play-scenarios`: plays the plan's scenarios on the running app, in `<plan>/live/`.
-- `e2e-test`: tests the plan's `ui` scenarios in the browser, with the `live/` seeds.

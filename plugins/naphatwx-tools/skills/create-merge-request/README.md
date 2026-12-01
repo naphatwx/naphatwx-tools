@@ -9,8 +9,8 @@ Opens a GitLab merge request for the current branch through the GitLab MCP. You 
 
 | You want | Use instead |
 |----------|-------------|
-| Rewrite the text of an MR that exists | `update-merge-request` |
-| A copy-paste changelog | `generate-changelog` |
+| Rewrite the text of an MR that exists | `naphatwx-tools:update-merge-request` |
+| A copy-paste changelog | `naphatwx-tools:generate-changelog` |
 
 ## Defaults
 
@@ -51,10 +51,4 @@ sequenceDiagram
 
 ## Prerequisite
 
-A GitLab MCP server whose host matches `origin` (the `setup-device` skill installs `gitlab-prod-mcp`).
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions |
+A GitLab MCP server whose host matches `origin` (the `naphatwx-tools:setup-device` skill installs `gitlab-prod-mcp`).

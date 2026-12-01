@@ -1,6 +1,6 @@
 # How to Install naphatwx-tools
 
-Every tool lives as an [Agent Skill](https://agentskills.io) (`SKILL.md`) under `plugins/naphatwx-tools/skills/`, so the same skills work in Claude Code, Codex, Gemini CLI, Cursor, Windsurf, Cline and GitHub Copilot.
+A Claude Code plugin. Every tool is a skill (`SKILL.md`) under `plugins/naphatwx-tools/skills/`.
 
 ## 🧰 Skills
 
@@ -38,14 +38,11 @@ Each skill folder has a `README.md` with diagrams of how it works.
 ## Prerequisites
 
 - **Git** installed.
-- The AI tool you want to use.
-- **Node.js** (only for the `npx skills` install path).
+- **Claude Code** installed.
 
 ---
 
 ## 📥 Installation
-
-### Claude Code
 
 Register this repository as a plugin marketplace, then install the plugin.
 
@@ -56,52 +53,20 @@ Register this repository as a plugin marketplace, then install the plugin.
 /plugin install naphatwx-tools@naphatwx-marketplace
 ```
 
-### Codex
-
-```bash
-codex plugin marketplace add naphatwx/naphatwx-tools
-```
-
-Then open `/plugins` in Codex and install **naphatwx-tools**.
-
-### Gemini CLI
-
-Gemini installs extensions from a repo root only, so install from a local checkout:
-
-```bash
-git clone https://github.com/naphatwx/naphatwx-tools.git
-gemini extensions install ./naphatwx-tools/plugins/naphatwx-tools
-```
-
-### Cursor, Windsurf, Cline, GitHub Copilot (and other agents)
-
-Use the [skills CLI](https://github.com/vercel-labs/skills):
-
-```bash
-npx skills add naphatwx/naphatwx-tools -a cursor -a windsurf -a cline -a github-copilot
-```
-
-Add `-g` to install for your user instead of the current project. Drop the `-a` flags to choose agents interactively.
-
----
-
-## Notes
-
-- Some skills call MCP servers (GitLab, Jenkins). `setup-device` installs them in Claude Code.
-- `list-plugins` reads Claude Code's plugin folders, so it is only useful in Claude Code.
+Some skills call MCP servers (GitLab, Jenkins). `setup-device` installs them.
 
 ---
 
 ## 🧩 Response Rules Hook
 
-The plugin ships a hook that injects chat formatting rules (plain language, short answers). It is always on and works in Claude Code only.
+The plugin ships a hook that injects chat formatting rules (plain language, short answers). It is always on.
 
 - Full rules: `plugins/naphatwx-tools/hooks/response-rules.md` (loaded once at session start).
 - A short reminder is added to every prompt.
 
 ## 🏷️ Herdr Tab Name Hook
 
-When Claude Code runs inside [herdr](https://herdr.dev), the herdr tab takes the Claude session name. It is **off by default** and works in Claude Code only.
+When Claude Code runs inside [herdr](https://herdr.dev), the herdr tab takes the Claude session name. It is **off by default**.
 
 To turn it on, add this to your `~/.claude/settings.json` and start a new session:
 

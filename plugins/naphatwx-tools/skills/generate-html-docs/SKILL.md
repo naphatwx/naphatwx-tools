@@ -1,19 +1,17 @@
 ---
 name: generate-html-docs
-description: Generate a single-file HTML docs page in the naphatwx theme (the same look as design-feature's overview), with a numbered section rail and search, from files or a topic. Use when the user says "make HTML docs for X" or "turn this markdown into a docs page". Slides are generate-html-slides; a markdown user guide is write-user-guide.
+description: Generate a single-file HTML docs page in the naphatwx theme (the same look as the naphatwx-tools:design-feature overview), with a numbered section rail and search, from files or a topic. Use when the user says "make HTML docs for X" or "turn this markdown into a docs page". Slides are naphatwx-tools:generate-html-slides; a markdown user guide is naphatwx-tools:write-user-guide.
 ---
 
 # HTML Documentation Generator
 
-- Layout: the same as design-feature's overview. A numbered rail on the left (`01`, `02` …, sub-sections `2.1`, `2.2` …) with search, a round edge button that hides it, and a centered sheet of sections.
+- Layout: the same as the `naphatwx-tools:design-feature` overview. A numbered rail on the left (`01`, `02` …, sub-sections `2.1`, `2.2` …) with search, a round edge button that hides it, and a centered sheet of sections.
 
 ## User Input
 
 ```text
 $ARGUMENTS
 ```
-
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
 
 **Expected format:** `<topic>` plus a source location, both optional.
 
@@ -50,9 +48,9 @@ The output **must** keep all of these:
 
 ### 2. Copy the template
 
-- Read `assets/index.html` from this skill folder.
+- Read `${CLAUDE_SKILL_DIR}/assets/index.html`.
 - This file already satisfies every hard rule. Do not rewrite it from scratch.
-- Updating a page made earlier → Read the old file first (rename it to `*.old.html`), copy the template to the same path, move the content over, then delete the old file. Start from `assets/index.html` and move every section over as it is (text, cards, tables, diagrams), changing only what was asked; never edit the old file in place. Old content the template has no part for (e.g. link cards) gets the nearest template part, or a small CSS block outside the `theme:` markers that uses theme tokens and fits the template's content width at 1300px; no emoji icons. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
+- Updating a page made earlier → Read the old file first (rename it to `*.old.html`), copy the template to the same path, move the content over, then delete the old file. Start from `${CLAUDE_SKILL_DIR}/assets/index.html` and move every section over as it is (text, cards, tables, diagrams), changing only what was asked; never edit the old file in place. Old content the template has no part for (e.g. link cards) gets the nearest template part, or a small CSS block outside the `theme:` markers that uses theme tokens and fits the template's content width at 1300px; no emoji icons. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
 - Do not change the existing `<style>` and `<script>` rules or anything between the `theme:` markers. Only add CSS for a new part (step 3, "Anything else").
 - Delete example parts the content does not use (a diagram, a table card), and their rail links.
 
@@ -88,7 +86,7 @@ The output **must** keep all of these:
 - Tables, request / response messages, data models (`.tables` + `.table-card`): one `.row` per column with `.column`, `.type`, `.key`. Changes use `.table-card.add` / `.change` / `.drop` / `.external` and `.row.add` / `.change` / `.drop`, plus `<p class="legend">`.
 - Draw at 1:1: set `viewBox`, `width` and `height` to the same size, at most about 1000 wide (wider scrolls in its box). Labels are 14px, secondary lines 12px; never scale the SVG.
 - Give each `<svg>` a `<title>` or `aria-label` saying what it shows.
-- When the `generate-diagram` skill is installed, follow its flowchart, sequence and ER references for layout and budgets (at most 12 nodes, 7 participants). Copy only the SVG inside the page, not its file.
+- Follow the `naphatwx-tools:generate-diagram` references (`${CLAUDE_SKILL_DIR}/../generate-diagram/references/flowchart.md`, `sequence.md`, `er.md`) for layout and budgets (at most 12 nodes, 7 participants). Copy only the SVG inside the page, not its file.
 - `fitDiagramLabels()` sizes every label box to its text, again when the text size changes or a `<details>` opens. Keep the `theme:diagram-labels-js` block and the code that calls it.
 
 **Anything else** (tabs, badges, cards, a filter, a chart, a toggle …)
@@ -108,7 +106,7 @@ The output **must** keep all of these:
 
 ### 4b. Review the layout (always)
 
-- Follow [references/layout-review.md](references/layout-review.md): one fresh sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
+- Follow `${CLAUDE_SKILL_DIR}/references/layout-review.md`: one fresh `general-purpose` sub-agent per HTML file this run wrote, all in parallel. Each opens its file in a browser and fixes broken layout.
 
 ### 5. Confirm
 

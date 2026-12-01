@@ -114,8 +114,8 @@ PLAY.forEach((p, i) => {
     if (p.skip) return;
     // ui is played by hand in the frame; mcp, api and job have no screen, so the AI plays them from a prompt
     if (sc.surface === 'ui' && p.prompt) errors.push(`${where}: surface ui is played by hand in the frame; drop the prompt`);
-    if (SURFACES.includes(sc.surface) && sc.surface !== 'ui' && !p.prompt) errors.push(`${where}: surface ${sc.surface} has no screen; give it a prompt for the AI agent (or skip with a reason)`);
-    if (p.prompt !== undefined && (typeof p.prompt !== 'string' || !p.prompt.trim())) errors.push(`${where}: prompt must be the text your AI agent gets`);
+    if (SURFACES.includes(sc.surface) && sc.surface !== 'ui' && !p.prompt) errors.push(`${where}: surface ${sc.surface} has no screen; give it a prompt for Claude Code (or skip with a reason)`);
+    if (p.prompt !== undefined && (typeof p.prompt !== 'string' || !p.prompt.trim())) errors.push(`${where}: prompt must be the text Claude Code gets`);
     if (!p.prompt && !p.seed && !String(p.url || '').startsWith('/')) errors.push(`${where}: needs a seed that prints {"url"}, a url path starting with /, or a prompt for the AI`);
     if (p.url && !String(p.url).startsWith('/')) errors.push(`${where}: url must start with / (got "${p.url}")`);
     if (p.seed && !/^node seeds\/[\w.-]+\.mjs\b/.test(p.seed)) out(`note: ${where}: seed is not a seeds/*.mjs script; fine if it calls the API and prints {"url"}`);

@@ -1,6 +1,6 @@
 # ship-task-with-speckit
 
-The `ship-task` phases, with [Spec Kit](https://github.com/github/spec-kit) writing the plan and the code. One flow for features, bug fixes and hotfixes.
+The `naphatwx-tools:ship-task` phases, with [Spec Kit](https://github.com/github/spec-kit) writing the plan and the code. One flow for features, bug fixes and hotfixes.
 
 ## When to use it
 
@@ -11,9 +11,9 @@ The `ship-task` phases, with [Spec Kit](https://github.com/github/spec-kit) writ
 
 | You want | Use instead |
 |----------|-------------|
-| The same phases without Spec Kit | `ship-task` |
-| A full HTML plan of a feature, no code | `design-feature` |
-| A review of a diff you already have | `review-code` |
+| The same phases without Spec Kit | `naphatwx-tools:ship-task` |
+| A full HTML plan of a feature, no code | `naphatwx-tools:design-feature` |
+| A review of a diff you already have | `naphatwx-tools:review-code` |
 
 ## How it works
 
@@ -50,7 +50,7 @@ flowchart TD
     G -->|PASS| DONE([ready to merge])
 ```
 
-- `setup` installs the `specify` CLI if you agree, asks which agent to install for, and runs `specify init --here --force --integration <agent>` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
+- `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration claude` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
 - Your three stops: the clarify questions, the plan stop, and the checkpoint after code. No plan mode.
 - Clarify questions that the project's rules already answer are answered for you, with the source, and listed at the plan stop so you can overrule one.
 - Spec Kit's test-first order is not used: code comes in Phase 2, review in Phase 3, tests in Phase 4, after you try the code.
@@ -77,21 +77,3 @@ specs/NNN-<slug>/
 ```
 
 Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask.
-
-## Files in the skill folder
-
-| Path | What |
-|------|------|
-| [SKILL.md](SKILL.md) | The agent's instructions: phases, Phase 2, the checkpoint and Phase 4, hard rules |
-| [references/setup.md](references/setup.md) | The `setup` option |
-| [references/plan.md](references/plan.md) | Phase 1: explore, the Spec Kit skills, clarify rounds and auto-answer, plan stop |
-| [references/review-docs.md](references/review-docs.md) | Phases 3 and 5 |
-| [references/pre-merge.md](references/pre-merge.md) | Phase 6 and gates on request |
-| [references/profile.md](references/profile.md), [references/roles.md](references/roles.md) | Copies of ship-task's, kept in step by `node theme/sync.mjs` |
-| [assets/status-template.md](assets/status-template.md) | `status.md` |
-
-## Related skills
-
-- `ship-task`: the same phases with its own plan files.
-- `review-code`: reviewers may use it for the diff.
-- `play-scenarios`: try the code by hand at the checkpoint.

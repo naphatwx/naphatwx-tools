@@ -1,7 +1,8 @@
 ---
 name: get-mr-diffs
-description: "Helper: fetch a GitLab merge request diff, local git first, else GitLab MCP. Called by review-code, generate-changelog, update-merge-request and deployment-plan. Not for direct use."
+description: "Helper: fetch a GitLab merge request diff, local git first, else GitLab MCP. Called by naphatwx-tools:review-code, naphatwx-tools:generate-changelog, naphatwx-tools:update-merge-request and naphatwx-tools:deployment-plan. Not for direct use."
 user-invocable: false
+allowed-tools: Bash(git remote get-url:*)
 ---
 
 # Get MR Diffs (shared helper)

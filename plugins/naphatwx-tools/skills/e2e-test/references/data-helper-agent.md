@@ -1,6 +1,6 @@
 # Data helper agent prompt (one agent per feature, before the writers)
 
-Spawn **one** agent after the harness and before the writers. The writers import what it writes.
+Spawn **one** `general-purpose` agent after the harness and before the writers. The writers import what it writes.
 
 ```text
 Write the shared test-data helper for ONE feature's e2e tests and prove it works. Never edit app code.

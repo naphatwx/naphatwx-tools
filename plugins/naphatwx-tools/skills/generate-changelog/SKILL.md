@@ -1,6 +1,6 @@
 ---
 name: generate-changelog
-description: Generate a short changelog from a GitLab merge request diff, as one copy-paste code block grouped by spec or area. Use when the user says "changelog for this MR" or "what changed in !123". Output only; it never edits the MR (update-merge-request does).
+description: Generate a short changelog from a GitLab merge request diff, as one copy-paste code block grouped by spec or area. Use when the user says "changelog for this MR" or "what changed in !123". Output only; it never edits the MR (naphatwx-tools:update-merge-request does).
 allowed-tools: Skill, Bash, Read, Glob, Grep
 ---
 
@@ -12,9 +12,7 @@ allowed-tools: Skill, Bash, Read, Glob, Grep
 $ARGUMENTS
 ```
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
-`$ARGUMENTS` is the MR to summarize (any form the `get-mr-diffs` skill accepts), plus an optional `--tiny` or `--full` flag anywhere (step 4).
+`$ARGUMENTS` is the MR to summarize (any form the `naphatwx-tools:get-mr-diffs` skill accepts), plus an optional `--tiny` or `--full` flag anywhere (step 4).
 
 If `$ARGUMENTS` is empty, print usage and stop:
 
@@ -34,7 +32,7 @@ Strip the flags from `$ARGUMENTS`; keep the MR reference.
 
 ### 2. Fetch the MR changes
 
-Invoke the `get-mr-diffs` skill (`naphatwx-tools:get-mr-diffs` in Claude Code) with the MR reference. The diff is the only source for the changelog.
+Run `naphatwx-tools:get-mr-diffs` with the Skill tool, with the MR reference. The diff is the only source for the changelog.
 
 ### 3. Summarize
 

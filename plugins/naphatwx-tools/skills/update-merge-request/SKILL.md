@@ -1,7 +1,7 @@
 ---
 name: update-merge-request
 disable-model-invocation: true
-description: Rewrite a GitLab merge request's title and description from its diff, then save them to the MR with no confirm step. Pass an MR URL or number; best when the MR text is stale or empty. To get a copy-paste changelog and leave the MR alone, use generate-changelog.
+description: Rewrite a GitLab merge request's title and description from its diff, then save them to the MR with no confirm step. Pass an MR URL or number; best when the MR text is stale or empty. To get a copy-paste changelog and leave the MR alone, use naphatwx-tools:generate-changelog.
 argument-hint: <merge-request-url-or-iid>
 ---
 
@@ -9,12 +9,10 @@ argument-hint: <merge-request-url-or-iid>
 
 Target MR: `$ARGUMENTS`
 
-If `$ARGUMENTS` above is not filled in (agents other than Claude Code), use the text the user gave with this request as the input.
-
 ## Steps
 
-1. **Get the MR data and diff** — invoke the `get-mr-diffs` skill
-   (`naphatwx-tools:get-mr-diffs` in Claude Code) with `$ARGUMENTS` as the MR reference.
+1. **Get the MR data and diff** — run `naphatwx-tools:get-mr-diffs` with the Skill tool,
+   with `$ARGUMENTS` as the MR reference.
    Note from its result: current title/description, Draft status, and the
    commits + changed files in `base_sha..head_sha`.
 
