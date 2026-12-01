@@ -26,8 +26,8 @@ graph TD
     P -->|yes| G[get_build]
     L --> G
     G --> B{building?}
-    B -->|"yes, first time"| W["avg duration of last 10 builds; sleep avg − elapsed"] --> G
-    B -->|yes| S[print one status line, sleep 60s] --> G
+    B -->|"yes, first time"| W["avg duration of last 10 builds; background sleep avg − elapsed"] --> G
+    B -->|yes| S[print one status line, background sleep 60s] --> G
     B -->|"30 min after first wait"| R1[report still running + URL]
     B -->|no| R{result}
     R -->|SUCCESS| Q{"job runs a quality gate?"}
@@ -43,6 +43,8 @@ graph TD
 ```
 
 Rules the diagram doesn't show:
+
+- Waits run as background sleeps, so the chat stays free while the build runs.
 
 - Never starts, stops or reconfigures a build. Never edits files or runs git.
 - Quotes only the log lines that prove the cause. No log, no guess: "not enough log evidence".

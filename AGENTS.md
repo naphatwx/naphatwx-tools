@@ -5,7 +5,7 @@
 - `plugins/naphatwx-tools/skills/<name>/SKILL.md` is the single source for every tool. Edit only here.
 - The plugin targets Claude Code only. Use its features freely: `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, AskUserQuestion, the Agent and Skill tools.
 - Frontmatter: `name` + `description` are required. Optional: `allowed-tools` (read-only commands only, never writes or MCP tools), `argument-hint`, `disable-model-invocation`, `user-invocable`, `context`, `background`.
-- `context: fork` runs a skill in a fresh sub-agent that does not see the chat. Use it only for skills that ask the user nothing and return one report (e.g. `check-job`). Add `background: false` when the skill needs MCP tools.
+- `context: fork` runs a skill in a fresh sub-agent that does not see the chat. Use it only for skills that ask the user nothing and return one report. Add `background: false` when the skill needs MCP tools.
 - Refer to other skills by full name, e.g. the `naphatwx-tools:get-mr-diffs` skill.
 - Paths an agent opens, runs or copies: `${CLAUDE_SKILL_DIR}/...` for the skill's own files, `${CLAUDE_SKILL_DIR}/../<skill>/...` for another skill's files.
 - Sub-agents: name the type, `Explore` for read-only search, `general-purpose` for work that edits, runs commands or uses a browser.
