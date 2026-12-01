@@ -149,7 +149,7 @@ for (const copy of TYPES_COPIES) {
 // ---- whole-file copies: the layout review brief, into every skill that writes HTML ----
 const REVIEW = '<!-- Synced from theme/layout-review.md by theme/sync.mjs. Do not edit here. -->\n'
     + readFileSync(join(ROOT, 'theme/layout-review.md'), 'utf8').replace(/\r\n/g, '\n');
-const REVIEW_COPIES = ['deployment-plan', 'design-feature', 'e2e-test', 'generate-diagram', 'generate-html-docs', 'generate-html-slides', 'generate-mock-ui', 'play-scenarios', 'smoke-test']
+const REVIEW_COPIES = ['deployment-plan', 'design-feature', 'e2e-test', 'generate-diagram', 'generate-html-docs', 'generate-html-slides', 'generate-mock-ui', 'play-scenarios', 'retro', 'smoke-test']
     .map((skill) => `${skill}/references/layout-review.md`);
 for (const copy of REVIEW_COPIES) {
     let have = null;

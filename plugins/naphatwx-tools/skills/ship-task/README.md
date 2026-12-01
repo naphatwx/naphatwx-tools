@@ -9,6 +9,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
 - `/ship-task 043 summary` writes `tasks/043-slug/summary.md`: one file that explains the whole feature, with no progress, status or IDs. Only when you ask; no phase runs it.
+- After `Phase: done`, run `/naphatwx-tools:retro <NNN>` to see the time per phase and your working stats.
 - Slash only. The agent never starts it by itself.
 
 | You want | Use instead |

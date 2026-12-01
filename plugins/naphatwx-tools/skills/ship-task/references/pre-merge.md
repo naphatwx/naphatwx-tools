@@ -38,7 +38,7 @@ another checkout, can collide by merge time.
 4. A failing test that shows a real bug → fix the code, never weaken the test.
 5. PRE-EXISTING failures → report, open a separate task, do not fix.
 
-Report per scope and per test run. Set the `plan.md` status line to `Phase: done`.
+Report per scope and per test run. Set the `plan.md` status line to `Phase: done`. End the report with one line: `Retro: /naphatwx-tools:retro <NNN>`.
 
 If the target branch moves after this → redo the number check. Re-gate only the scopes the new merge changed.
 

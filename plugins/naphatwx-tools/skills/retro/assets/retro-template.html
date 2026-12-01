@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro</title>
+<style>
+  /* theme:tokens:start */
+  /* Synced from theme/tokens.css by theme/sync.mjs. Do not edit here. */
+  :root {
+      color-scheme: dark;
+
+      /* Surfaces, darkest first */
+      --bg: #121316;
+      --surface: #18191d;
+      --surface-2: #1f2025;
+      --surface-3: #24262c;
+      --line: #4a4d55;
+      --line-strong: #5c6069;
+      --line-3: #70737d;
+      /* Hover fill for every control: a clear step up from any surface. Hover never changes the border */
+      --hover: #33353b;
+
+      /* Ink. Running text is --text; text-2 / text-3 are for chrome and meta labels only */
+      --text: #e2e3e7;
+      --text-2: #c6c8cf;
+      --text-3: #a3a6b0;
+
+      /* One accent */
+      --accent: #8ab0ff;
+      --accent-fill: #1b2232;
+      --accent-soft: rgba(138, 176, 255, 0.12);
+
+      /* Status: one hue set, two meanings. ok = add / pass, warn = change / flaky, bad = drop / fail */
+      --ok: #8fd694;
+      --warn: #f0c26b;
+      --bad: #f28b8d;
+      --neutral: #a3a6b0;
+      --ok-soft: rgba(143, 214, 148, 0.12);
+      --warn-soft: rgba(240, 194, 107, 0.12);
+      --bad-soft: rgba(242, 139, 141, 0.12);
+      --neutral-soft: rgba(163, 166, 176, 0.12);
+      --add: var(--ok);
+      --change: var(--warn);
+      --drop: var(--bad);
+
+      /* Diagrams: connectors and their labels */
+      --connector: #6b6e78;
+
+      /* Type. ui-monospace first, or macOS Chromium falls back to Courier */
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Code", monospace;
+
+      /* Type scale. Nothing renders below --fs-xs. Pages set font sizes by role (below), not by step. */
+      --fs-xs: 0.75rem;
+      --fs-sm: 0.875rem;
+      --fs-md: 1rem;
+      --fs-lg: 1.25rem;
+      --fs-xl: 1.5rem;
+      --fs-2xl: 2rem;
+      /* Headings and lead line: the same steps on every page */
+      --fs-lead: var(--fs-lg);
+      --fs-h3: var(--fs-lg);
+      --fs-h2: var(--fs-xl);
+      --fs-h1: var(--fs-2xl);
+      /* Roles: one step down per role, so the eye lands on body text first.
+         body = running text, tables, buttons, action bars · meta = hints, asides, legends, captions, code · tag = pills, kbd, counts */
+      --fs-body: var(--fs-md);
+      --fs-meta: var(--fs-sm);
+      --fs-code: var(--fs-sm);
+      --fs-tag: var(--fs-xs);
+      /* Diagrams draw at 1:1 with shapes sized for 14px: main labels 14, secondary lines (detail, sub, note, type) 12 */
+      --fs-dia: var(--fs-sm);
+      --fs-dia-sub: var(--fs-xs);
+
+      /* Max widths: Tailwind max-w steps (md 448px, 3xl 768px, 4xl 896px, 5xl 1024px, 6xl 1152px, 7xl 1280px). Use these, not raw px */
+      --max-w-md: 28rem;
+      --max-w-3xl: 48rem;
+      --max-w-4xl: 56rem;
+      --max-w-5xl: 64rem;
+      --max-w-6xl: 72rem;
+      --max-w-7xl: 80rem;
+
+      /* Page frame: every page centers its content at the same width, 80% of the window up to --max-w-5xl */
+      --page-w: min(80%, var(--max-w-5xl));
+      --gutter: clamp(16px, 3vw, 24px);
+
+      --radius: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-xl: 12px;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Text size picker (theme/font-size.js) sets html[data-fs]. Medium is the default above.
+     Only body, meta and code change; Large also grows tags and diagram labels. */
+  :root[data-fs="small"] {
+      --fs-body: 0.875rem;
+      --fs-meta: 0.75rem;
+      --fs-code: 0.75rem;
+  }
+  :root[data-fs="large"] {
+      --fs-body: 1.125rem;
+      --fs-meta: 1rem;
+      --fs-code: 1rem;
+      --fs-tag: 0.875rem;
+      --fs-dia: 1rem;
+      --fs-dia-sub: 0.875rem;
+  }
+  /* theme:tokens:end */
+  /* theme:base:start */
+  /* Synced from theme/base.css by theme/sync.mjs. Do not edit here. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(138, 176, 255, 0.35); color: #fff; }
+  /* Chrome ignores ::-webkit-scrollbar once scrollbar-color is set, so the standard rule is for Firefox only */
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: auto; scrollbar-color: var(--line-3) transparent; } }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line-3); border-radius: var(--radius-md); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, kbd, pre, samp { font-family: var(--mono); }
+  /* Label over a group (section, field, table column, step list): uppercase at meta size, tracked so caps stay readable */
+  .label, th, dt { color: var(--text-2); font-size: var(--fs-meta); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  /* Data inside a label (counts, names, notes, controls) keeps its own case */
+  :is(.label, th, dt) :is(.label-note, button, input, kbd, code) { text-transform: none; letter-spacing: normal; }
+  .label-note { font-weight: 400; }
+  /* Scenario kind pill: basic (the main path), alternate (another path to the goal), exception (goal not reached).
+     Outlined and tinted, so it never reads like the solid Core pill */
+  .scenario-kind { display: inline-flex; align-items: center; flex: none; padding: 1px 8px; font: 600 var(--fs-tag)/1.5 var(--mono); text-transform: uppercase; white-space: nowrap; color: var(--neutral); background: var(--neutral-soft); border: 1px solid currentColor; border-radius: 999px; }
+  .scenario-kind.basic { color: var(--ok); background: var(--ok-soft); }
+  .scenario-kind.exception { color: var(--bad); background: var(--bad-soft); }
+  /* Core scenario ("core": true in use-cases.js): play it first. Solid accent so it reads in a long list */
+  .core-pill { display: inline-flex; align-items: center; flex: none; padding: 1px 8px; font: 600 var(--fs-tag)/1.5 var(--mono); color: var(--bg); text-transform: uppercase; background: var(--accent); border: 1px solid var(--accent); border-radius: 999px; white-space: nowrap; }
+  /* trace IDs hide behind a "N refs" chip; a click shows them on the same line */
+  .references-chip { flex: none; padding: 1px 8px; font: var(--fs-tag)/1.5 var(--mono); color: var(--text-2); text-transform: uppercase; background: none; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+  .references-chip:hover { background: var(--hover); }
+  .references-chip[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+  .references-chip[aria-expanded="false"] + .references-ids { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+  /* theme:base:end */
+  /* theme:pdf:start */
+  /* Synced from theme/pdf.css by theme/sync.mjs. Do not edit here. */
+  /* .float-bar: one long box at the bottom right; Export PDF goes last, page tools can sit before it */
+  .float-bar { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
+  .float-bar button { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font: 500 var(--fs-body) var(--sans); white-space: nowrap; cursor: pointer; }
+  .float-bar button:hover { background: var(--hover); color: var(--text); }
+  /* Room under the last line so the bar never hides it: bar 42px + its 20px offset + a 14px gap.
+     An embedded diagram posts its body height with this padding, so the host frame keeps the room too. */
+  body:has(.float-bar) { --float-space: 76px; padding-bottom: var(--float-space); }
+  @page { margin: 0; }
+  @media print {
+      html, body { background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      body:has(.float-bar) { --float-space: 0px; padding-bottom: 0; }
+      pre, figure, img, svg, tr { break-inside: avoid; }
+      h1, h2, h3 { break-after: avoid; }
+      .references-chip { display: none !important; }
+      .references-ids { display: inline !important; }
+  }
+  /* theme:pdf:end */
+  /* theme:font-size:start */
+  /* Synced from theme/font-size.css by theme/sync.mjs. Do not edit here. */
+  .fs-picker {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-2);
+  }
+  /* Inside a tool bar: no box of its own, a line before Export PDF */
+  :is(.float-bar, .tools) .fs-picker {
+      padding: 0 4px 0 0;
+      margin-right: 2px;
+      border: 0;
+      border-right: 1px solid var(--line-strong);
+      border-radius: 0;
+      background: none;
+  }
+  /* .fs-picker prefix: beats toolbar rules like `.tools button` and `.float-bar button` */
+  .fs-picker .fs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: var(--radius);
+      background: none;
+      color: var(--text-3);
+      cursor: pointer;
+      font-family: var(--sans);
+      font-weight: 600;
+      line-height: 1;
+      /* Trim the line box to the cap height, so the "A" centers by its visible shape, not its font box */
+      text-box: trim-both cap alphabetic;
+      transition: background 0.12s, color 0.12s;
+  }
+  :is(.float-bar, .tools) .fs-picker .fs-btn { height: 32px; border-radius: var(--radius-md); }
+  /* px, not rem: the picker must not resize itself when the text size changes */
+  .fs-picker .fs-btn[data-size="small"] { font-size: 12px; }
+  .fs-picker .fs-btn[data-size="medium"] { font-size: 15px; }
+  .fs-picker .fs-btn[data-size="large"] { font-size: 18px; }
+  .fs-picker .fs-btn:hover { background: var(--hover); color: var(--text); }
+  .fs-picker .fs-btn.active { background: var(--accent-soft); color: var(--accent); }
+  /* theme:font-size:end */
+  /* theme:report:start */
+  /* Synced from theme/report.css by theme/sync.mjs. Do not edit here. */
+  body { font-size: var(--fs-body); line-height: 1.5; }
+  [hidden] { display: none !important; }
+  /* no sidebar here, so the report gets a wider column than the theme text width */
+  main { max-width: min(80%, var(--max-w-5xl)); margin: 0 auto; padding: 16px var(--gutter) 48px; }
+  h1 { font-size: var(--fs-h1); line-height: 1.25; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; overflow-wrap: anywhere; }
+  code { font-size: var(--fs-code); overflow-wrap: anywhere; }
+
+  .pill { display: inline-flex; gap: 5px; align-items: center; padding: 1px 9px; border-radius: 999px; font-weight: 600; font-size: var(--fs-tag); text-transform: uppercase; white-space: nowrap; }
+  .tone-ok { color: var(--ok); background: var(--ok-soft); }
+  .tone-warn { color: var(--warn); background: var(--warn-soft); }
+  .tone-bad { color: var(--bad); background: var(--bad-soft); }
+  .tone-neutral { color: var(--neutral); background: var(--neutral-soft); }
+  .tone-accent { color: var(--accent); background: var(--accent-soft); }
+
+  .summary-line .lead { font-weight: 600; }
+  .summary-line .meta { font-size: var(--fs-meta); }
+  .summary-line .color-bad { color: var(--bad); }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tools button[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .empty-filter { margin-top: 16px; font-size: var(--fs-meta); }
+  .head-row { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
+  .command code { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 3px 8px; color: var(--text); }
+  /* theme:report:end */
+
+  header { display: grid; gap: 8px; margin-bottom: 20px; }
+  h2 { font-size: var(--fs-h2); line-height: 1.3; margin: 28px 0 10px; }
+  .meta { color: var(--text-3); font-size: var(--fs-meta); }
+  .meta code { color: var(--text-2); }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+
+  /* Phase colors. Each bar also carries its name, so color is never the only cue */
+  .ph-Plan { --ph: var(--accent); }
+  .ph-Code { --ph: var(--text-2); }
+  .ph-Checkpoint { --ph: var(--warn); }
+  .ph-Review { --ph: var(--bad); }
+  .ph-Tests { --ph: var(--ok); }
+  .ph-Docs { --ph: var(--neutral); }
+  .ph-Pre-merge { --ph: var(--line-3); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 10px; }
+  .tile { display: grid; gap: 2px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .tile .value { font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .value.ph-name { color: var(--ph); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 12px 14px; }
+
+  .phases { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content max-content; gap: 8px 12px; align-items: center; }
+  .phases .name { font-weight: 600; }
+  .track { height: 14px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .track > span { display: block; height: 100%; background: var(--ph); border-radius: 999px; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .phases .top .name::after { content: " · longest"; color: var(--text-3); font-weight: 400; font-size: var(--fs-meta); }
+
+  .days { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 6px 12px; align-items: center; }
+  .stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-3); }
+  .stack > span { background: var(--ph); }
+  .stack > span + span { border-left: 2px solid var(--surface); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; }
+  .key span { display: inline-flex; gap: 6px; align-items: center; }
+  .key span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--ph); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; }
+  td .note { display: block; color: var(--text-3); font-size: var(--fs-meta); }
+
+  ol.list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; }
+  ol.list li::marker { color: var(--text-3); }
+  .sink { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .sink .text { overflow-wrap: anywhere; }
+  .try .why { display: block; color: var(--text-3); font-size: var(--fs-meta); }
+
+  @media print {
+    main { padding: 16px; max-width: none; }
+    .card, .tile, table { break-inside: avoid; }
+  }
+  @media (max-width: 600px) {
+    .phases { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+    .phases .pct { display: none; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* theme:pdf-js:start */
+/* Synced from theme/pdf.js by theme/sync.mjs. Do not edit here. */
+function addExportPdf(target, prepare) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'export-pdf no-print';
+    if (!target) {
+        target = document.querySelector('.float-bar');
+        if (!target) { target = document.createElement('div'); target.className = 'float-bar no-print'; document.body.append(target); }
+    }
+    button.title = 'Export PDF (pick "Save as PDF" in the print dialog)';
+    button.textContent = 'Export PDF';
+    button.addEventListener('click', async () => {
+        if (prepare) await prepare();
+        window.print();
+    });
+    target.append(button);
+    return button;
+}
+/* theme:pdf-js:end */
+/* theme:font-size-js:start */
+/* Synced from theme/font-size.js by theme/sync.mjs. Do not edit here. */
+const FONT_SIZE_KEY = 'naphatwx:font-size';
+function applyFontSize(size) {
+    if (size === 'small' || size === 'large') document.documentElement.dataset.fs = size;
+    else delete document.documentElement.dataset.fs;
+    document.querySelectorAll('.fs-btn').forEach((button) => {
+        const on = button.dataset.size === (size === 'small' || size === 'large' ? size : 'medium');
+        button.classList.toggle('active', on);
+        button.setAttribute('aria-pressed', String(on));
+    });
+}
+try { applyFontSize(localStorage.getItem(FONT_SIZE_KEY)); } catch {}
+addEventListener('storage', (event) => { if (event.key === FONT_SIZE_KEY) applyFontSize(event.newValue); });
+function addFontSize(target) {
+    if (!target) {
+        target = document.querySelector('.float-bar');
+        if (!target) { target = document.createElement('div'); target.className = 'float-bar no-print'; document.body.append(target); }
+    }
+    const picker = document.createElement('div');
+    picker.className = 'fs-picker no-print';
+    picker.setAttribute('role', 'group');
+    picker.setAttribute('aria-label', 'Text size');
+    for (const [size, label] of [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'fs-btn';
+        button.dataset.size = size;
+        button.title = label + ' text';
+        button.setAttribute('aria-label', label + ' text');
+        button.textContent = 'A';
+        button.addEventListener('click', () => {
+            applyFontSize(size);
+            try { localStorage.setItem(FONT_SIZE_KEY, size); } catch {}
+        });
+        picker.append(button);
+    }
+    target.append(picker);
+    applyFontSize(document.documentElement.dataset.fs);
+    return picker;
+}
+/* theme:font-size-js:end */
+const DATA = /*__RETRO_DATA__*/null;
+// ship-task phases, in flow order
+const PHASES = ['Plan', 'Code', 'Checkpoint', 'Review', 'Tests', 'Docs', 'Pre-merge'];
+const TREND = { better: ['▲ better', 'tone-ok'], worse: ['▼ worse', 'tone-bad'], same: ['= same', 'tone-neutral'] };
+const FEEL = { Great: 'tone-ok', OK: 'tone-neutral', Hard: 'tone-warn', Drained: 'tone-bad' };
+
+const createElement = (tag, attributes = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) name === 'class' ? (node.className = value) : node.setAttribute(name, value);
+  for (const child of children.flat()) if (child != null) node.append(child.nodeType ? child : document.createTextNode(String(child)));
+  return node;
+};
+const hours = (min) => (min >= 60 ? (min / 60).toFixed(1) + ' h' : Math.round(min) + ' min');
+const section = (title, ...body) => [createElement('h2', {}, title), ...body];
+
+function render() {
+  const app = document.getElementById('app');
+  if (!DATA) { app.append(createElement('p', {}, 'No data in this retro.')); return; }
+  document.title = 'Retro · ' + (DATA.title || DATA.branch || '');
+
+  const phases = PHASES.map((name) => ({ name, min: (DATA.phases || {})[name] || 0 })).sort((a, b) => b.min - a.min);
+  const total = phases.reduce((sum, p) => sum + p.min, 0) || 1;
+  const longest = phases[0];
+  const h = DATA.headline || {};
+
+  app.append(createElement('header', {},
+    createElement('h1', {}, DATA.title || DATA.branch, DATA.feel ? createElement('span', { class: 'pill ' + (FEEL[DATA.feel] || 'tone-neutral') }, 'Felt ' + DATA.feel) : null),
+    createElement('div', { class: 'facts meta' },
+      DATA.repo ? createElement('span', {}, 'Repo ', createElement('code', {}, DATA.repo)) : null,
+      DATA.task ? createElement('span', {}, 'Task ', createElement('code', {}, DATA.task)) : null,
+      DATA.branch ? createElement('span', {}, 'Branch ', createElement('code', {}, DATA.branch), DATA.base ? [' → ', createElement('code', {}, DATA.base)] : null) : null,
+      DATA.from ? createElement('span', {}, DATA.from + ' – ' + (DATA.to || '')) : null)));
+
+  app.append(createElement('div', { class: 'tiles' },
+    [['Lead time', h.lead], ['Active time', h.active], ['Flow ratio', h.flow]].filter(([, v]) => v != null).map(([label, value]) =>
+      createElement('div', { class: 'tile' }, createElement('span', { class: 'label' }, label), createElement('span', { class: 'value' }, value))),
+    createElement('div', { class: 'tile ph-' + longest.name }, createElement('span', { class: 'label' }, 'Longest phase'),
+      createElement('span', { class: 'value ph-name' }, longest.name + ' ' + Math.round(longest.min / total * 100) + '%'))));
+
+  app.append(...section('Phases', createElement('div', { class: 'card phases' },
+    phases.map((p, i) => {
+      const pct = Math.round(p.min / total * 100);
+      return createElement('div', { class: 'ph-' + p.name + (i === 0 ? ' top' : ''), style: 'display:contents' },
+        createElement('span', { class: 'name' }, p.name),
+        createElement('div', { class: 'track', role: 'img', 'aria-label': p.name + ' ' + pct + '%' }, createElement('span', { style: 'width:' + pct + '%' })),
+        createElement('span', { class: 'num pct meta' }, pct + '%'),
+        createElement('span', { class: 'num' }, hours(p.min)));
+    }))));
+
+  if (DATA.days && DATA.days.length) {
+    const most = Math.max(...DATA.days.map((d) => PHASES.reduce((s, n) => s + ((d.phases || {})[n] || 0), 0))) || 1;
+    app.append(...section('By day', createElement('div', { class: 'card' },
+      createElement('div', { class: 'days' }, DATA.days.flatMap((d) => {
+        const sum = PHASES.reduce((s, n) => s + ((d.phases || {})[n] || 0), 0);
+        return [
+          createElement('span', { class: 'meta' }, d.date),
+          createElement('div', { class: 'stack', style: 'width:' + (sum / most * 100) + '%', role: 'img', 'aria-label': PHASES.filter((n) => (d.phases || {})[n]).map((n) => n + ' ' + hours(d.phases[n])).join(', ') },
+            PHASES.filter((n) => (d.phases || {})[n]).map((n) => createElement('span', { class: 'ph-' + n, style: 'flex:' + d.phases[n], title: n + ' ' + hours(d.phases[n]) }))),
+          createElement('span', { class: 'num' }, hours(sum)),
+        ];
+      })),
+      createElement('div', { class: 'key meta' }, PHASES.map((n) => createElement('span', { class: 'ph-' + n }, n))))));
+  }
+
+  if (DATA.stats && DATA.stats.length) {
+    // First retros have no history yet: drop the average and trend columns instead of a column of dashes.
+    const hasAvg = DATA.stats.some((s) => s.avg);
+    app.append(...section('Stats', createElement('div', { class: 'card' }, createElement('table', {},
+      createElement('thead', {}, createElement('tr', {}, createElement('th', {}, 'Stat'), createElement('th', { class: 'num' }, 'This feature'),
+        hasAvg ? [createElement('th', { class: 'num' }, 'Your average'), createElement('th', {}, 'Trend')] : null)),
+      createElement('tbody', {}, DATA.stats.map((s) => createElement('tr', {},
+        createElement('td', {}, s.name, s.note ? createElement('span', { class: 'note' }, s.note) : null),
+        createElement('td', { class: 'num' }, s.value),
+        hasAvg ? [createElement('td', { class: 'num meta' }, s.avg || '—'),
+          createElement('td', {}, TREND[s.trend] ? createElement('span', { class: 'pill ' + TREND[s.trend][1] }, TREND[s.trend][0]) : null)] : null)))))));
+  }
+
+  if (DATA.sinks && DATA.sinks.length) {
+    app.append(...section('Time sinks', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+      DATA.sinks.map((s) => createElement('li', { class: 'sink' },
+        createElement('strong', { class: 'num' }, hours(s.min)),
+        s.phase ? createElement('span', { class: 'pill tone-neutral' }, s.phase) : null,
+        createElement('span', { class: 'text' }, s.text)))))));
+  }
+
+  if (DATA.tries && DATA.tries.length) {
+    app.append(...section('Try next feature', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+      DATA.tries.map((t) => createElement('li', { class: 'try' }, t.text, t.why ? createElement('span', { class: 'why' }, t.why) : null))))));
+  }
+
+  addFontSize();
+  addExportPdf();
+}
+render();
+</script>
+</body>
+</html>
