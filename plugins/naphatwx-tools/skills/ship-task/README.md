@@ -32,7 +32,8 @@ flowchart TD
         PS -->|changes| GR
     end
 
-    P0 --> P2[Phase 2 - Code: owners split as the repo says, no tests, no checks]
+    P0 --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree]
+    BR --> P2[Phase 2 - Code: owners split as the repo says, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
     CP -->|continue| P3[Phase 3 - Review: fresh reviewers + cross-app check, auto-fix repo-rule findings, ask about requirement ones]
@@ -52,6 +53,7 @@ flowchart TD
 ```
 
 - Setup runs first, every time: it creates `tasks/` at the repo root when it is missing.
+- On `implement`, each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree next to the repo. All code work happens in those worktrees.
 - Your three stops: the grilling questions, the plan stop (a summary of what will be built; say `implement` to go on), and the checkpoint after code. No plan mode.
 - Auto-answer: write `auto-answer` in the input or in a grill reply. You still answer the scope question; a decider sub-agent answers the rest and gives the final yes. Its answers are marked `(auto)` in the plan.
 - The grill never asks what the project's rules already answer (guides, ADRs, existing code patterns). Those go in the plan as `(rule: <source>)`, and the plan stop lists them so you can overrule one.
@@ -95,4 +97,4 @@ tasks/NNN-<slug>/
 - `## Status` is a snapshot, replaced at every phase end, so a new session picks up from `plan.md` alone.
 - An older plan (no IDs, or everything in one `plan.md`) is moved to the new files only when you say yes.
 
-Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask.
+Plus the code, tests and docs changes in each repo's task worktree. The branch and draft MR are made on GitLab; nothing is committed unless you ask.

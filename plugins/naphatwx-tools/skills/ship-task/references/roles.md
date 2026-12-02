@@ -18,6 +18,7 @@ Writes code and tests for one scope. Runs codegen. Runs no checks.
 
 ```text
 ROLE: owner of <scope> (<folders>). MODE: code | tests | fix.
+Work in: <worktree of the scope's repo>. Never edit the main checkout.
 Read first: <guides of the scope>, <root guide>.
 Task: <tasks from the plan, with ids>, and the requirement, decision and edge-case lines they cite, pasted in full. Task folder: <path> (open the plan files there only for a fact the pasted lines lack).
 Rules:
@@ -35,6 +36,7 @@ Same agent type as the owner, a new instance. Reads only.
 
 ```text
 ROLE: reviewer of <scope>. MODE: review only - do not edit.
+Work in: <worktree of the scope's repo>.
 Read: <guides of the scope>, <root guide>, and the plan, task list and contracts in the task folder <path>.
 Review: git diff <base>...HEAD -- <folders>  (plus uncommitted changes).
 Check: the diff against the guides' rules and the plan's tasks; bugs; missing edge cases; code that repeats existing helpers.
@@ -64,7 +66,7 @@ Runs the scope's checks. Edits nothing. Never starts sub-agents.
 
 ```text
 ROLE: gate runner for <scope>. MODE: gate FULL | QUICK. TARGET: <origin/branch or none>.
-Run, from the repo root, with <run-checks wrapper or host>:
+Run, from the root of <worktree of the scope's repo>, with <run-checks wrapper or host>:
   <build/typecheck/lint commands>            all gates, in parallel
   <unit test command>                        FULL only
   <build command>                            last

@@ -1,6 +1,6 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
 argument-hint: <what-you-want | task number [phase | summary] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
@@ -22,6 +22,7 @@ $ARGUMENTS
 Setup               tasks/ at the project root
 Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
+Branches            per repo: GitLab branch + draft MR, then local worktree
 Phase 2  Code       owners split as the repo says, contract owner first; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
 Phase 3  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
@@ -30,7 +31,7 @@ Phase 5  Docs       update the docs the profile lists, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```
 
-Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
+Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
 |---|---|
@@ -60,11 +61,27 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 5. **Task files.** `plan.md` is read on every resume. Read `tasks.md`, `decisions.md`, `contracts.md` and `research.md` only when the step needs them; never read `log.md` to resume.
 6. **Old plans.** A `plan.md` without `## Status` or IDs (A#, D#, T#), with `## Order` or `## Dependencies & assumptions`, or with `## Decisions` or `## Data / API` inside it, is an older shape. Before its next phase, offer once to move it to the current files (`${CLAUDE_SKILL_DIR}/references/plan.md` → 4. Draft). Move it only on a yes: regroup, keep every current fact and every ID, drop struck text, move history to `log.md`.
 
+## Branches
+
+Runs once, when the user says "implement" at the plan stop. Skip a repo whose branch is already on `plan.md` line 3.
+
+1. **Repos.** The current repo, plus every other repo in the plan's `Changes per app`. Another repo's local checkout is not known → ask.
+2. **Base branch**, per repo: the branch the user's guides name for that repo (global and repo `CLAUDE.md` / `AGENTS.md`, e.g. a repo → base / MR target branch table). None → ask the user with AskUserQuestion, one question per such repo, all in one call. Never assume `main`, `master` or `dev`.
+3. **Branch and draft MR**, per repo, through the GitLab MCP. Pick the server, the project and the assignee the way the `naphatwx-tools:create-merge-request` skill does. No GitLab MCP → stop and say so.
+   - Name: the repo guide's branch rule, else `<feature|fix|hotfix>/<NNN>-<slug>`.
+   - `create_branch`: `branch: <branch>`, `ref: <base>`. The branch already exists → stop and ask.
+   - `create_merge_request`: `source_branch: <branch>`, `target_branch: <base>`, `draft: true`, `title: Draft: <type>(<area>): <plan title>`, `description:` the plan's Goal and the task number, `assignee_ids: [<whoami id>]`, `remove_source_branch: true`.
+   - An open MR for the branch already exists → keep it.
+   - The MR call fails → report the error as it is and go on. The branch stays.
+4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> ../<repo>-<NNN>-<slug> origin/<branch>`. The folder already exists → stop and ask.
+5. Record it: `plan.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree path, relative to the repo root>)`, the MR URLs in `## Status`, one line in `log.md`.
+6. From here on, owners, reviewers and gate runners work in the worktree of their repo, never the main checkout. The task folder stays where Phase 1 wrote it.
+
 ## Phase 2: Code
 
 1. **Split into scopes.** Split the non-`[TEST]` tasks into owner scopes by the profile's `Agent split` (`${CLAUDE_SKILL_DIR}/references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
 2. **Order.** Follow each task's `after:`. With codegen in the profile, the owner of the contract scope goes first; the scopes that use the contract start after it. Scopes with no link start at the same time.
-3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/references/roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message.
+3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/references/roles.md`), with its worktree, its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message.
 4. Keep each owner's id: a later fix goes back to the same instance (SendMessage).
 5. Follow-up owners from the profile start after the owner of their scope, `MODE: code`.
 6. An owner reports an edit outside its scope → route it to that scope's owner, or do it yourself if it is main-agent territory.
@@ -91,7 +108,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 
 ## Hard rules
 
-- **The flow runs on its own** except for three stops: the grill in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint.
+- **The flow runs on its own** except for three stops (and a base branch the guides do not name): the grill in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint.
 - **The plan stop always stops.** Code starts only when the user says "implement".
 - **Phase 1 edits nothing but the task folder.** Do not use plan mode: its exit asks for an approval this flow does not have.
 - **The checkpoint after Phase 2 always stops.** End the turn. Go on only when the user says so ("continue", "review").
@@ -103,7 +120,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
-- **No commit, push or merge** unless the user asks, except the Phase 6 merge of the target branch, which the user started by entering Phase 6.
+- **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.
 

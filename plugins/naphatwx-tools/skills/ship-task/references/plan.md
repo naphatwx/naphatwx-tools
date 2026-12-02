@@ -109,9 +109,10 @@ Set the status line to `Phase: 1 · … · Next: say "implement"` and fill `## S
 - The `[ADR]` decisions whose `rejected:` says `not recorded`, so the user can fill them.
 - The open questions and what each blocks.
 - The top risks, and any Rules check line.
+- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR.
 
 Then wait.
-- "implement" → set the status line to `Phase: 2` and go to Phase 2.
+- "implement" → run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.
 - Changes → a new decision goes back to the grill for that question, a wording or scope fix back to step 4;
   run spec verify again only for the apps the change touches, then stop here again.
 - `/ship-task <number>` on a task at this stop shows the summary again and waits.

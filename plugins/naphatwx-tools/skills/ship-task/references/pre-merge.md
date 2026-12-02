@@ -1,11 +1,11 @@
 # Phase 6: Pre-merge, and Gates
 
-Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate.
+Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate. Run every git step in the task's worktree of each repo (`plan.md` line 3).
 
 ## Target branch
 
 - Read it from the open MR/PR for the working branch (GitLab or GitHub tools, or `gh` / `glab`). Never assume `main`, `master` or `dev`.
-- No open MR/PR → ask the user which branch it will target.
+- No open MR/PR → the base branch on `plan.md` line 2, else ask the user which branch it will target.
 
 ## Number check
 
