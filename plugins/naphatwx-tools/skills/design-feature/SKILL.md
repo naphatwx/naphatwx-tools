@@ -158,7 +158,7 @@ $ARGUMENTS
             - Scenarios button and panel (`.panel`, not wide, always last in the block): leave them out of the fragment. `node ${CLAUDE_SKILL_DIR}/scripts/scenarios-panels.js <output>`, run once the use case blocks are in, writes them from `use-cases.js`:
                 - A `.table-wrap` table, one row per scenario with `id="sc-<id>"`: Scenario (its channel as a `.channel-tag` — ui, mcp, api or job — the title, its kind, a solid `.core-pill` "Core" (tooltip "Core: play first") when `core` is true, its story as a `N refs` chip (badge order: channel → title → kind → core → refs), the first expect line in `.aside`, then one muted `.aside.not-applicable` line per `na` reason) | with a mock, `Play ↗` → `mock/index.html#sc-<id>` (new tab) for a ui scenario in the mock, "not in the mock" for a ui one it skips, "No mock" for mcp / api / job. A use case with no scenario → one `.muted` line with its `none` sentence.
                 - Re-run the script after `use-cases.js` changes.
-                - With a mock, it also adds `.side-link` "Open the mock ↗" (new tab) to the Use cases `<h2>`.
+                - With a mock, it also adds two `.side-link`s (new tab) to the Use cases `<h2>`: "Open the mock ↗" (`mock/index.html`) and "Free play ↗" (the mock's first screen with `?free=1`).
                 - Under the Use cases `<h2>`: `#scenario-filter`, with no legend line (`overview.js` fills it from the synced filter block).
     5. **Database changes**: the ER diagram link, the facts, the changes, then the full schema hidden in a closed `<details class="more">` (copy the Database block).
         - **ER diagram ↗** link, inside the `<h2 id="database">` right after its text: `<a class="side-link" href="database/er-diagram.html" target="_blank" rel="noopener">`. Split by area → one link per page (`ER diagram · catalog ↗`). No related table → no page and no link.
@@ -209,7 +209,7 @@ $ARGUMENTS
 - Ask with AskUserQuestion whether to build the mock. Skip the question when the feature has no UI.
     - **Mock**: `<output>/mock/`, plain HTML that opens from disk, no app needed, with a free-play mode.
     - **No mock**.
-- Mock → run the `naphatwx-tools:generate-mock-ui` skill with the Skill tool, with `<output>` as its plan folder. It reads `<output>/use-cases.js`, writes the mock with `mock/shared/scenario-play.js` (how to play each scenario) and re-runs `scripts/scenarios-panels.js`, which adds the Play links and "Open the mock ↗".
+- Mock → run the `naphatwx-tools:generate-mock-ui` skill with the Skill tool, with `<output>` as its plan folder. It reads `<output>/use-cases.js`, writes the mock with `mock/shared/scenario-play.js` (how to play each scenario) and re-runs `scripts/scenarios-panels.js`, which adds the Play links, "Open the mock ↗" and "Free play ↗".
 - After it returns, re-run `node ${CLAUDE_SKILL_DIR}/scripts/scenarios-panels.js <output>` yourself if you changed any use case block since (it is safe to re-run), and keep its printed counts for step 7.
 - No mock → nothing to do: each use case's Scenarios view already lists its scenarios, without Play links.
 

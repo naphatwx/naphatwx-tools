@@ -99,7 +99,7 @@ const PREVIEWS = [
     [DESIGN_FEATURE + 'database/er-diagram.html', 'generate-diagram/assets/er/er-diagram.html'],
 ];
 // Preview files that differ on purpose: design-feature's own example data, or diagram-design stand-ins.
-const OWN = new Set([DESIGN_FEATURE + 'mock/shared/scenario-play.js', DESIGN_FEATURE + 'mock/shared/states.js', DESIGN_FEATURE + 'flowchart/02-example-flow.html', DESIGN_FEATURE + 'sequence-diagram/02-example-flow.html']);
+const OWN = new Set([DESIGN_FEATURE + 'mock/shared/scenario-play.js', DESIGN_FEATURE + 'mock/shared/autoplay-scripts.js', DESIGN_FEATURE + 'mock/shared/states.js', DESIGN_FEATURE + 'flowchart/02-example-flow.html', DESIGN_FEATURE + 'sequence-diagram/02-example-flow.html']);
 // Source files the preview doesn't need: the overview embeds the diagrams, not the standalone viewer.
 const SOURCE_ONLY = new Set(['generate-diagram/assets/sequence-diagram/index.html']);
 // OWN and SOURCE_ONLY use '/'; relative() returns '\' on Windows.

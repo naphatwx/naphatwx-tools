@@ -1,9 +1,9 @@
 {
-  "id": "thanos-feat-schedule-import",
+  "id": "my-app-feat-schedule-import",
   "title": "Schedule import",
-  "repo": "thanos",
+  "repo": "my-app",
   "branch": "feat/schedule-import",
-  "base": "shared-dev00",
+  "base": "main",
   "from": "2026-11-25",
   "to": "2026-12-01",
   "feel": "Hard",

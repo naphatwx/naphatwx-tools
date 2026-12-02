@@ -123,7 +123,7 @@ Read the last 5 lines (if the file exists), then append this retro (create the f
   "id": "<repo>-<task folder or branch slug>",
   "title": "Schedule import",
   "task": "009-schedule-import",
-  "repo": "thanos", "branch": "feat/schedule-import", "base": "shared-dev00",
+  "repo": "my-app", "branch": "feat/schedule-import", "base": "main",
   "from": "2026-11-25", "to": "2026-12-01",
   "feel": "Great | OK | Hard | Drained",
   "headline": { "lead": "6.1 d", "active": "41.8 h", "flow": "61%" },

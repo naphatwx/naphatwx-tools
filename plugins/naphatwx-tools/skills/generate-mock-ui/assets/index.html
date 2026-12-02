@@ -395,8 +395,23 @@
         .scenario.off .scenario-number { border-style: dashed; }
         .screen-fit iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
         .no-mock { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; padding: 24px; text-align: center; background: var(--bg); }
+        /* auto play (mock-only): the control bar, the per-scenario button, the title card between scenarios */
+        .ap-bar { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
+        .ap-bar button, .ap-bar select { padding: 4px 10px; color: var(--text); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; font: inherit; }
+        .ap-bar button:hover:not(:disabled) { background: var(--hover); }
+        .ap-bar button:disabled { opacity: .45; cursor: not-allowed; }
+        .ap-bar .ap-primary, .button-autoplay { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+        .ap-bar select { background: var(--surface); }
+        .ap-status { margin-left: auto; color: var(--text-2); font-family: var(--mono); font-size: var(--fs-meta); }
+        .button-autoplay { padding: 4px 8px; border: 1px solid var(--accent); border-radius: var(--radius); cursor: pointer; white-space: nowrap; }
+        .ap-card { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .72); }
+        .ap-card[hidden] { display: none; }
+        .ap-card > div { max-width: 900px; padding: 32px 40px; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius-xl); text-align: center; }
+        .ap-uc { color: var(--accent); font-family: var(--mono); font-size: var(--fs-meta); }
+        .ap-title { margin-top: 8px; font-size: var(--fs-h2); font-weight: 700; color: var(--text); }
+        .ap-count { margin-top: 10px; color: var(--text-2); font-size: var(--fs-meta); }
         @media print {
-            .button-ghost, .result-control { display: none !important; }
+            .button-ghost, .result-control, .ap-bar, .button-autoplay, .ap-card { display: none !important; }
         }
     </style>
     <script src="contract/rules.js"></script>
@@ -406,6 +421,7 @@
     <script src="shared/fake-api.js"></script>
     <script src="../use-cases.js"></script>
     <script src="shared/scenario-play.js"></script>
+    <script src="shared/autoplay-scripts.js"></script>
 </head>
 
 <body>
@@ -418,6 +434,17 @@
             </div>
             <h1 class="font-bold mt-2">Mock UI · Feature name</h1>
         </header>
+
+        <div class="ap-bar no-print" role="toolbar" aria-label="Auto play">
+            <button type="button" class="ap-primary" id="ap-all" onclick="playAll(false)">▶ Play all</button>
+            <button type="button" id="ap-core" onclick="playAll(true)">▶ Play core only</button>
+            <button type="button" id="ap-pause" onclick="togglePause()" disabled>❚❚ Pause</button>
+            <button type="button" id="ap-next" onclick="apNext()" disabled>⏭ Next</button>
+            <button type="button" id="ap-stop" onclick="apStop()" disabled>■ Stop</button>
+            <label>Speed <select id="ap-speed" onchange="setSpeed(+this.value)"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+            <span class="ap-status" id="ap-status" aria-live="polite">Auto play: idle</span>
+        </div>
+        <div class="ap-card" id="ap-card" hidden><div><div class="ap-uc" id="ap-card-uc"></div><div class="ap-title" id="ap-card-title"></div><div class="ap-count" id="ap-card-count"></div></div></div>
 
         <div id="scenario-filter"></div>
 
@@ -796,6 +823,7 @@
                   <span class="flex gap-1.5 shrink-0" aria-hidden="true"><i class="dot"></i><i class="dot"></i><i class="dot"></i></span>
                   <span class="url">${UI.esc(screenUrl(scenario))}</span>
                   <span class="ml-auto font-mono meta whitespace-nowrap scale-label"></span>
+                  ${hasScreen && AUTOPLAY[scenario.id] ? `<button type="button" onclick="playOne('${scenario.id}')" class="button-autoplay" title="Play this scenario by itself">▶ Auto play</button>` : ''}
                   ${hasScreen ? `<button type="button" onclick="restart('${scenario.id}')" class="button-ghost">↻ Restart</button>` : ''}
                 </div>
                 <div class="screen-fit">${screen}</div>`;
@@ -891,14 +919,101 @@
         renderResults();
         clearStore(); // a reload starts clean too: rows written in an earlier visit would leak into every card
         // first playable scenario of every use case (else its first), or the one in the URL (#sc-<id>, from the plan's links)
-        const wanted = SCENARIOS.find(s => location.hash === '#sc-' + s.id);
+        const hashId = () => (location.hash.match(/^#sc-([^&]+)/) || [])[1];
+        const wanted = SCENARIOS.find(s => s.id === hashId());
         USE_CASES.forEach(useCase => { const first = playableOf(useCase.id)[0] || scenariosOf(useCase.id)[0]; if (first) pick(wanted?.useCase === useCase.id ? wanted.id : first.id); });
         if (wanted) document.querySelector(`section[data-use-case="${wanted.useCase}"]`).scrollIntoView();
         addEventListener('hashchange', () => {
-            const scenario = SCENARIOS.find(s => location.hash === '#sc-' + s.id);
+            const scenario = SCENARIOS.find(s => s.id === hashId());
+            if (/[#&]autoplay\b/.test(location.hash)) { if (scenario) playOne(scenario.id); else playAll(false); return; }
             if (scenario) { clearStore(); pick(scenario.id); document.querySelector(`section[data-use-case="${scenario.useCase}"]`).scrollIntoView(); }
         });
         setInterval(renderLog, 1500); // the screens write the log from inside their frames
+
+        // ---------------------------------------------------------------- auto play (mock-only)
+        // file:// frames block DOM access, so the index only talks to the framed screen by postMessage (shared/player.js).
+        const AP = { running: false, paused: false, speed: 1, frame: null, waiters: [], skip: false, stop: false };
+        const frameOf = id => document.querySelector(`section[data-use-case="${SCENARIOS.find(s => s.id === id).useCase}"] iframe`);
+        addEventListener('message', e => {
+            const m = e.data || {};
+            if (!m.mock || !AP.frame || e.source !== AP.frame.contentWindow) return;
+            if (m.mock === 'step') setStatus(`${m.id} · step ${m.n}/${m.N}`);
+            if (m.mock === 'ready' && AP.running && AP.paused) send({ mock: 'pause' }); // the frame reloads on play: keep a pause
+            AP.waiters.slice().forEach(w => w(m));
+        });
+        const waitFor = (test, timeout = 120000) => new Promise(resolve => {
+            const done = v => { AP.waiters = AP.waiters.filter(w => w !== waiter); clearTimeout(t); resolve(v); };
+            const waiter = m => { if (test(m)) done(m); };
+            const t = setTimeout(() => done({ mock: 'timeout' }), timeout);
+            AP.waiters.push(waiter);
+            AP.cancel = () => done({ mock: 'cancelled' });
+        });
+        const send = msg => { try { AP.frame && AP.frame.contentWindow.postMessage(msg, '*'); } catch { } };
+        const setStatus = text => { document.getElementById('ap-status').textContent = 'Auto play: ' + text; };
+        function setButtons() {
+            const pause = document.getElementById('ap-pause');
+            pause.disabled = !AP.running; pause.textContent = AP.paused ? '▶ Resume' : '❚❚ Pause';
+            document.getElementById('ap-next').disabled = document.getElementById('ap-stop').disabled = !AP.running;
+            document.getElementById('ap-all').disabled = document.getElementById('ap-core').disabled = AP.running;
+        }
+        const sleepRespecting = async ms => { let left = ms / AP.speed; while (left > 0 && !AP.stop && !AP.skip) { if (!AP.paused) left -= 50; await new Promise(r => setTimeout(r, 50)); } };
+        /** One scenario: load its screen, wait for the frame, play from clean data, wait for done (or Next / Stop). */
+        async function runScenario(id) {
+            clearStore();
+            AP.frame = null; // ignore the old frame's messages
+            pick(id);
+            document.querySelector(`section[data-use-case="${SCENARIOS.find(s => s.id === id).useCase}"]`).scrollIntoView({ block: 'start' });
+            AP.frame = frameOf(id);
+            const ready = await waitFor(m => m.mock === 'ready', 15000);
+            if (ready.mock !== 'ready') return { id, ok: false, errors: ['the screen did not load (does the page call Player.initPage()?)'] };
+            send({ mock: 'play', id, speed: AP.speed });
+            const done = await waitFor(m => m.mock === 'done' && m.id === id);
+            return done.mock === 'done' ? done : { id, ok: false, stopped: true, errors: [done.mock] };
+        }
+        async function playOne(id) {
+            if (AP.running) apStop();
+            AP.running = true; AP.stop = false; AP.skip = false; AP.paused = false; setButtons();
+            setStatus(`${id} · starting`);
+            const r = await runScenario(id);
+            setStatus(`${id} · ${r.ok ? '✓ reached its expected result' : r.stopped && !(r.errors || []).length ? 'stopped' : '✗ not as expected: ' + (r.errors || [])[0]}`);
+            window.__playOneResult = r;
+            AP.running = false; setButtons();
+        }
+        async function playAll(coreOnly) {
+            if (AP.running) return;
+            const list = SCENARIOS.filter(s => isPlayable(s) && AUTOPLAY[s.id] && (!coreOnly || isCore(s)));
+            AP.running = true; AP.stop = false; AP.paused = false; setButtons();
+            const results = [], card = document.getElementById('ap-card');
+            for (let i = 0; i < list.length && !AP.stop; i++) {
+                const s = list[i], useCase = USE_CASES.find(u => u.id === s.useCase);
+                AP.skip = false;
+                document.getElementById('ap-card-uc').textContent = `${useCase.id} · ${useCase.title}`;
+                document.getElementById('ap-card-title').textContent = s.title;
+                document.getElementById('ap-card-count').textContent = `Scenario ${i + 1} of ${list.length}${coreOnly ? ' (core only)' : ''}`;
+                card.hidden = false;
+                setStatus(`${i + 1}/${list.length} · ${s.id}`);
+                await sleepRespecting(1800);
+                card.hidden = true;
+                if (AP.stop) break;
+                if (AP.skip) continue;
+                results.push(await runScenario(s.id));
+                await sleepRespecting(1500);
+            }
+            card.hidden = true;
+            const failed = results.filter(r => !r.ok).map(r => r.id);
+            setStatus(`${AP.stop ? 'stopped' : 'finished'} · ${results.length - failed.length}/${results.length} reached their expected result${failed.length ? ' · ✗ ' + failed.join(', ') : ''}`);
+            window.__playAllResult = results;
+            AP.running = false; AP.paused = false; setButtons();
+        }
+        function togglePause() { AP.paused = !AP.paused; send({ mock: AP.paused ? 'pause' : 'resume' }); setButtons(); }
+        function apNext() { AP.skip = true; send({ mock: 'stop' }); }
+        function apStop() { AP.stop = true; AP.skip = true; send({ mock: 'stop' }); if (AP.cancel) AP.cancel(); }
+        function setSpeed(v) { AP.speed = v; send({ mock: 'speed', speed: v }); }
+        // #autoplay plays all; #sc-<id>&autoplay plays one; &speed=<n> sets the speed
+        const hashSpeed = +((location.hash.match(/[#&]speed=([\d.]+)/) || [])[1] || 0);
+        if (hashSpeed > 0) { AP.speed = hashSpeed; const option = [...document.getElementById('ap-speed').options].find(o => +o.value === hashSpeed); if (option) option.selected = true; }
+        if (/^#autoplay\b/.test(location.hash)) setTimeout(() => playAll(false), 800);
+        else if (wanted && /&autoplay\b/.test(location.hash)) setTimeout(() => playOne(wanted.id), 800);
     </script>
 </body>
 

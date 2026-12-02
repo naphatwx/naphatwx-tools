@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks a standalone mock against the plan's scenarios (<mock-dir>/../use-cases.js): every ui scenario has one play
-// entry with a real state and page; mcp / api / job scenarios have none (they show as "No mock"). Syntax-checks all scripts.
+// entry with a real state and page and one AUTOPLAY script ending on an expect; mcp / api / job scenarios have neither
+// (they show as "No mock"). Every page loads player.js and calls Player.initPage(). Syntax-checks all scripts.
 // Free play covers every scenario: each preset is built from the drawer's data, role and faults, each page is in the nav.
 // Usage: node check-scenarios.js <mock-dir> [--use-cases <file>] [--json]. Exit 1 on any error.
 
@@ -108,6 +109,36 @@ for (const s of SCS) {
     if (!fs.existsSync(path.join(dir, 'page', `${s.page}.html`))) errors.push(`${s.id}: page/${s.page}.html does not exist`);
     else if (navPages && !navPages.includes(`page/${s.page}.html`)) errors.push(`${s.id}: page/${s.page}.html is not in States.PAGES, so free play can't reach it`);
 }
+// ---------------------------------------------------------------- auto play: one script per playable ui scenario
+let AUTOPLAY = {};
+try { const ctx = {}; vm.createContext(ctx); vm.runInContext(read('shared/autoplay-scripts.js'), ctx); AUTOPLAY = vm.runInContext('AUTOPLAY', ctx) || {}; }
+catch (e) { errors.push(`shared/autoplay-scripts.js is missing or does not define AUTOPLAY: ${e.message}`); }
+const DO = new Set(['click', 'type', 'select', 'hover', 'scroll', 'wait', 'await', 'expect']);
+for (const s of SCS) {
+    const has = Object.prototype.hasOwnProperty.call(AUTOPLAY, s.id);
+    if (s.surface === 'ui' && playIds.has(s.id) && !has) errors.push(`${s.id}: ui scenario with no AUTOPLAY script; add one`);
+    if (s.surface !== 'ui' && has) errors.push(`${s.id}: a ${s.surface} scenario has no mock; remove its AUTOPLAY script`);
+}
+for (const [id, steps] of Object.entries(AUTOPLAY)) {
+    if (!ids.has(id)) errors.push(`AUTOPLAY ${id} matches no scenario in use-cases.js`);
+    if (!Array.isArray(steps) || !steps.length) { errors.push(`AUTOPLAY ${id}: no steps`); continue; }
+    steps.forEach((step, i) => {
+        const at = `AUTOPLAY ${id} step ${i + 1}`;
+        if (!DO.has(step.do)) errors.push(`${at}: unknown do "${step.do}"`);
+        if (!String(step.caption || '').trim()) errors.push(`${at}: no caption`);
+        if (step.do !== 'wait' && !step.target) errors.push(`${at}: no target`);
+        if (step.do === 'type' && typeof step.text !== 'string') errors.push(`${at}: type needs text`);
+        if (step.do === 'select' && step.value === undefined) errors.push(`${at}: select needs value`);
+    });
+    if (steps[steps.length - 1].do !== 'expect') errors.push(`AUTOPLAY ${id}: the last step must be an expect (it proves the outcome)`);
+}
+const pagesDir = path.join(dir, 'page');
+for (const f of fs.existsSync(pagesDir) ? fs.readdirSync(pagesDir).filter(f => f.endsWith('.html')) : []) {
+    const text = fs.readFileSync(path.join(pagesDir, f), 'utf8');
+    for (const need of ['shared/autoplay-scripts.js', 'shared/player.js']) if (!text.includes(need)) errors.push(`page/${f}: does not load ../${need}`);
+    if (!/Player\.initPage\(\)/.test(text)) errors.push(`page/${f}: never calls Player.initPage(), so auto play cannot start there`);
+}
+
 USE_CASES.forEach(c => { if (!CORE.some(s => s.useCase === c.id) && !c.none) errors.push(`use case ${c.id} has no scenario and no "none" sentence`); });
 
 // ---------------------------------------------------------------- counts: every scenario is in the tree; ui ones play
@@ -115,9 +146,9 @@ const played = s => s.surface === 'ui' && playIds.has(s.id);
 const inUseCase = c => SCS.filter(s => s.useCase === c.id);
 const perUseCase = USE_CASES.map(c => ({ useCase: c.id, title: c.title, count: inUseCase(c).length, playable: inUseCase(c).filter(played).length }));
 const playable = SCS.filter(played).length;
-if (asJson) out(JSON.stringify({ scenarios: SCS.length, playable, noMock: SCS.length - playable, perUseCase, errors }, null, 2));
+if (asJson) out(JSON.stringify({ scenarios: SCS.length, playable, noMock: SCS.length - playable, autoplay: Object.keys(AUTOPLAY).length, perUseCase, errors }, null, 2));
 else {
-    out(`${SCS.length} scenarios, ${playable} playable in the mock, ${SCS.length - playable} shown as No mock`);
+    out(`${SCS.length} scenarios, ${playable} playable in the mock, ${SCS.length - playable} shown as No mock, ${Object.keys(AUTOPLAY).length} auto-play scripts`);
     perUseCase.forEach(c => out(`  ${c.useCase} ${c.title}: ${c.count} (${c.playable} playable)`));
     out(errors.length ? `\n${errors.length} error(s):\n- ${errors.join('\n- ')}` : '\nNo errors.');
 }

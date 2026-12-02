@@ -1,12 +1,13 @@
 # generate-mock-ui
 
-Builds a clickable mock UI of a planned feature in the app's real design system, as plain HTML that opens from disk, with data shaped like the real API answers and every edge state. A reviewer plays each `ui` scenario and marks Pass / Fail, or opens free play and uses the screens like the real app. `mcp`, `api` and `job` scenarios stay in the tree, greyed, as "No mock".
+Builds a clickable mock UI of a planned feature in the app's real design system, as plain HTML that opens from disk, with data shaped like the real API answers and every edge state. A reviewer plays each `ui` scenario and marks Pass / Fail, watches it auto play (cursor, captions, green / red checks), or opens free play and uses the screens like the real app. `mcp`, `api` and `job` scenarios stay in the tree, greyed, as "No mock".
 
 ## When to use it
 
 - You have a feature plan or spec, and you want to click through its screens before the backend exists.
 - You want every edge state (empty, refused, unreachable, timeout) on its own link.
 - You want to click around freely, switching role, data and faults, and still reach every scenario.
+- You want to watch every scenario play itself, one by one or all in a row.
 - You want a frontend contract (`types.ts`, `rules.js`, `data.js`) the real build can follow.
 - Say: "mock UI for this spec folder", "clickable prototype".
 
@@ -29,7 +30,7 @@ graph TD
     S1 --> S2[scan the app's design system: class strings, shell, components]
     S2 --> S3["copy assets/ to plan/mock/, replace the placeholder domain"]
     S3 --> S4["contract/: types.ts, rules.js, data.js"]
-    S4 --> S5["shared/scenario-play.js: how to play each ui scenario"]
+    S4 --> S5["shared/scenario-play.js + autoplay-scripts.js: how to play each ui scenario"]
     S5 --> S6["shared/: states, local data, components, shell"]
     S6 --> S7["page/*.html: one per screen, every state"]
     S7 --> LINK[scenarios-panels.js: Play links in the plan's overview]
@@ -89,6 +90,22 @@ graph LR
     PG --> SS[(sessionStorage: data kept across screens until Reset)]
 ```
 
+Auto play. The index and the framed screen talk only by `postMessage` (file:// frames block DOM access):
+
+```mermaid
+sequenceDiagram
+    participant I as index.html
+    participant F as page/screen.html + player.js
+    I->>F: load the screen in the scenario's state
+    F-->>I: ready
+    I->>F: play {id, speed}
+    F->>F: clear the mock data, reload, run AUTOPLAY[id]
+    loop each step
+        F-->>I: step n/N
+    end
+    F-->>I: done {ok, errors}
+```
+
 The review step, from `references/mock-review.md`:
 
 ```mermaid
@@ -107,6 +124,7 @@ Rules the diagrams don't show:
 - Use cases and scenarios are read-only here. A wrong one is fixed with `generate-use-case`.
 - Only `ui` scenarios play. `mcp`, `api` and `job` ones show "No mock": no console, no fake call. Play them with `play-scenarios` or test them with `e2e-test`.
 - Every count reported comes from `check-scenarios.js`, never by eye.
+- Every `ui` scenario with a play entry has one auto-play script that ends on an `expect`; `check-scenarios.js` fails otherwise. A step that does not hold stops the run red.
 - `check-scenarios.js` fails when a mock state uses a data set, role or fault the drawer lacks, or a scenario's screen is missing from the nav.
 - Run by `design-feature`: the review is skipped here, since design-feature runs it after its own checks.
 
@@ -134,6 +152,8 @@ Output:
     │   └── <screen>.html   one per screen; state from ?state=, or ?free=1 for free play
     └── shared/
         ├── scenario-play.js  how to play each ui scenario, keyed by id
+        ├── autoplay-scripts.js  auto-play steps per ui scenario
+        ├── player.js       plays them inside a screen: cursor, captions, checks
         ├── fake-api.js     local data for the screens: real operation names and answer shapes
         ├── components.js   the app's component class strings
         ├── shell.js        the app's chrome + the mock-only panel

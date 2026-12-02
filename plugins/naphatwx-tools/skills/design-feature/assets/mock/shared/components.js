@@ -1,5 +1,6 @@
 // The app's components as HTML-string helpers. Replace every class string with the real one,
 // copied from <path to the app's component files>, and list those files here.
+// data-mock hooks are for auto play (shared/player.js): modal → "modal", toast → "toast".
 
 var UI = (function () {
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,12 +38,13 @@ var UI = (function () {
         </div>`;
 
     const modal = (inner, max = 'max-w-2xl', onBackdrop = '') => `
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" ${onBackdrop ? `onclick="if(event.target===this){${onBackdrop}}"` : ''}>
+        <div data-mock="modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" ${onBackdrop ? `onclick="if(event.target===this){${onBackdrop}}"` : ''}>
           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full ${max} max-h-[92vh] overflow-auto">${inner}</div>
         </div>`;
 
     function toast(title, body) {
         const t = document.createElement('div');
+        t.dataset.mock = 'toast';
         t.className = 'w-80 rounded-lg border bg-white dark:bg-gray-800 shadow-xl p-3 text-sm';
         t.innerHTML = `<div class="font-semibold">${esc(title)}</div><div class="text-xs text-gray-500 mt-0.5">${esc(body)}</div>`;
         document.getElementById('toastRoot').appendChild(t);
