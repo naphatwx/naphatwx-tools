@@ -711,7 +711,7 @@
         const playableOf = useCaseId => scenariosOf(useCaseId).filter(isPlayable);
         const SURFACE = { mcp: 'MCP', api: 'API', job: 'Job' };
         const stateOf = scenario => States.LIST.find(s => s.id === scenario.state);
-        document.getElementById('free-play').href = `${States.PAGES[0].file}?free=1`;
+        document.querySelector('#free-play').href = `${States.PAGES[0].file}?free=1`;
         const isCore = scenario => scenario.core === true;
         const kindPill = scenario => scenario.kind ? `<span class="scenario-kind ${UI.esc(scenario.kind)}">${UI.esc(scenario.kind)}</span>` : '';
         const corePill = scenario => isCore(scenario) ? '<span class="core-pill" title="Core: play first">Core</span>' : '';
@@ -733,7 +733,7 @@
         }
 
         // ---------------------------------------------------------------- one block per use case
-        document.getElementById('use-cases').innerHTML = USE_CASES.map(useCase => {
+        document.querySelector('#use-cases').innerHTML = USE_CASES.map(useCase => {
             const scenarios = scenariosOf(useCase.id);
             const heading = `
                   <div class="use-case-head">
@@ -762,7 +762,7 @@
                 </div>
               </section>`;
         }).join('');
-        addScenarioFilter(document.getElementById('scenario-filter'), { rows: '.scenario[data-sc]', groups: '.scenario-list', storageKey: FakeApi.STORE + ':filter' });
+        addScenarioFilter(document.querySelector('#scenario-filter'), { rows: '.scenario[data-sc]', groups: '.scenario-list', storageKey: FakeApi.STORE + ':filter' });
         /** Scroll the scenario list so this card sits at its top; the page itself does not move.
             Room under the last card (--tail) lets any card reach the top; it is trimmed once the card has slid open. */
         function scrollToTop(item) {
@@ -876,7 +876,7 @@
             const rows = SCENARIOS.filter(isPlayable).map(s => ({ scenario: s, status: results[s.id]?.status || '', note: results[s.id]?.note || '' }));
             const countOf = status => rows.filter(row => row.status === status).length;
             const coreRows = rows.filter(row => isCore(row.scenario));
-            document.getElementById('results').innerHTML = `
+            document.querySelector('#results').innerHTML = `
               <p class="mb-2"><span class="status-pass">${countOf('pass')} pass</span> · <span class="status-fail">${countOf('fail')} fail</span> · <span class="status-none">${countOf('')} not played</span>
                 ${coreRows.length ? ` · <span title="Core: play first">Core: ${coreRows.filter(row => row.status === 'pass').length}/${coreRows.length} pass</span>` : ''}
                 <button type="button" class="button-ghost ml-2 result-control" onclick="copyResults(this)">Copy as Markdown</button></p>
@@ -912,7 +912,7 @@
             const html = !rows.length
                 ? '<div class="panel meta p-6 text-center">Nothing yet.</div>'
                 : `<div class="panel rows">${rows.map(row => `<div class="px-4 py-2 flex gap-4"><span class="meta whitespace-nowrap">${UI.date(row.at)}</span><span>${UI.esc(row.message)}</span></div>`).join('')}</div>`;
-            const element = document.getElementById('log');
+            const element = document.querySelector('#log');
             if (element.innerHTML !== html) element.innerHTML = html;
         }
 
@@ -949,12 +949,12 @@
             AP.cancel = () => done({ mock: 'cancelled' });
         });
         const send = msg => { try { AP.frame && AP.frame.contentWindow.postMessage(msg, '*'); } catch { } };
-        const setStatus = text => { document.getElementById('ap-status').textContent = 'Auto play: ' + text; };
+        const setStatus = text => { document.querySelector('#ap-status').textContent = 'Auto play: ' + text; };
         function setButtons() {
-            const pause = document.getElementById('ap-pause');
+            const pause = document.querySelector('#ap-pause');
             pause.disabled = !AP.running; pause.textContent = AP.paused ? '▶ Resume' : '❚❚ Pause';
-            document.getElementById('ap-next').disabled = document.getElementById('ap-stop').disabled = !AP.running;
-            document.getElementById('ap-all').disabled = document.getElementById('ap-core').disabled = AP.running;
+            document.querySelector('#ap-next').disabled = document.querySelector('#ap-stop').disabled = !AP.running;
+            document.querySelector('#ap-all').disabled = document.querySelector('#ap-core').disabled = AP.running;
         }
         const sleepRespecting = async ms => { let left = ms / AP.speed; while (left > 0 && !AP.stop && !AP.skip) { if (!AP.paused) left -= 50; await new Promise(r => setTimeout(r, 50)); } };
         /** One scenario: load its screen, wait for the frame, play from clean data, wait for done (or Next / Stop). */
@@ -983,13 +983,13 @@
             if (AP.running) return;
             const list = SCENARIOS.filter(s => isPlayable(s) && AUTOPLAY[s.id] && (!coreOnly || isCore(s)));
             AP.running = true; AP.stop = false; AP.paused = false; setButtons();
-            const results = [], card = document.getElementById('ap-card');
+            const results = [], card = document.querySelector('#ap-card');
             for (let i = 0; i < list.length && !AP.stop; i++) {
                 const s = list[i], useCase = USE_CASES.find(u => u.id === s.useCase);
                 AP.skip = false;
-                document.getElementById('ap-card-uc').textContent = `${useCase.id} · ${useCase.title}`;
-                document.getElementById('ap-card-title').textContent = s.title;
-                document.getElementById('ap-card-count').textContent = `Scenario ${i + 1} of ${list.length}${coreOnly ? ' (core only)' : ''}`;
+                document.querySelector('#ap-card-uc').textContent = `${useCase.id} · ${useCase.title}`;
+                document.querySelector('#ap-card-title').textContent = s.title;
+                document.querySelector('#ap-card-count').textContent = `Scenario ${i + 1} of ${list.length}${coreOnly ? ' (core only)' : ''}`;
                 card.hidden = false;
                 setStatus(`${i + 1}/${list.length} · ${s.id}`);
                 await sleepRespecting(1800);
@@ -1011,7 +1011,7 @@
         function setSpeed(v) { AP.speed = v; send({ mock: 'speed', speed: v }); }
         // #autoplay plays all; #sc-<id>&autoplay plays one; &speed=<n> sets the speed
         const hashSpeed = +((location.hash.match(/[#&]speed=([\d.]+)/) || [])[1] || 0);
-        if (hashSpeed > 0) { AP.speed = hashSpeed; const option = [...document.getElementById('ap-speed').options].find(o => +o.value === hashSpeed); if (option) option.selected = true; }
+        if (hashSpeed > 0) { AP.speed = hashSpeed; const option = [...document.querySelector('#ap-speed').options].find(o => +o.value === hashSpeed); if (option) option.selected = true; }
         if (/^#autoplay\b/.test(location.hash)) setTimeout(() => playAll(false), 800);
         else if (wanted && /&autoplay\b/.test(location.hash)) setTimeout(() => playOne(wanted.id), 800);
     </script>

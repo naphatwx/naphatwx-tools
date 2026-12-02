@@ -565,7 +565,7 @@ const pill = (status) => createElement('span', { class: 'pill tone-' + statusOf(
 const OUTCOME = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped', notrun: 'notrun' };
 const kind = (test) => OUTCOME[test.outcome] || (test.status === 'passed' ? (test.retry ? 'flaky' : 'passed') : test.status === 'skipped' ? 'skipped' : 'failed');
 
-const announcer = document.getElementById('announce');
+const announcer = document.querySelector('#announce');
 async function copy(text, button, what) {
   try { await navigator.clipboard.writeText(text); }
   catch {
@@ -585,9 +585,9 @@ const commandRow = (label, command, what) => {
   return createElement('div', { class: 'command' }, createElement('span', { class: 'meta' }, label), createElement('code', {}, command), button);
 };
 
-const zoom = document.getElementById('zoom');
+const zoom = document.querySelector('#zoom');
 const zoomImage = zoom.querySelector('img');
-document.getElementById('zoom-close').onclick = () => zoom.close();
+document.querySelector('#zoom-close').onclick = () => zoom.close();
 zoom.onclick = (e) => { if (e.target === zoom || e.target === zoomImage) zoom.close(); };
 // Stand-in for a step without a screenshot, so every step shows a frame you can click through.
 const NO_SHOT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">'
@@ -711,7 +711,7 @@ function viewer(slides, surface) {
     const step = slides[i];
     zoomImage.src = step.shot; zoomImage.alt = step.title;
     zoom.classList.toggle('tall', isTall(image));
-    document.getElementById('zoom-title').textContent = (i + 1) + '. ' + step.title;
+    document.querySelector('#zoom-title').textContent = (i + 1) + '. ' + step.title;
     zoom.showModal();
   };
   box.onkeydown = (e) => {
@@ -998,7 +998,7 @@ function testBox(test) {
 }
 
 function render() {
-  const app = document.getElementById('app');
+  const app = document.querySelector('#app');
   if (!DATA) { app.append(createElement('p', {}, 'No data in this report.')); return; }
   const counts = { failed: 0, flaky: 0, passed: 0, skipped: 0, notrun: 0 };
   for (const test of DATA.tests) counts[kind(test)]++;

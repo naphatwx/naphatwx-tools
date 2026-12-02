@@ -179,8 +179,8 @@
             }
             let user = 'nobody';
             try { user = sessionStorage.getItem('naphatwx:play:preview-user') || user; } catch { }
-            document.getElementById('route').textContent = location.hash.slice(1) || '/';
-            document.getElementById('user').textContent = user;
+            document.querySelector('#route').textContent = location.hash.slice(1) || '/';
+            document.querySelector('#user').textContent = user;
         }
         addEventListener('hashchange', route);
         route();

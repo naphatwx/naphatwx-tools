@@ -34,7 +34,7 @@ graph TD
 Rules the diagram doesn't show:
 
 - `cd` to the repo, or to the folder that holds your repos, before you run it.
-- A theme that spans repos (web, pipeline, terraform) is one item.
+- A theme that spans repos (frontend, backend, infra) is one item.
 - Repos with no commits in range are left out. No commits, no made-up items.
 - Ask for more or fewer items and it rewrites them; the character cap stays.
 - Change the limits in your message: "max 3 items, 200 chars".

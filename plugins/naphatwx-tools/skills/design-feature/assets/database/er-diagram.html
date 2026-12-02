@@ -562,7 +562,7 @@
                     + `<g clip-path="url(#${clipId})">${rows}</g>` + bar + `</g>`;
             });
 
-            const canvas = document.getElementById("er");
+            const canvas = document.querySelector("#er");
             // the legend inside the canvas stays, under the svg
             canvas.querySelector(":scope > svg")?.remove();
             canvas.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 ${svgWidth} ${svgHeight}" width="${svgWidth}" height="${svgHeight}" role="img" aria-label="ER diagram, ${tables.length} tables, ${rels.length} foreign keys">${lines.join("")}${boxes.join("")}</svg>`);

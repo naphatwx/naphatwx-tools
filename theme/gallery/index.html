@@ -61,7 +61,7 @@ const PAGES = [
     ['generate-html-slides', S + 'generate-html-slides/assets/index.html'],
 ];
 const WIDTHS = [1300, 1920, 2560], H = 1000;
-const root = document.getElementById('pages');
+const root = document.querySelector('#pages');
 
 function fit(view) {
     const w = +view.dataset.w, s = view.clientWidth / w;

@@ -396,7 +396,7 @@ const createElement = (tag, attributes = {}, ...children) => {
   for (const child of children.flat()) if (child != null) node.append(child.nodeType ? child : document.createTextNode(String(child)));
   return node;
 };
-const say = (message) => { const announcer = document.getElementById('announce'); announcer.textContent = ''; setTimeout(() => { announcer.textContent = message; }, 50); };
+const say = (message) => { const announcer = document.querySelector('#announce'); announcer.textContent = ''; setTimeout(() => { announcer.textContent = message; }, 50); };
 
 // Ticks live in this browser only. Storage can throw (private mode), so the page works without it.
 const KEY = 'naphatwx:deploy:' + (DATA && DATA.id || location.pathname) + ':ticks';
@@ -469,7 +469,7 @@ const totalCount = createElement('span', { class: 'count' });
 const totalBar = createElement('span');
 
 function render() {
-  const app = document.getElementById('app');
+  const app = document.querySelector('#app');
   if (!DATA) { app.append(createElement('p', {}, 'No data in this plan.')); return; }
   document.title = (DATA.title || 'Deploy plan') + (DATA.env ? ' · ' + DATA.env : '');
 

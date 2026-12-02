@@ -210,8 +210,8 @@ const store = {
 };
 
 // ===== Rail: always open; the edge button or "[" hides it (remembered). On phones ☰ opens it as a drawer. =====
-const rail = document.getElementById("rail");
-const railEdge = document.getElementById("railEdge");
+const rail = document.querySelector("#rail");
+const railEdge = document.querySelector("#railEdge");
 const small = matchMedia("(max-width: 880px)");
 function setCollapsed(on, remember = true) {
     if (on) root.setAttribute("data-rail", "collapsed"); else root.removeAttribute("data-rail");
@@ -226,7 +226,7 @@ const collapsed = () => root.getAttribute("data-rail") === "collapsed";
 const setDrawer = (on) => on ? root.setAttribute("data-drawer", "open") : root.removeAttribute("data-drawer");
 function toggleRail() { small.matches ? setDrawer(!root.hasAttribute("data-drawer")) : setCollapsed(!collapsed()); }
 railEdge.addEventListener("click", toggleRail);
-document.getElementById("menuBtn").addEventListener("click", () => setDrawer(true));
+document.querySelector("#menuBtn").addEventListener("click", () => setDrawer(true));
 rail.addEventListener("click", (e) => { if (small.matches && e.target.closest("a")) setDrawer(false); });
 document.addEventListener("click", (e) => {
     if (root.hasAttribute("data-drawer") && !rail.contains(e.target) && !e.target.closest("#menuBtn")) setDrawer(false);
@@ -248,7 +248,7 @@ document.querySelectorAll(".use-case-head > .references, .use-case-index .aside,
 });
 
 // ===== Search ("/" focuses it): filters rail links, keeps a parent visible while a child matches =====
-const search = document.getElementById("railSearch");
+const search = document.querySelector("#railSearch");
 const railLinks = [...rail.querySelectorAll(".rail-list a")];
 search.addEventListener("input", () => {
     const query = search.value.toLowerCase().trim();
@@ -265,7 +265,7 @@ search.addEventListener("keydown", (e) => {
 
 // ===== Active link on scroll: the last target whose top passed 120px; a clicked link wins until the next scroll gesture =====
 const byId = new Map(railLinks.map(a => [a.getAttribute("href").slice(1), a]));
-const targets = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+const targets = [...byId.keys()].map(id => id && document.querySelector('#' + CSS.escape(id))).filter(Boolean);
 let pinnedLink = null, activeLink;
 function setActive(link) {
     if (link === activeLink) return;
@@ -296,7 +296,7 @@ function selectView(button, force) {
     button.closest(".views").querySelectorAll("button[aria-controls]").forEach(sibling => {
         const on = open && sibling === button;
         sibling.setAttribute("aria-expanded", String(on));
-        const panel = document.getElementById(sibling.getAttribute("aria-controls"));
+        const panel = document.querySelector('#' + CSS.escape(sibling.getAttribute("aria-controls")));
         if (!panel) return;
         const wasOpen = !panel.hidden;
         panel.hidden = !on;
@@ -304,7 +304,7 @@ function selectView(button, force) {
     });
 }
 viewButtons.forEach(button => {
-    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    const panel = document.querySelector('#' + CSS.escape(button.getAttribute("aria-controls")));
     if (panel) panel.dataset.label = button.textContent.trim();
     button.addEventListener("click", () => selectView(button));
 });
@@ -317,9 +317,9 @@ function closeViews() {
 document.querySelectorAll(".panel").forEach(p => p.addEventListener("animationend", () => p.classList.remove("entering")));
 // a link into a closed view (Acceptance criteria → #sc-<id>) opens that view first, so the browser can scroll to it
 function reveal(id) {
-    const target = id && document.getElementById(decodeURIComponent(id));
+    const target = id && document.querySelector('#' + CSS.escape(decodeURIComponent(id)));
     const panel = target?.closest(".panel[hidden]");
-    const tab = panel && document.getElementById(panel.getAttribute("aria-labelledby"));
+    const tab = panel && document.querySelector('#' + CSS.escape(panel.getAttribute("aria-labelledby")));
     if (tab) selectView(tab, true);
     return target;
 }
@@ -362,7 +362,7 @@ function useCaseInView() {
 }
 
 // ===== Open all: shows every use case view stacked (remembered) =====
-const openAll = document.getElementById("openAll");
+const openAll = document.querySelector("#openAll");
 function setAll(on) {
     root.setAttribute("data-all", on ? "on" : "off");
     openAll.setAttribute("aria-pressed", String(on));
@@ -385,14 +385,14 @@ const loadFrames = () => Promise.all(frames.filter(f => !f.dataset.loaded).map(f
     frame.loading = "eager";
 })));
 const tools = document.querySelector(".tools");
-document.getElementById("keysBtn").before(addFontSize(tools), addExportPdf(tools, loadFrames));
+document.querySelector("#keysBtn").before(addFontSize(tools), addExportPdf(tools, loadFrames));
 
 // ===== Present: one step per screen. A use case gives one step per view; an API section one per RPC.
 // Long steps scroll down; nothing scrolls sideways. ← → or Space step, Esc leaves.
 const slides = [...document.querySelectorAll(".slide")];
-const hud = document.getElementById("hud");
-const hudLabel = document.getElementById("hudLabel");
-const presentButton = document.getElementById("presentBtn");
+const hud = document.querySelector("#hud");
+const hudLabel = document.querySelector("#hudLabel");
+const presentModeButton = document.querySelector("#presentModeBtn");
 const steps = slides.flatMap(slide => {
     const title = slide.dataset.title;
     const views = [...slide.querySelectorAll(".views button[aria-controls]:not(:disabled)")];
@@ -427,7 +427,7 @@ function fitRoom() {
     const slide = steps[current].slide;
     const box = slide.querySelector(".panel:not([hidden]) .flowchart, .panel:not([hidden]) .sequence");
     if (!box) return;
-    const sheetTop = parseFloat(getComputedStyle(document.getElementById("sheet")).paddingTop);
+    const sheetTop = parseFloat(getComputedStyle(document.querySelector("#sheet")).paddingTop);
     const top = sheetTop + box.getBoundingClientRect().top - slide.getBoundingClientRect().top;
     const computedStyle = getComputedStyle(box);
     const paddingY = parseFloat(computedStyle.paddingTop) + parseFloat(computedStyle.paddingBottom) + box.clientTop * 2;
@@ -484,12 +484,12 @@ function setPresent(on) {
         if (steps[current].tab) selectView(steps[current].tab, true);
         steps[current].slide.scrollIntoView({ behavior: "instant" });
     }
-    presentButton.setAttribute("aria-pressed", String(on));
+    presentModeButton.setAttribute("aria-pressed", String(on));
 }
-presentButton.addEventListener("click", () => setPresent(true));
-document.getElementById("prevSlide").addEventListener("click", () => show(current - 1));
-document.getElementById("nextSlide").addEventListener("click", () => show(current + 1));
-document.getElementById("exitPresent").addEventListener("click", () => setPresent(false));
+presentModeButton.addEventListener("click", () => setPresent(true));
+document.querySelector("#prevSlide").addEventListener("click", () => show(current - 1));
+document.querySelector("#nextSlide").addEventListener("click", () => show(current + 1));
+document.querySelector("#exitPresent").addEventListener("click", () => setPresent(false));
 // a view click while presenting jumps to that view's step
 viewButtons.forEach(tab => tab.addEventListener("click", () => {
     if (!presenting()) return;
@@ -499,7 +499,7 @@ viewButtons.forEach(tab => tab.addEventListener("click", () => {
 // a link while presenting jumps to the first step that holds the target
 addEventListener("hashchange", () => {
     if (!presenting()) return;
-    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const target = location.hash.length > 1 && document.querySelector('#' + CSS.escape(decodeURIComponent(location.hash.slice(1))));
     if (!target) return;
     // a row inside a use case view (#sc-<id>) goes to that view's step, not the use case's first one
     const panel = target.closest(".panel");
@@ -510,8 +510,8 @@ addEventListener("hashchange", () => {
 });
 
 // ===== Shortcut sheet ( ? ) =====
-const keys = document.getElementById("keys");
-const keysButton = document.getElementById("keysBtn");
+const keys = document.querySelector("#keys");
+const keysButton = document.querySelector("#keysBtn");
 function openKeys() { if (!keys.open) keys.showModal(); keys.querySelector(".keys-close").focus(); }
 keysButton.addEventListener("click", openKeys);
 keys.querySelector(".keys-close").addEventListener("click", () => keys.close());
@@ -529,7 +529,7 @@ document.addEventListener("keydown", (e) => {
         const tab = useCaseInView()?.querySelectorAll(".views button[aria-controls]")[+key - 1];
         if (!tab || tab.disabled) return;
         selectView(tab);
-        const panel = document.getElementById(tab.getAttribute("aria-controls"));
+        const panel = document.querySelector('#' + CSS.escape(tab.getAttribute("aria-controls")));
         // the key opened a panel away from the focus, so take the focus into it
         if (!presenting() && panel && !panel.hidden) panel.focus({ preventScroll: true });
         return;
@@ -553,7 +553,7 @@ addEventListener("message", (e) => {
 });
 
 // ===== Diagram zoom: with Zoom on, wheel zooms at the cursor and drag pans; ⛶ opens a lightbox where zoom always works =====
-const zoomToggle = document.getElementById("zoomToggle");
+const zoomToggle = document.querySelector("#zoomToggle");
 const zooms = [];
 const zoomOn = () => root.getAttribute("data-zoom") === "on";
 function setZoom(on) {
@@ -693,5 +693,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ===== Scenarios: Kind + Core-only filter over every use case's Scenarios view (bar and rows written by scenarios-panels.js) =====
-const scenarioFilterBar = document.getElementById("scenario-filter");
+const scenarioFilterBar = document.querySelector("#scenario-filter");
 if (scenarioFilterBar) addScenarioFilter(scenarioFilterBar, { rows: "tr[data-kind]", groups: '.panel[id$="-sc"]', title: ".scenario-name", storageKey: PAGE_KEY + ":filter" });

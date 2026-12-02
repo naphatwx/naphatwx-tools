@@ -501,7 +501,7 @@
             if (types.length) blocks.push(`<section class="method" id="api-shared-types">`
                 + `<h2><span class="number">${apis.length + 1}.</span>Shared types</h2>`
                 + board(types.map(t => ({ message: t, label: /enum/.test(t.tag) ? "enum" : "message" }))) + `</section>`);
-            document.getElementById("board").innerHTML = blocks.join("");
+            document.querySelector("#board").innerHTML = blocks.join("");
         })(API);
 
     </script>

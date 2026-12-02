@@ -774,7 +774,7 @@ html[data-present="on"] .slide > .api { margin-top: 8px; }
     body::before { content: ""; position: fixed; inset: 0 0 auto; height: 68px; z-index: 24; background: var(--bg); border-bottom: 1px solid var(--line); }
     .tools { top: 14px; right: 14px; bottom: auto; }
     .flowchart, .sequence { padding-bottom: 24px; }
-    #presentBtn, #keysBtn { display: none; }
+    #presentModeBtn, #keysBtn { display: none; }
 }
 
 /* ============ PDF: every section and every use case view, full width, no rail or tools ============ */

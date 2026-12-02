@@ -47,7 +47,7 @@ var UI = (function () {
         t.dataset.mock = 'toast';
         t.className = 'w-80 rounded-lg border bg-white dark:bg-gray-800 shadow-xl p-3 text-sm';
         t.innerHTML = `<div class="font-semibold">${esc(title)}</div><div class="text-xs text-gray-500 mt-0.5">${esc(body)}</div>`;
-        document.getElementById('toastRoot').appendChild(t);
+        document.querySelector('#toastRoot').appendChild(t);
         setTimeout(() => t.remove(), 6000);
     }
 

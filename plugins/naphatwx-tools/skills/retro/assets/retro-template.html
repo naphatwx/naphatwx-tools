@@ -384,7 +384,7 @@ const hours = (min) => (min >= 60 ? (min / 60).toFixed(1) + ' h' : Math.round(mi
 const section = (title, ...body) => [createElement('h2', {}, title), ...body];
 
 function render() {
-  const app = document.getElementById('app');
+  const app = document.querySelector('#app');
   if (!DATA) { app.append(createElement('p', {}, 'No data in this retro.')); return; }
   document.title = 'Retro · ' + (DATA.title || DATA.branch || '');
 

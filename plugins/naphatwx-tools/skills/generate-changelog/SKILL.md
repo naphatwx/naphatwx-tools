@@ -47,7 +47,7 @@ Rules:
   diff shows one: the leading id of its folder name if it has one, else the
   folder name, e.g. `(spec 101)`, `(specs 103, 107)` or `(spec login-flow)`.
 - Plain everyday words, short lines. Cut filler.
-- Never paste raw local paths, dev sandbox names (`dev-<name>`), or internal branch
+- Never paste raw local paths, personal sandbox or environment names, or internal branch
   names.
 - Do not invent changes the MR does not support.
 

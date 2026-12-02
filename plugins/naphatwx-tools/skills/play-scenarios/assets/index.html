@@ -745,7 +745,7 @@
         }
 
         // ---------------------------------------------------------------- one block per use case
-        document.getElementById('use-cases').innerHTML = USE_CASES.map(useCase => {
+        document.querySelector('#use-cases').innerHTML = USE_CASES.map(useCase => {
             const scenarios = scenariosOf(useCase.id);
             const heading = `
                   <div class="use-case-head">
@@ -775,7 +775,7 @@
               </section>`;
         }).join('');
         // status comes from the marks, so renderResults() runs the filter again after each Pass / Fail
-        const scenarioFilter = addScenarioFilter(document.getElementById('scenario-filter'), {
+        const scenarioFilter = addScenarioFilter(document.querySelector('#scenario-filter'), {
             rows: '.scenario[data-sc]', groups: '.scenario-list', storageKey: `naphatwx:play:${LIVE_CONFIG.slug}:filter`,
             statuses: [['pass', 'Pass'], ['fail', 'Fail'], ['left', 'Left'], ['skip', 'Skipped']],
             status: row => byId(row.dataset.sc).skip ? 'skip' : results[row.dataset.sc]?.status || 'left',
@@ -956,7 +956,7 @@
             const rows = SCENARIOS.map(s => ({ scenario: s, status: s.skip ? 'skip' : results[s.id]?.status || '', note: s.skip || results[s.id]?.note || '' }));
             const countOf = status => rows.filter(row => row.status === status).length;
             const coreRows = rows.filter(row => isCore(row.scenario) && row.status !== 'skip');
-            document.getElementById('results').innerHTML = `
+            document.querySelector('#results').innerHTML = `
               <p class="mb-2"><span class="status-pass">${countOf('pass')} pass</span> · <span class="status-fail">${countOf('fail')} fail</span> · <span class="status-none">${countOf('')} not played</span> · ${countOf('skip')} skipped
                 ${coreRows.length ? ` · <span title="Core: play first">Core: ${coreRows.filter(row => row.status === 'pass').length}/${coreRows.length} pass</span>` : ''}
                 <button type="button" class="button-ghost ml-2 result-control" onclick="copyResults(this)">Copy as Markdown</button></p>
@@ -992,7 +992,7 @@
         const notes = [];
         if (!served && SCENARIOS.filter(playable).some(needsServer)) notes.push('Opened from disk: seeds and sign-in do not run. Start <code>node live/server.mjs --up</code> and open the URL it prints.');
         if (LOGIN.type === 'manual') notes.push('Sign in once in the app with Open ↗. The frames share that session.');
-        const banner = () => { document.getElementById('banner').innerHTML = notes.map(note => `<div class="banner mb-2">${note}</div>`).join(''); };
+        const banner = () => { document.querySelector('#banner').innerHTML = notes.map(note => `<div class="banner mb-2">${note}</div>`).join(''); };
         banner();
         if (served) fetch('/__status', { headers: { 'X-Play': '1' } }).then(response => response.json()).then(serverStatus => {
             if (serverStatus.missing?.length) { notes.push(`Missing in <code>live/.env</code>: ${serverStatus.missing.map(escapeHtml).join(', ')}. Copy <code>.env.example</code> to <code>.env</code> and fill them in; the next pick reads it.`); banner(); }

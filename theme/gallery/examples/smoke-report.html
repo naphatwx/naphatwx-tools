@@ -456,7 +456,7 @@ async function copy(text, button) {
   const previousLabel = button.textContent;
   button.textContent = 'Copied';
   // Clear first so a second copy of the same thing is announced again.
-  const live = document.getElementById('announce');
+  const live = document.querySelector('#announce');
   live.textContent = '';
   setTimeout(() => { live.textContent = 'Copied ' + button.dataset.what; }, 50);
   setTimeout(() => { button.textContent = previousLabel; }, 1200);
@@ -627,7 +627,7 @@ function flowBox(flow) {
 }
 
 function render() {
-  const app = document.getElementById('app');
+  const app = document.querySelector('#app');
   if (!DATA) { app.append(createElement('p', {}, 'No data in this report.')); return; }
   const counts = { failed: 0, passed: 0 };
   for (const flow of DATA.flows) counts[flow.status === 'pass' ? 'passed' : 'failed']++;

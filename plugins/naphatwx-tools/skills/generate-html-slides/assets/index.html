@@ -536,12 +536,12 @@
         addExportPdf();
 
         const slides = document.querySelectorAll(".slide");
-        const currentNumber = document.getElementById("cur");
+        const currentNumber = document.querySelector("#cur");
         const leftHint = document.querySelector(".hint.left");
         const rightHint = document.querySelector(".hint.right");
         let i = 0;
 
-        document.getElementById("total").textContent = slides.length;
+        document.querySelector("#total").textContent = slides.length;
 
         function show(n) {
             // clamp: no wrap-around at first/last page

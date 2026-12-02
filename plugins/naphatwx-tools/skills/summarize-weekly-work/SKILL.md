@@ -43,7 +43,7 @@ If the user named specific repos, resolve each name against the current director
    them only in the overview if the user asked about them explicitly).
 
 2. Group commits by **theme/feature**, not by repo or by day. A theme that spans
-   repos (e.g., web + pipeline + terraform) is ONE item — mention the end-to-end
+   repos (e.g., frontend + backend + infra) is ONE item — mention the end-to-end
    scope, it reads as a bigger achievement.
 
 3. Write **at most the item limit** (default 5; fewer is fine for a light week).

@@ -806,8 +806,8 @@ example init</code></pre>
         };
 
         // ===== Rail: always open; the edge button or "[" hides it (remembered). On phones ☰ opens it as a drawer. =====
-        const rail = document.getElementById("rail");
-        const railEdge = document.getElementById("railEdge");
+        const rail = document.querySelector("#rail");
+        const railEdge = document.querySelector("#railEdge");
         const small = matchMedia("(max-width: 880px)");
         function setCollapsed(on, remember = true) {
             if (on) root.setAttribute("data-rail", "collapsed"); else root.removeAttribute("data-rail");
@@ -821,14 +821,14 @@ example init</code></pre>
         const setDrawer = (on) => on ? root.setAttribute("data-drawer", "open") : root.removeAttribute("data-drawer");
         function toggleRail() { small.matches ? setDrawer(!root.hasAttribute("data-drawer")) : setCollapsed(root.getAttribute("data-rail") !== "collapsed"); }
         railEdge.addEventListener("click", toggleRail);
-        document.getElementById("menuBtn").addEventListener("click", () => setDrawer(true));
+        document.querySelector("#menuBtn").addEventListener("click", () => setDrawer(true));
         rail.addEventListener("click", (e) => { if (small.matches && e.target.closest("a")) setDrawer(false); });
         document.addEventListener("click", (e) => {
             if (root.hasAttribute("data-drawer") && !rail.contains(e.target) && !e.target.closest("#menuBtn")) setDrawer(false);
         });
 
         // ===== Search ("/" focuses it): filters rail links, keeps a parent visible while a child matches =====
-        const search = document.getElementById("railSearch");
+        const search = document.querySelector("#railSearch");
         const railLinks = [...rail.querySelectorAll(".rail-list a")];
         search.addEventListener("input", () => {
             const query = search.value.toLowerCase().trim();
@@ -845,7 +845,7 @@ example init</code></pre>
 
         // ===== Active link on scroll: the last target whose top passed 120px; a clicked link wins until the next scroll gesture =====
         const byId = new Map(railLinks.map(a => [a.getAttribute("href").slice(1), a]));
-        const targets = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+        const targets = [...byId.keys()].map(id => id && document.querySelector('#' + CSS.escape(id))).filter(Boolean);
         let pinnedLink = null, activeLink;
         function setActive(link) {
             if (link === activeLink) return;

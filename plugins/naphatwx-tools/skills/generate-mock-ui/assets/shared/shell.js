@@ -36,7 +36,7 @@ var Shell = (function () {
           <span class="font-bold text-pink-600 dark:text-pink-400 uppercase tracking-wider">${title}</span>
           <div class="flex gap-1">
             <button onclick="Shell.toggleTheme()" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-600" title="Toggle theme">◐</button>
-            <button onclick="document.getElementById('panelBody').classList.toggle('hidden')" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-600" title="Collapse">–</button>
+            <button onclick="document.querySelector('#panelBody').classList.toggle('hidden')" class="px-2 py-1 rounded border border-gray-300 dark:border-gray-600" title="Collapse">–</button>
           </div>
         </div>`;
     const box = 'fixed bottom-4 right-4 z-[400] rounded-xl border-2 border-dashed border-pink-500 bg-white/95 dark:bg-gray-950/95 p-3 text-xs text-gray-900 dark:text-gray-100 shadow-2xl';
@@ -118,7 +118,7 @@ var Shell = (function () {
           <div id="modalRoot"></div>
           <div id="toastRoot" class="fixed top-6 right-6 z-[300] flex flex-col gap-2"></div>
           ${mockPanel()}`;
-        return { page: document.getElementById('page'), owner };
+        return { page: document.querySelector('#page'), owner };
     }
 
     return { mount, toggleTheme, go, setPreset, setFaults };
