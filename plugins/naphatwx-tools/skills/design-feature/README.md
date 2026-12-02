@@ -34,7 +34,7 @@ graph TD
     S4 --> S5{"5. build the mock?"}
     S5 -->|yes| GM[generate-mock-ui]
     S5 -->|no mock, or no UI| S6
-    GM --> S6[6. verify links, diagrams, presentation mode]
+    GM --> S6[6. verify links and diagrams]
     S6 --> S6b["6b. mock review: two fresh reviewers, one fix agent"]
     S6b --> S7[7. confirm: counts from the script output]
     S7 -.->|only when asked| S8["8. publish-copy.js, then publish as a claude.ai Artifact"]
@@ -104,7 +104,7 @@ Output:
 
 ```
 <output>/
-├── overview.html              entry page: rail, every section, every diagram, Present and Export PDF
+├── overview.html              entry page: rail, every section, every diagram and Export PDF
 ├── assets/
 │   ├── overview.css           copied from the template unchanged
 │   └── overview.js

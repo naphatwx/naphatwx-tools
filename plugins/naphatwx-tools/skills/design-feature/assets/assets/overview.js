@@ -351,11 +351,10 @@ addEventListener("pagehide", () => store.set(stateKey, JSON.stringify({
     references: referencesChips.flatMap((chip, i) => chip.getAttribute("aria-expanded") === "true" ? [i] : []),
     lightbox: lit ? diagramBoxes.indexOf(lit.box) : -1,
     hash: location.hash,
-    scroll: presenting() ? null : scrollY, // presenting: the step's #hash marks the spot
+    scroll: scrollY,
 })));
-// the use case a 1–4 key acts on: the current slide when presenting, else the one nearest the top of the screen
+// the use case a 1–4 key acts on: the one nearest the top of the screen
 function useCaseInView() {
-    if (presenting()) return steps[current]?.slide.classList.contains("use-case") ? steps[current].slide : null;
     let best = null;
     for (const useCase of useCases) { if (useCase.getBoundingClientRect().top < innerHeight * 0.5) best = useCase; }
     return best && best.getBoundingClientRect().bottom > 0 ? best : null;
@@ -370,7 +369,7 @@ function setAll(on) {
     store.set("naphatwx:design:open-all", on ? "on" : "off");
 }
 setAll(store.get("naphatwx:design:open-all") === "on");
-// Close all also closes views opened one by one (by a click or by Present), not only the stacked ones
+// Close all also closes views opened one by one (by a click or a 1–4 key), not only the stacked ones
 openAll.addEventListener("click", () => {
     const on = root.getAttribute("data-all") !== "on";
     if (!on) closeViews();
@@ -387,128 +386,6 @@ const loadFrames = () => Promise.all(frames.filter(f => !f.dataset.loaded).map(f
 const tools = document.querySelector(".tools");
 document.querySelector("#keysBtn").before(addFontSize(tools), addExportPdf(tools, loadFrames));
 
-// ===== Present: one step per screen. A use case gives one step per view; an API section one per RPC.
-// Long steps scroll down; nothing scrolls sideways. ← → or Space step, Esc leaves.
-const slides = [...document.querySelectorAll(".slide")];
-const hud = document.querySelector("#hud");
-const hudLabel = document.querySelector("#hudLabel");
-const presentModeButton = document.querySelector("#presentModeBtn");
-const steps = slides.flatMap(slide => {
-    const title = slide.dataset.title;
-    const views = [...slide.querySelectorAll(".views button[aria-controls]:not(:disabled)")];
-    if (views.length) return views.map(tab => ({ slide, tab, label: `${title} · ${tab.textContent.trim()}` }));
-    const parts = [...slide.querySelectorAll(":scope > [data-part]")];
-    if (parts.length) return [{ slide, part: null, label: title },
-        ...parts.map(part => ({ slide, part, label: `${title} · ${part.dataset.part}` }))];
-    return [{ slide, label: title }];
-});
-let current = 0;
-const presenting = () => root.getAttribute("data-present") === "on";
-// ===== Present fit: the step's diagram box ends at the room above the bar. Diagrams draw at 1:1
-// (every label 14px), never scaled: a taller one scrolls in its box with a cue, a wider one sideways.
-const fitted = new Set();
-function updateCue(box) {
-    const cue = box.querySelector(":scope > .more-cue");
-    if (cue) cue.hidden = !fitted.has(box) || box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
-}
-function unfit() {
-    fitted.forEach(box => {
-        box.style.maxHeight = "";
-        box.classList.remove("fitted");
-    });
-    const previouslyFitted = [...fitted];
-    fitted.clear();
-    previouslyFitted.forEach(updateCue);
-}
-function fitRoom() {
-    unfit();
-    if (!presenting()) return;
-    const room = innerHeight - hudSpace();
-    const slide = steps[current].slide;
-    const box = slide.querySelector(".panel:not([hidden]) .flowchart, .panel:not([hidden]) .sequence");
-    if (!box) return;
-    const sheetTop = parseFloat(getComputedStyle(document.querySelector("#sheet")).paddingTop);
-    const top = sheetTop + box.getBoundingClientRect().top - slide.getBoundingClientRect().top;
-    const computedStyle = getComputedStyle(box);
-    const paddingY = parseFloat(computedStyle.paddingTop) + parseFloat(computedStyle.paddingBottom) + box.clientTop * 2;
-    const height = Math.max(200, Math.floor(room - top - paddingY));
-    fitted.add(box);
-    box.classList.add("fitted");
-    box.style.maxHeight = height + paddingY + "px";
-    if (!box.querySelector(":scope > .more-cue")) {
-        box.insertAdjacentHTML("beforeend", '<div class="more-cue" aria-hidden="true" hidden>continues ↓</div>');
-        box.addEventListener("scroll", () => updateCue(box), { passive: true });
-    }
-    box.scrollTop = 0;
-    updateCue(box);
-}
-// the bar's footprint: its height plus its bottom offset; the sheet keeps 24px more below its last line
-function hudSpace() {
-    const space = hud.offsetHeight + parseFloat(getComputedStyle(hud).bottom);
-    root.style.setProperty("--hud-space", space + "px");
-    return space + 24;
-}
-addEventListener("resize", fitRoom);
-document.querySelectorAll(".flowchart img").forEach(img => img.addEventListener("load", fitRoom));
-function show(i) {
-    current = Math.max(0, Math.min(steps.length - 1, i));
-    const step = steps[current];
-    slides.forEach(s => s.classList.toggle("current", s === step.slide));
-    step.slide.querySelectorAll(".step-off").forEach(element => element.classList.remove("step-off"));
-    if (step.tab) selectView(step.tab, true);
-    if ("part" in step) {
-        [...step.slide.children].forEach(child => {
-            const off = step.part ? !child.matches("h2") && child !== step.part : child.hasAttribute("data-part");
-            child.classList.toggle("step-off", off);
-        });
-    }
-    hudLabel.textContent = `${current + 1} / ${steps.length} · ${step.label}`;
-    fitRoom();
-    history.replaceState(null, "", "#" + (step.part?.id || step.slide.id));
-    scrollTo({ top: 0, behavior: "instant" });
-}
-function setPresent(on) {
-    if (on) {
-        // the last section whose top has passed 30% of the window: a short use case at the top still counts
-        const near = slides.filter(s => s.getBoundingClientRect().top <= innerHeight * 0.3).pop() || slides[0];
-        root.setAttribute("data-present", "on");
-        hud.hidden = false;
-        show(steps.findIndex(step => step.slide === near));
-    } else {
-        root.removeAttribute("data-present");
-        hud.hidden = true;
-        unfit();
-        document.querySelectorAll(".step-off").forEach(element => element.classList.remove("step-off"));
-        // back in docs, only the view of the last step stays open
-        closeViews();
-        if (steps[current].tab) selectView(steps[current].tab, true);
-        steps[current].slide.scrollIntoView({ behavior: "instant" });
-    }
-    presentModeButton.setAttribute("aria-pressed", String(on));
-}
-presentModeButton.addEventListener("click", () => setPresent(true));
-document.querySelector("#prevSlide").addEventListener("click", () => show(current - 1));
-document.querySelector("#nextSlide").addEventListener("click", () => show(current + 1));
-document.querySelector("#exitPresent").addEventListener("click", () => setPresent(false));
-// a view click while presenting jumps to that view's step
-viewButtons.forEach(tab => tab.addEventListener("click", () => {
-    if (!presenting()) return;
-    const i = steps.findIndex(step => step.tab === tab);
-    if (i >= 0) show(i);
-}));
-// a link while presenting jumps to the first step that holds the target
-addEventListener("hashchange", () => {
-    if (!presenting()) return;
-    const target = location.hash.length > 1 && document.querySelector('#' + CSS.escape(decodeURIComponent(location.hash.slice(1))));
-    if (!target) return;
-    // a row inside a use case view (#sc-<id>) goes to that view's step, not the use case's first one
-    const panel = target.closest(".panel");
-    let i = panel ? steps.findIndex(step => step.tab?.getAttribute("aria-controls") === panel.id) : -1;
-    if (i < 0) i = steps.findIndex(step => (step.part || step.slide).contains(target));
-    if (i >= 0 && i !== current) show(i);
-    if (panel) target.scrollIntoView({ block: "center" });
-});
-
 // ===== Shortcut sheet ( ? ) =====
 const keys = document.querySelector("#keys");
 const keysButton = document.querySelector("#keysBtn");
@@ -523,7 +400,6 @@ document.addEventListener("keydown", (e) => {
     const key = e.key;
     if (key === "[") { toggleRail(); return; }
     if (key === "/") { e.preventDefault(); small.matches ? setDrawer(true) : setCollapsed(false); search.focus(); return; }
-    if (key === "p" || key === "P") { setPresent(!presenting()); return; }
     if (key === "?") { openKeys(); return; }
     if (["1", "2", "3", "4"].includes(key)) {
         const tab = useCaseInView()?.querySelectorAll(".views button[aria-controls]")[+key - 1];
@@ -531,13 +407,9 @@ document.addEventListener("keydown", (e) => {
         selectView(tab);
         const panel = document.querySelector('#' + CSS.escape(tab.getAttribute("aria-controls")));
         // the key opened a panel away from the focus, so take the focus into it
-        if (!presenting() && panel && !panel.hidden) panel.focus({ preventScroll: true });
+        if (panel && !panel.hidden) panel.focus({ preventScroll: true });
         return;
     }
-    if (!presenting()) return;
-    if (key === "Escape") setPresent(false);
-    else if (key === "ArrowRight" || key === "PageDown" || (key === " " && !e.shiftKey)) { e.preventDefault(); show(current + 1); }
-    else if (key === "ArrowLeft" || key === "PageUp" || (key === " " && e.shiftKey)) { e.preventDefault(); show(current - 1); }
 });
 
 // ===== Fit each diagram-design iframe to the height its file posts (works on file://) =====
@@ -548,8 +420,6 @@ addEventListener("message", (e) => {
     frame.style.height = Math.ceil(e.data.height) + "px";
     if (e.data.width) frame.dataset.w = Math.ceil(e.data.width);
     if (lit?.stage.contains(frame)) fitLitFrame();
-    const box = frame.closest(".flowchart, .sequence");
-    if (box) updateCue(box);
 });
 
 // ===== Diagram zoom: with Zoom on, wheel zooms at the cursor and drag pans; ⛶ opens a lightbox where zoom always works =====
@@ -576,7 +446,7 @@ function makeZoomable(box) {
     if (stage.querySelector("iframe")) box.insertAdjacentHTML("beforeend", '<div class="zoom-shield"></div>');
     box.insertAdjacentHTML("beforeend", '<div class="zoom-tools"><button type="button" class="zoom-reset" title="Reset zoom"></button><button type="button" class="zoom-full" title="Open in lightbox" aria-label="Open diagram in lightbox">⛶</button></div>');
     const resetButton = box.querySelector(".zoom-reset");
-    const active = () => box.classList.contains("in-lightbox") || (zoomOn() && !presenting());
+    const active = () => box.classList.contains("in-lightbox") || zoomOn();
     let scale = 1, x = 0, y = 0;
     const paint = () => {
         stage.style.transform = scale === 1 && !x && !y ? "" : `translate(${x}px, ${y}px) scale(${scale})`;

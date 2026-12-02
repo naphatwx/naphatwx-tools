@@ -689,30 +689,13 @@ td .aside.not-applicable { color: var(--text-3); }
 .questions p { color: var(--text); }
 .questions .who { font-size: var(--fs-meta); color: var(--text-3); }
 
-/* ============ FLOATING TOOLS + HUD ============ */
+/* ============ FLOATING TOOLS ============ */
 /* .tools is a .float-bar (theme pdf.css); only its layer differs */
 .tools { z-index: 30; }
-html[data-present="on"] body { --float-space: 0px; padding-bottom: 0; }
-.present-bar {
-    position: fixed; right: 20px; bottom: 20px; z-index: 30;
-    display: flex; gap: 2px; padding: 4px;
-    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl);
-}
 /* .tools buttons take the rest from .float-bar button */
 .tools button { gap: 8px; }
-.present-bar button {
-    display: inline-flex; align-items: center;
-    height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-md);
-    background: none; color: var(--text-2); font: 500 var(--fs-body) var(--sans); white-space: nowrap; cursor: pointer;
-}
-.present-bar button:hover { background: var(--hover); color: var(--text); }
 .tools button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 600; }
 .tools kbd { font-size: var(--fs-tag); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text-3); }
-.present-bar { left: 50%; right: auto; transform: translateX(-50%); align-items: center; }
-.present-bar[hidden] { display: none; }
-#hudLabel { padding: 0 10px; font: var(--fs-code) var(--mono); color: var(--text); font-variant-numeric: tabular-nums; min-width: 14ch; text-align: center; }
-.present-bar-exit { color: var(--text-3) !important; font-family: var(--mono) !important; font-size: var(--fs-code) !important; }
-.present-bar-keys { padding: 0 8px 0 4px; color: var(--text-3); font: var(--fs-code) var(--mono); white-space: nowrap; }
 
 /* ============ SHORTCUT SHEET ( ? ) ============ */
 .keys { margin: auto; padding: 24px 28px; width: min(var(--max-w-md), calc(100vw - 32px)); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
@@ -723,39 +706,6 @@ html[data-present="on"] body { --float-space: 0px; padding-bottom: 0; }
 .keys kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 4px; text-align: center; font-size: var(--fs-tag); color: var(--text); }
 .keys-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: var(--radius); background: none; color: var(--text); font-size: var(--fs-lg); cursor: pointer; }
 .keys-close:hover { background: var(--hover); }
-
-/* ============ PRESENT MODE: one step per screen; long steps scroll down, never sideways ============ */
-/* a use case's h3 is its slide title here, so it takes the h2 size */
-html[data-present="on"] { --fs-h3: var(--fs-xl); }
-html[data-present="on"], html[data-present="on"] body { overflow-x: hidden; }
-html[data-present="on"] .rail, html[data-present="on"] .rail-edge, html[data-present="on"] .tools,
-html[data-present="on"] .zoom-tools, html[data-present="on"] .zoom-shield, html[data-present="on"] details.more, html[data-present="on"] .step-off { display: none !important; }
-html[data-present="on"] .references { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* flex column + auto margins: a short step sits in the middle, a tall one starts at the top and scrolls */
-/* bottom padding = the bar's footprint (set by show()) + 24px, so the last line clears it */
-html[data-present="on"] .sheet { margin-left: 0; padding: 28px 48px calc(var(--hud-space, 62px) + 24px); min-height: 100vh; display: flex; flex-direction: column; }
-html[data-present="on"] .slide { display: none; margin: 0 auto !important; padding: 0 !important; border: 0 !important; }
-html[data-present="on"] .slide.current { display: block; margin: auto !important; width: min(var(--max-w-5xl), 100%); max-width: none; animation: slide-in 0.32s var(--ease); }
-html[data-present="on"] .wide { width: 100%; margin-left: 0; transform: none; }
-html[data-present="on"] .panel { animation: none !important; }
-/* fitRoom() ends the box at the room above the bar; the diagram stays 1:1 (labels 14px), and
-   a taller one scrolls inside its box, with a "continues" cue on the bottom edge */
-html[data-present="on"] .flowchart, html[data-present="on"] .sequence { padding-bottom: 24px; }
-html[data-present="on"] .flowchart:has(.diagram-frame), html[data-present="on"] .sequence:has(.diagram-frame) { padding-bottom: 0; }
-html[data-present="on"] .flowchart img, html[data-present="on"] .sequence svg { max-width: none !important; max-height: none; height: auto; }
-html[data-present="on"] .fitted { overflow: auto; overscroll-behavior: contain; }
-.more-cue {
-    position: sticky; bottom: 0; z-index: 3; height: 44px; margin-top: -44px;
-    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
-    background: linear-gradient(to bottom, transparent, var(--surface) 70%);
-    color: var(--text-2); font-size: var(--fs-sm); pointer-events: none;
-}
-.more-cue[hidden] { display: none; }
-html[data-present="on"] .zoom-stage { transform: none !important; }
-html[data-present="on"] .zoomable { cursor: default; }
-html[data-present="on"] .slide > .api { margin-top: 8px; }
-#hudLabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
-@keyframes slide-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ============ SMALL SCREENS ============ */
 .menu {
@@ -780,16 +730,16 @@ html[data-present="on"] .slide > .api { margin-top: 8px; }
     body::before { content: ""; position: fixed; inset: 0 0 auto; height: 68px; z-index: 24; background: var(--bg); border-bottom: 1px solid var(--line); }
     .tools { top: 14px; right: 14px; bottom: auto; }
     .flowchart, .sequence { padding-bottom: 24px; }
-    #presentModeBtn, #keysBtn { display: none; }
+    #keysBtn { display: none; }
 }
 
 /* ============ PDF: every section and every use case view, full width, no rail or tools ============ */
 /* after the small-screen rules: a printed page is narrower than 880px */
 @media print {
-    .rail, .rail-edge, .menu, .tools, .present-bar, .skip, .zoom-tools, .zoom-shield, .more-cue { display: none !important; }
+    .rail, .rail-edge, .menu, .tools, .skip, .zoom-tools, .zoom-shield { display: none !important; }
     body::before { display: none; }
     .sheet, html[data-rail="collapsed"] .sheet { margin-left: 0; padding: 16px; display: block; min-height: 0; }
-    .slide, html[data-present="on"] .slide { display: block !important; max-width: none; }
+    .slide { max-width: none; }
     .panel[hidden] { display: block; }
     .wide { width: 100%; margin-left: 0; transform: none; }
     .zoom-stage { transform: none !important; }
