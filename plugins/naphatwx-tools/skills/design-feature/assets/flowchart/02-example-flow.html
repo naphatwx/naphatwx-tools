@@ -317,9 +317,12 @@
       /* theme:pdf:start */
       /* Synced from theme/pdf.css by theme/sync.mjs. Do not edit here. */
       /* .float-bar: one long box at the bottom right; Export PDF goes last, page tools can sit before it */
-      .float-bar { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
+      .float-bar { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 9px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
       .float-bar button { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font: 500 var(--fs-body) var(--sans); white-space: nowrap; cursor: pointer; }
       .float-bar button:hover { background: var(--hover); color: var(--text); }
+      /* A line between items, centered in the gap */
+      .float-bar > :not([hidden]) ~ :not([hidden]) { position: relative; }
+      .float-bar > :not([hidden]) ~ :not([hidden])::before { content: ""; position: absolute; left: -5px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); pointer-events: none; }
       /* Room under the last line so the bar never hides it: bar 42px + its 20px offset + a 14px gap.
          An embedded diagram posts its body height with this padding, so the host frame keeps the room too. */
       body:has(.float-bar) { --float-space: 76px; padding-bottom: var(--float-space); }
@@ -344,12 +347,10 @@
           border-radius: var(--radius-lg);
           background: var(--surface-2);
       }
-      /* Inside a tool bar: no box of its own, a line before Export PDF */
-      :is(.float-bar, .tools) .fs-picker {
-          padding: 0 4px 0 0;
-          margin-right: 2px;
+      /* Inside the float bar: no box of its own; the bar draws the lines between items */
+      .float-bar .fs-picker {
+          padding: 0;
           border: 0;
-          border-right: 1px solid var(--line-strong);
           border-radius: 0;
           background: none;
       }
@@ -373,7 +374,7 @@
           text-box: trim-both cap alphabetic;
           transition: background 0.12s, color 0.12s;
       }
-      :is(.float-bar, .tools) .fs-picker .fs-btn { height: 32px; border-radius: var(--radius-md); }
+      .float-bar .fs-picker .fs-btn { height: 32px; border-radius: var(--radius-md); }
       /* px, not rem: the picker must not resize itself when the text size changes */
       .fs-picker .fs-btn[data-size="small"] { font-size: 12px; }
       .fs-picker .fs-btn[data-size="medium"] { font-size: 15px; }
