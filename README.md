@@ -27,6 +27,7 @@ Each skill folder has a `README.md` with diagrams of how it works.
 | [commit-staged-changes](plugins/naphatwx-tools/skills/commit-staged-changes/) | Commit staged changes with a conventional commit message written from the diff |
 | [check-job](plugins/naphatwx-tools/skills/check-job/) | Watch a Jenkins build until it ends, then explain any failure |
 | [summarize-weekly-work](plugins/naphatwx-tools/skills/summarize-weekly-work/) | Sum up your git commits into up to 5 weekly achievement items |
+| [wrap-up-day](plugins/naphatwx-tools/skills/wrap-up-day/) | Write what you did in one day to `~/logs/`, grouped by workspace, from sessions and git |
 | [write-user-guide](plugins/naphatwx-tools/skills/write-user-guide/) | Write a markdown user guide for a feature, in plain words for end users |
 | [generate-html-docs](plugins/naphatwx-tools/skills/generate-html-docs/) | Make a single-file HTML docs page in the naphatwx theme, with a numbered section rail and search |
 | [generate-html-slides](plugins/naphatwx-tools/skills/generate-html-slides/) | Make a single-file full-window HTML slide deck |

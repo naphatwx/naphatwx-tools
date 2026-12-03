@@ -1,6 +1,6 @@
 {
     "name": "naphatwx-tools",
-    "version": "1.9.342",
+    "version": "1.9.343",
     "description": "My personal commands shared across PCs",
     "commands": [],
     "skills": [
@@ -15,6 +15,7 @@
         "./skills/generate-html-slides",
         "./skills/generate-html-docs",
         "./skills/summarize-weekly-work",
+        "./skills/wrap-up-day",
         "./skills/retro",
         "./skills/generate-use-case",
         "./skills/get-mr-diffs",
