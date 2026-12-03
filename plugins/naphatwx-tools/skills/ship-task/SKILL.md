@@ -28,7 +28,7 @@ Phase 2  Code       owners split as the repo says, contract owner first; code on
 Phase 3  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 4  Tests      write tests, run nothing
 Phase 5  Docs       update the docs the profile lists, final summary
-Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
+Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
 ```
 
 Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.

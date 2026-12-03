@@ -46,9 +46,10 @@ flowchart TD
         N --> G[THE gate: gate runners per changed scope + changed integration tests]
         G -->|FAIL| F[owner fixes → re-gate that scope]
         F --> G
+        G -->|PASS| D[one deployment plan for the task]
     end
 
-    G -->|PASS| DONE([ready to merge])
+    D --> DONE([ready to merge])
     ASK[/you ask for a gate, any phase/] -.-> ON[gate runners, report only]
 ```
 
