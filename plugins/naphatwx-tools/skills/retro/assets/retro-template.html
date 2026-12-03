@@ -273,6 +273,19 @@
   .track > span { display: block; height: 100%; background: var(--ph); border-radius: 999px; }
   .num { font-variant-numeric: tabular-nums; text-align: right; }
   .phases .top .name::after { content: " · longest"; color: var(--text-3); font-weight: 400; font-size: var(--fs-meta); }
+  .phases .name button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; border-radius: var(--radius); }
+  .phases .name button::before { content: "▸"; color: var(--text-3); transition: transform .15s var(--ease); }
+  .phases .name button[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .phases .name button:hover { color: var(--accent); }
+  .phases .name button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* Time blocks of one phase: when → what, under its bar */
+  .blocks { grid-column: 1 / -1; margin: 0 0 6px; padding: 8px 12px; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; border-left: 3px solid var(--ph); background: var(--surface-2); border-radius: var(--radius); }
+  /* subgrid lines up every block's "what" column */
+  .block { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2px; }
+  .block .when { font-variant-numeric: tabular-nums; }
+  .block .what { overflow-wrap: anywhere; }
+  .block ul { grid-column: 2 / -1; margin: 0; padding-left: 1.2em; color: var(--text-2); font-size: var(--fs-meta); }
+  .block code { color: var(--text-2); overflow-wrap: anywhere; }
 
   .days { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 6px 12px; align-items: center; }
   .stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-3); }
@@ -290,8 +303,11 @@
 
   ol.list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; }
   ol.list li::marker { color: var(--text-3); }
-  .sink { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  /* list-item, not flex: a flex li loses its number */
+  .sink > *, .issue > * { margin-right: 8px; }
   .sink .text { overflow-wrap: anywhere; }
+  .sink .why, .issue .why { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+  .issue ul { margin: 2px 0 0; padding-left: 1.2em; color: var(--text-3); font-size: var(--fs-meta); }
   .try .why { display: block; color: var(--text-3); font-size: var(--fs-meta); }
 
   @media print {
@@ -301,6 +317,9 @@
   @media (max-width: 600px) {
     .phases { grid-template-columns: max-content minmax(0, 1fr) max-content; }
     .phases .pct { display: none; }
+    .blocks { grid-template-columns: minmax(0, 1fr) max-content; }
+    .block .what, .block ul { grid-column: 1 / -1; }
+    .block .num { grid-row: 1; grid-column: 2; }
   }
 </style>
 </head>
@@ -369,6 +388,25 @@ function addFontSize(target) {
     return picker;
 }
 /* theme:font-size-js:end */
+/* theme:slide-js:start */
+/* Synced from theme/slide.js by theme/sync.mjs. Do not edit here. */
+const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function slide(panel, open, instant) {
+  const from = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+  panel.getAnimations().forEach((a) => a.cancel());
+  panel.style.overflow = '';
+  panel.hidden = false;
+  const to = open ? panel.getBoundingClientRect().height : 0;
+  if (instant || reducedMotion.matches || from === to) { panel.hidden = !open; return; }
+  const computedStyle = getComputedStyle(panel);
+  const keyframe = (height) => height ? { height: height + 'px', paddingTop: computedStyle.paddingTop, paddingBottom: computedStyle.paddingBottom, opacity: 1 }
+    : { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+  panel.style.overflow = 'hidden';
+  const animation = panel.animate([keyframe(from), keyframe(to)], { duration: 220, easing: EASE, fill: 'forwards' });
+  animation.onfinish = () => { panel.hidden = !open; panel.style.overflow = ''; animation.cancel(); };
+}
+/* theme:slide-js:end */
 const DATA = /*__RETRO_DATA__*/null;
 // ship-task phases, in flow order
 const PHASES = ['Plan', 'Code', 'Checkpoint', 'Review', 'Tests', 'Docs', 'Pre-merge'];
@@ -408,14 +446,37 @@ function render() {
     createElement('div', { class: 'tile ph-' + longest.name }, createElement('span', { class: 'label' }, 'Longest phase'),
       createElement('span', { class: 'value ph-name' }, longest.name + ' ' + Math.round(longest.min / total * 100) + '%'))));
 
+  const panels = [];
   app.append(...section('Phases', createElement('div', { class: 'card phases' },
     phases.map((p, i) => {
       const pct = Math.round(p.min / total * 100);
+      const blocks = (DATA.blocks || []).filter((b) => b.phase === p.name);
+      let name = p.name;
+      let panel = null;
+      if (blocks.length) {
+        // Each phase opens its time blocks: when → what, in time order.
+        panel = createElement('ol', { class: 'blocks', id: 'blocks-' + p.name, hidden: '' }, blocks.map((b) => createElement('li', { class: 'block' },
+          createElement('span', { class: 'when meta' }, [b.date, b.from && b.from + '–' + (b.to || '')].filter(Boolean).join(' ')),
+          createElement('span', { class: 'what' }, b.text),
+          createElement('span', { class: 'num meta' }, hours(b.min || 0)),
+          (b.details || []).length || (b.commits || []).length ? createElement('ul', {},
+            (b.details || []).map((d) => createElement('li', {}, d)),
+            (b.commits || []).map((c) => createElement('li', {}, 'Commit ', createElement('code', {}, c)))) : null)));
+        const button = createElement('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': panel.id }, p.name);
+        button.addEventListener('click', () => {
+          const open = button.getAttribute('aria-expanded') !== 'true';
+          button.setAttribute('aria-expanded', String(open));
+          slide(panel, open);
+        });
+        panels.push([button, panel]);
+        name = button;
+      }
       return createElement('div', { class: 'ph-' + p.name + (i === 0 ? ' top' : ''), style: 'display:contents' },
-        createElement('span', { class: 'name' }, p.name),
+        createElement('span', { class: 'name' }, name),
         createElement('div', { class: 'track', role: 'img', 'aria-label': p.name + ' ' + pct + '%' }, createElement('span', { style: 'width:' + pct + '%' })),
         createElement('span', { class: 'num pct meta' }, pct + '%'),
-        createElement('span', { class: 'num' }, hours(p.min)));
+        createElement('span', { class: 'num' }, hours(p.min)),
+        panel);
     }))));
 
   if (DATA.days && DATA.days.length) {
@@ -447,11 +508,22 @@ function render() {
   }
 
   if (DATA.sinks && DATA.sinks.length) {
-    app.append(...section('Time sinks', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+    app.append(...section('Why it took long', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
       DATA.sinks.map((s) => createElement('li', { class: 'sink' },
         createElement('strong', { class: 'num' }, hours(s.min)),
         s.phase ? createElement('span', { class: 'pill tone-neutral' }, s.phase) : null,
-        createElement('span', { class: 'text' }, s.text)))))));
+        createElement('span', { class: 'text' }, s.text),
+        s.why ? createElement('span', { class: 'why' }, 'Why: ' + s.why) : null))))));
+  }
+
+  if (DATA.issues && DATA.issues.length) {
+    app.append(...section('Working issues', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+      DATA.issues.map((s) => createElement('li', { class: 'issue' },
+        createElement('strong', { class: 'text' }, s.text),
+        s.count > 1 ? createElement('span', { class: 'pill tone-warn' }, s.count + '×') : null,
+        s.min ? createElement('span', { class: 'num meta' }, hours(s.min) + ' lost') : null,
+        s.why ? createElement('span', { class: 'why' }, s.why) : null,
+        (s.examples || []).length ? createElement('ul', {}, s.examples.map((e) => createElement('li', {}, e))) : null))))));
   }
 
   if (DATA.tries && DATA.tries.length) {
@@ -460,7 +532,8 @@ function render() {
   }
 
   addFontSize();
-  addExportPdf();
+  // The PDF shows every phase's time blocks.
+  addExportPdf(undefined, () => panels.forEach(([button, panel]) => { button.setAttribute('aria-expanded', 'true'); slide(panel, true, true); }));
 }
 render();
 </script>

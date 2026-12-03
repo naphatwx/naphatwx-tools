@@ -154,9 +154,12 @@
   /* theme:pdf:start */
   /* Synced from theme/pdf.css by theme/sync.mjs. Do not edit here. */
   /* .float-bar: one long box at the bottom right; Export PDF goes last, page tools can sit before it */
-  .float-bar { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
+  .float-bar { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 9px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
   .float-bar button { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font: 500 var(--fs-body) var(--sans); white-space: nowrap; cursor: pointer; }
   .float-bar button:hover { background: var(--hover); color: var(--text); }
+  /* A line between items, centered in the gap */
+  .float-bar > :not([hidden]) ~ :not([hidden]) { position: relative; }
+  .float-bar > :not([hidden]) ~ :not([hidden])::before { content: ""; position: absolute; left: -5px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); pointer-events: none; }
   /* Room under the last line so the bar never hides it: bar 42px + its 20px offset + a 14px gap.
      An embedded diagram posts its body height with this padding, so the host frame keeps the room too. */
   body:has(.float-bar) { --float-space: 76px; padding-bottom: var(--float-space); }
@@ -181,12 +184,10 @@
       border-radius: var(--radius-lg);
       background: var(--surface-2);
   }
-  /* Inside a tool bar: no box of its own, a line before Export PDF */
-  :is(.float-bar, .tools) .fs-picker {
-      padding: 0 4px 0 0;
-      margin-right: 2px;
+  /* Inside the float bar: no box of its own; the bar draws the lines between items */
+  .float-bar .fs-picker {
+      padding: 0;
       border: 0;
-      border-right: 1px solid var(--line-strong);
       border-radius: 0;
       background: none;
   }
@@ -210,7 +211,7 @@
       text-box: trim-both cap alphabetic;
       transition: background 0.12s, color 0.12s;
   }
-  :is(.float-bar, .tools) .fs-picker .fs-btn { height: 32px; border-radius: var(--radius-md); }
+  .float-bar .fs-picker .fs-btn { height: 32px; border-radius: var(--radius-md); }
   /* px, not rem: the picker must not resize itself when the text size changes */
   .fs-picker .fs-btn[data-size="small"] { font-size: 12px; }
   .fs-picker .fs-btn[data-size="medium"] { font-size: 15px; }
@@ -272,6 +273,19 @@
   .track > span { display: block; height: 100%; background: var(--ph); border-radius: 999px; }
   .num { font-variant-numeric: tabular-nums; text-align: right; }
   .phases .top .name::after { content: " · longest"; color: var(--text-3); font-weight: 400; font-size: var(--fs-meta); }
+  .phases .name button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; border-radius: var(--radius); }
+  .phases .name button::before { content: "▸"; color: var(--text-3); transition: transform .15s var(--ease); }
+  .phases .name button[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .phases .name button:hover { color: var(--accent); }
+  .phases .name button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* Time blocks of one phase: when → what, under its bar */
+  .blocks { grid-column: 1 / -1; margin: 0 0 6px; padding: 8px 12px; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; border-left: 3px solid var(--ph); background: var(--surface-2); border-radius: var(--radius); }
+  /* subgrid lines up every block's "what" column */
+  .block { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2px; }
+  .block .when { font-variant-numeric: tabular-nums; }
+  .block .what { overflow-wrap: anywhere; }
+  .block ul { grid-column: 2 / -1; margin: 0; padding-left: 1.2em; color: var(--text-2); font-size: var(--fs-meta); }
+  .block code { color: var(--text-2); overflow-wrap: anywhere; }
 
   .days { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 6px 12px; align-items: center; }
   .stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-3); }
@@ -289,8 +303,11 @@
 
   ol.list { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 8px; }
   ol.list li::marker { color: var(--text-3); }
-  .sink { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  /* list-item, not flex: a flex li loses its number */
+  .sink > *, .issue > * { margin-right: 8px; }
   .sink .text { overflow-wrap: anywhere; }
+  .sink .why, .issue .why { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+  .issue ul { margin: 2px 0 0; padding-left: 1.2em; color: var(--text-3); font-size: var(--fs-meta); }
   .try .why { display: block; color: var(--text-3); font-size: var(--fs-meta); }
 
   @media print {
@@ -300,6 +317,9 @@
   @media (max-width: 600px) {
     .phases { grid-template-columns: max-content minmax(0, 1fr) max-content; }
     .phases .pct { display: none; }
+    .blocks { grid-template-columns: minmax(0, 1fr) max-content; }
+    .block .what, .block ul { grid-column: 1 / -1; }
+    .block .num { grid-row: 1; grid-column: 2; }
   }
 </style>
 </head>
@@ -368,7 +388,26 @@ function addFontSize(target) {
     return picker;
 }
 /* theme:font-size-js:end */
-const DATA = {"id":"my-app-feat-schedule-import","title":"Schedule import","repo":"my-app","branch":"feat/schedule-import","base":"main","from":"2026-11-25","to":"2026-12-01","feel":"Hard","headline":{"lead":"6.1 d","active":"41.8 h","flow":"61%"},"phases":{"Plan":766,"Code":60,"Checkpoint":1285,"Review":372,"Tests":5,"Docs":21,"Pre-merge":2},"days":[{"date":"Tue 25","phases":{"Plan":310}},{"date":"Wed 26","phases":{"Plan":276}},{"date":"Thu 27","phases":{"Plan":60,"Code":60,"Checkpoint":240}},{"date":"Fri 28","phases":{"Checkpoint":420}},{"date":"Sun 30","phases":{"Checkpoint":380,"Review":372}},{"date":"Mon 1","phases":{"Plan":120,"Checkpoint":245,"Tests":5,"Docs":21,"Pre-merge":2}}],"stats":[{"name":"Lead time","value":"6.1 d","avg":"4.8 d","trend":"worse"},{"name":"Active time","value":"41.8 h","avg":"30.2 h","trend":"same"},{"name":"Flow ratio","value":"61%","avg":"55%","trend":"better","note":"active ÷ working hours in the lead time"},{"name":"Deep blocks","value":"3","avg":"2.4","trend":"better","note":"sessions with 45+ active min"},{"name":"Back steps","value":"2","avg":"1","trend":"worse","note":"checkpoint → Plan on Dec 1; review → Plan"},{"name":"Checkpoint rounds","value":"3","avg":"2","trend":"worse"},{"name":"Context switches","value":"4 folders · 2.1 h","avg":"3 folders · 1.4 h","trend":"worse"},{"name":"Commits","value":"14","avg":"11"},{"name":"Median lines per commit","value":"86","avg":"120","trend":"better"},{"name":"Rework","value":"29% · 2 hot files","avg":"18%","trend":"worse","note":"fix/revert commits; files changed in 3+ commits"},{"name":"Prompts per commit","value":"6.4","avg":"5.1","trend":"worse"},{"name":"Corrections to Claude","value":"9","avg":"6","trend":"worse"},{"name":"Tool error rate","value":"4%","avg":"5%","trend":"same"},{"name":"Review wait","value":"n/a"}],"sinks":[{"min":74,"phase":"Checkpoint","text":"Import failed on time zones; three rounds of \"still wrong\" before the UTC fix"},{"min":52,"phase":"Review","text":"Moved rows lost their PROVISIONING state; went back to Plan for D97"},{"min":41,"phase":"Checkpoint","text":"Waited on a red Jenkins build from a missing env var"}],"tries":[{"text":"Write the time-zone and moved-row cases into the plan's acceptance criteria.","why":"Checkpoint was 51% of the time, with 3 rounds."},{"text":"Give Claude the failing input and expected output in the first change request.","why":"9 corrections, most at the checkpoint."},{"text":"Keep other repos closed on checkpoint days.","why":"2.1 h in 4 other folders during the lead time."}],"task":"009-schedule-import"};
+/* theme:slide-js:start */
+/* Synced from theme/slide.js by theme/sync.mjs. Do not edit here. */
+const EASE = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function slide(panel, open, instant) {
+  const from = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+  panel.getAnimations().forEach((a) => a.cancel());
+  panel.style.overflow = '';
+  panel.hidden = false;
+  const to = open ? panel.getBoundingClientRect().height : 0;
+  if (instant || reducedMotion.matches || from === to) { panel.hidden = !open; return; }
+  const computedStyle = getComputedStyle(panel);
+  const keyframe = (height) => height ? { height: height + 'px', paddingTop: computedStyle.paddingTop, paddingBottom: computedStyle.paddingBottom, opacity: 1 }
+    : { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+  panel.style.overflow = 'hidden';
+  const animation = panel.animate([keyframe(from), keyframe(to)], { duration: 220, easing: EASE, fill: 'forwards' });
+  animation.onfinish = () => { panel.hidden = !open; panel.style.overflow = ''; animation.cancel(); };
+}
+/* theme:slide-js:end */
+const DATA = {"id":"my-app-feat-schedule-import","title":"Schedule import","repo":"my-app","branch":"feat/schedule-import","base":"main","from":"2026-11-25","to":"2026-12-01","feel":"Hard","headline":{"lead":"6.1 d","active":"41.8 h","flow":"61%"},"phases":{"Plan":766,"Code":60,"Checkpoint":1285,"Review":372,"Tests":5,"Docs":21,"Pre-merge":2},"days":[{"date":"Tue 25","phases":{"Plan":310}},{"date":"Wed 26","phases":{"Plan":276}},{"date":"Thu 27","phases":{"Plan":60,"Code":60,"Checkpoint":240}},{"date":"Fri 28","phases":{"Checkpoint":420}},{"date":"Sun 30","phases":{"Checkpoint":380,"Review":372}},{"date":"Mon 1","phases":{"Plan":120,"Checkpoint":245,"Tests":5,"Docs":21,"Pre-merge":2}}],"stats":[{"name":"Lead time","value":"6.1 d","avg":"4.8 d","trend":"worse"},{"name":"Active time","value":"41.8 h","avg":"30.2 h","trend":"same"},{"name":"Flow ratio","value":"61%","avg":"55%","trend":"better","note":"active ÷ working hours in the lead time"},{"name":"Deep blocks","value":"3","avg":"2.4","trend":"better","note":"sessions with 45+ active min"},{"name":"Back steps","value":"2","avg":"1","trend":"worse","note":"checkpoint → Plan on Dec 1; review → Plan"},{"name":"Checkpoint rounds","value":"3","avg":"2","trend":"worse"},{"name":"Context switches","value":"4 folders · 2.1 h","avg":"3 folders · 1.4 h","trend":"worse"},{"name":"Commits","value":"14","avg":"11"},{"name":"Median lines per commit","value":"86","avg":"120","trend":"better"},{"name":"Rework","value":"29% · 2 hot files","avg":"18%","trend":"worse","note":"fix/revert commits; files changed in 3+ commits"},{"name":"Prompts per commit","value":"6.4","avg":"5.1","trend":"worse"},{"name":"Corrections to Claude","value":"9","avg":"6","trend":"worse"},{"name":"Tool error rate","value":"4%","avg":"5%","trend":"same"},{"name":"Review wait","value":"n/a"}],"sinks":[{"min":74,"phase":"Checkpoint","text":"Import failed on time zones; three rounds of \"still wrong\" before the UTC fix","why":"The plan had no time-zone cases, so each fix only surfaced at the checkpoint"},{"min":52,"phase":"Review","text":"Moved rows lost their PROVISIONING state; went back to Plan for D97","why":"Move kept the row but not its state; the plan never said which states survive a move"},{"min":41,"phase":"Checkpoint","text":"Waited on a red Jenkins build from a missing env var","why":"A new env var was not in .env.example, so CI had no value"}],"tries":[{"text":"Write the time-zone and moved-row cases into the plan's acceptance criteria.","why":"Checkpoint was 51% of the time, with 3 rounds."},{"text":"Give Claude the failing input and expected output in the first change request.","why":"9 corrections, most at the checkpoint."},{"text":"Keep other repos closed on checkpoint days.","why":"2.1 h in 4 other folders during the lead time."}],"task":"009-schedule-import","blocks":[{"phase":"Plan","date":"Tue 25","from":"09:10","to":"11:40","min":150,"text":"Grilled the spec and wrote the plan","details":["Decided import adopts the schedule, never destroys it"]},{"phase":"Plan","date":"Wed 26","from":"13:00","to":"15:20","min":140,"text":"Use cases and mock UI for the import page"},{"phase":"Code","date":"Thu 27","from":"10:00","to":"11:00","min":60,"text":"Built the import job and the Schedules buttons","commits":["c53e41d Migration group, import buttons on Schedules"]},{"phase":"Checkpoint","date":"Fri 28","from":"09:00","to":"10:14","min":74,"text":"Import failed on time zones","details":["Three rounds of \"still wrong\" before the UTC fix"],"commits":["5cbe0ce store run times in UTC"]},{"phase":"Checkpoint","date":"Mon 1","from":"14:39","to":"15:19","min":40,"text":"Tested move v2 together on a fresh DB"},{"phase":"Review","date":"Sun 30","from":"10:00","to":"10:52","min":52,"text":"Moved rows lost their PROVISIONING state","details":["Went back to Plan for D97"]},{"phase":"Tests","date":"Mon 1","from":"16:00","to":"16:05","min":5,"text":"Ran the e2e tests"},{"phase":"Docs","date":"Mon 1","from":"16:05","to":"16:26","min":21,"text":"Updated the user guide"},{"phase":"Pre-merge","date":"Mon 1","from":"16:30","to":"16:32","min":2,"text":"Merged main in; gate passed"}],"issues":[{"text":"Requirement changed during a long run","count":3,"min":95,"why":"New asks came after Claude had started, so the run was stopped and redone.","examples":["Fri 28 11:57 design update stopped at 13:40 for a new rule","Mon 1 15:39 Schedules moved twice in 10 min"]},{"text":"Local setup broke","count":2,"min":48,"why":"Worktrees had no .env.local, so apps started with missing keys.","examples":["Copied .env.local from the main checkout, then rechecked every key"]},{"text":"Corrections to Claude","count":9,"min":60,"why":"First change requests had no failing input or expected output."}]};
 // ship-task phases, in flow order
 const PHASES = ['Plan', 'Code', 'Checkpoint', 'Review', 'Tests', 'Docs', 'Pre-merge'];
 const TREND = { better: ['▲ better', 'tone-ok'], worse: ['▼ worse', 'tone-bad'], same: ['= same', 'tone-neutral'] };
@@ -407,14 +446,37 @@ function render() {
     createElement('div', { class: 'tile ph-' + longest.name }, createElement('span', { class: 'label' }, 'Longest phase'),
       createElement('span', { class: 'value ph-name' }, longest.name + ' ' + Math.round(longest.min / total * 100) + '%'))));
 
+  const panels = [];
   app.append(...section('Phases', createElement('div', { class: 'card phases' },
     phases.map((p, i) => {
       const pct = Math.round(p.min / total * 100);
+      const blocks = (DATA.blocks || []).filter((b) => b.phase === p.name);
+      let name = p.name;
+      let panel = null;
+      if (blocks.length) {
+        // Each phase opens its time blocks: when → what, in time order.
+        panel = createElement('ol', { class: 'blocks', id: 'blocks-' + p.name, hidden: '' }, blocks.map((b) => createElement('li', { class: 'block' },
+          createElement('span', { class: 'when meta' }, [b.date, b.from && b.from + '–' + (b.to || '')].filter(Boolean).join(' ')),
+          createElement('span', { class: 'what' }, b.text),
+          createElement('span', { class: 'num meta' }, hours(b.min || 0)),
+          (b.details || []).length || (b.commits || []).length ? createElement('ul', {},
+            (b.details || []).map((d) => createElement('li', {}, d)),
+            (b.commits || []).map((c) => createElement('li', {}, 'Commit ', createElement('code', {}, c)))) : null)));
+        const button = createElement('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': panel.id }, p.name);
+        button.addEventListener('click', () => {
+          const open = button.getAttribute('aria-expanded') !== 'true';
+          button.setAttribute('aria-expanded', String(open));
+          slide(panel, open);
+        });
+        panels.push([button, panel]);
+        name = button;
+      }
       return createElement('div', { class: 'ph-' + p.name + (i === 0 ? ' top' : ''), style: 'display:contents' },
-        createElement('span', { class: 'name' }, p.name),
+        createElement('span', { class: 'name' }, name),
         createElement('div', { class: 'track', role: 'img', 'aria-label': p.name + ' ' + pct + '%' }, createElement('span', { style: 'width:' + pct + '%' })),
         createElement('span', { class: 'num pct meta' }, pct + '%'),
-        createElement('span', { class: 'num' }, hours(p.min)));
+        createElement('span', { class: 'num' }, hours(p.min)),
+        panel);
     }))));
 
   if (DATA.days && DATA.days.length) {
@@ -446,11 +508,22 @@ function render() {
   }
 
   if (DATA.sinks && DATA.sinks.length) {
-    app.append(...section('Time sinks', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+    app.append(...section('Why it took long', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
       DATA.sinks.map((s) => createElement('li', { class: 'sink' },
         createElement('strong', { class: 'num' }, hours(s.min)),
         s.phase ? createElement('span', { class: 'pill tone-neutral' }, s.phase) : null,
-        createElement('span', { class: 'text' }, s.text)))))));
+        createElement('span', { class: 'text' }, s.text),
+        s.why ? createElement('span', { class: 'why' }, 'Why: ' + s.why) : null))))));
+  }
+
+  if (DATA.issues && DATA.issues.length) {
+    app.append(...section('Working issues', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
+      DATA.issues.map((s) => createElement('li', { class: 'issue' },
+        createElement('strong', { class: 'text' }, s.text),
+        s.count > 1 ? createElement('span', { class: 'pill tone-warn' }, s.count + '×') : null,
+        s.min ? createElement('span', { class: 'num meta' }, hours(s.min) + ' lost') : null,
+        s.why ? createElement('span', { class: 'why' }, s.why) : null,
+        (s.examples || []).length ? createElement('ul', {}, s.examples.map((e) => createElement('li', {}, e))) : null))))));
   }
 
   if (DATA.tries && DATA.tries.length) {
@@ -459,7 +532,8 @@ function render() {
   }
 
   addFontSize();
-  addExportPdf();
+  // The PDF shows every phase's time blocks.
+  addExportPdf(undefined, () => panels.forEach(([button, panel]) => { button.setAttribute('aria-expanded', 'true'); slide(panel, true, true); }));
 }
 render();
 </script>

@@ -99,7 +99,20 @@ Optional: if a GitLab MCP is reachable and an MR exists for the branch, read its
 | Tool errors | `toolErrors` ÷ all tool calls | lower |
 | Review wait | MR created → merged (if read) | shorter |
 
-Time sinks: the 3 prompts or loops with the most minutes. Use `log.md` lines of the same day to name what happened.
+Time blocks: split each phase's prompts into blocks, a run of prompts about one step. A new block starts when the step changes or after a break (a gap longer than the last prompt's `min`).
+- Block time: the first prompt's `t` to the last prompt's `t` + its `min`. Block length: the sum of its prompts' `min`.
+- Put each commit in the block whose time holds it.
+- One short line on what was done; up to 3 details: decisions, findings, fixes. A block over 60 min with one prompt is a long Claude run: say so.
+
+Time sinks: the 3 prompts or loops with the most minutes. For each, say what you did and why it took long, from the prompts around it, `log.md` lines of the same day and tool errors.
+
+Working issues: patterns that cost time across the feature, most minutes first, at most 5. Look for:
+- a requirement that changed during a run (a "stop", then a new ask),
+- corrections to Claude ("no", "wrong", "not this") and repeated "try again",
+- local setup or env trouble (start, reset, reseed, missing keys),
+- waiting: CI, a review, a long run,
+- context switches to other folders (`elsewhere`).
+Each with its count, minutes lost, why it happened and 1–2 examples (`<date> <time> <what>`).
 
 ## 5. Ask one question
 
@@ -130,14 +143,18 @@ Read the last 5 lines (if the file exists), then append this retro (create the f
   "phases": { "Plan": 766, "Code": 60, "Checkpoint": 1285, "Review": 372, "Tests": 5, "Docs": 21, "Pre-merge": 2 },
   "days": [{ "date": "Tue 25", "phases": { "Plan": 180 } }],
   "stats": [{ "name": "Back steps", "value": "2", "avg": "1", "trend": "worse", "note": "checkpoint → Plan on Dec 1" }],
-  "sinks": [{ "min": 74, "phase": "Checkpoint", "text": "Import failed on time zones; three rounds of \"still wrong\"" }],
+  "blocks": [{ "phase": "Checkpoint", "date": "Fri 28", "from": "09:00", "to": "10:14", "min": 74, "text": "Import failed on time zones", "details": ["Three rounds of \"still wrong\" before the UTC fix"], "commits": ["5cbe0ce store run times in UTC"] }],
+  "sinks": [{ "min": 74, "phase": "Checkpoint", "text": "Import failed on time zones; three rounds of \"still wrong\"", "why": "The plan had no time-zone cases" }],
+  "issues": [{ "text": "Requirement changed during a long run", "count": 3, "min": 95, "why": "New asks came after Claude had started", "examples": ["Fri 28 11:57 design run stopped at 13:40 for a new rule"] }],
   "tries": [{ "text": "Write the time-zone cases into the plan's acceptance criteria.", "why": "Checkpoint was 51% with 2 back steps." }]
 }
 ```
 
-- `task`: task mode only. `phases`, `days[].phases`, `sinks[].min`: minutes. Phase names exactly as in step 1; leave out a phase with 0.
+- `task`: task mode only. `phases`, `days[].phases`, `blocks[].min`, `sinks[].min`, `issues[].min`: minutes. Phase names exactly as in step 1; leave out a phase with 0.
 - `stats`: one row per stat in step 4, in that order; skip the task-mode rows in other modes. `avg` and `trend` (`better`, `worse`, `same`) only with 2+ past retros. `note` only where the stat name is not clear alone.
-- `sinks`: the top 3 time sinks, one line each.
+- `blocks`: every time block, in time order. Each phase bar opens its blocks. `details` and `commits` only when there are some.
+- `sinks`: the top 3 time sinks. `text`: what you did, one line. `why`: why it took long, one line.
+- `issues`: the working issues. `count` and `examples` only when known.
 - `tries`: 3 things to try next feature. Each tied to a number on the page (in `why`), concrete, doable in one ship-task run (e.g. a plan step, a checkpoint habit).
 - No filler text: no intro line, subtitle, legend or note that repeats a heading or explains what the page shows, and no field the user did not ask for.
 

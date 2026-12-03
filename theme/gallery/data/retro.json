@@ -157,17 +157,20 @@
     {
       "min": 74,
       "phase": "Checkpoint",
-      "text": "Import failed on time zones; three rounds of \"still wrong\" before the UTC fix"
+      "text": "Import failed on time zones; three rounds of \"still wrong\" before the UTC fix",
+      "why": "The plan had no time-zone cases, so each fix only surfaced at the checkpoint"
     },
     {
       "min": 52,
       "phase": "Review",
-      "text": "Moved rows lost their PROVISIONING state; went back to Plan for D97"
+      "text": "Moved rows lost their PROVISIONING state; went back to Plan for D97",
+      "why": "Move kept the row but not its state; the plan never said which states survive a move"
     },
     {
       "min": 41,
       "phase": "Checkpoint",
-      "text": "Waited on a red Jenkins build from a missing env var"
+      "text": "Waited on a red Jenkins build from a missing env var",
+      "why": "A new env var was not in .env.example, so CI had no value"
     }
   ],
   "tries": [
@@ -184,5 +187,121 @@
       "why": "2.1 h in 4 other folders during the lead time."
     }
   ],
-  "task": "009-schedule-import"
+  "task": "009-schedule-import",
+  "blocks": [
+    {
+      "phase": "Plan",
+      "date": "Tue 25",
+      "from": "09:10",
+      "to": "11:40",
+      "min": 150,
+      "text": "Grilled the spec and wrote the plan",
+      "details": [
+        "Decided import adopts the schedule, never destroys it"
+      ]
+    },
+    {
+      "phase": "Plan",
+      "date": "Wed 26",
+      "from": "13:00",
+      "to": "15:20",
+      "min": 140,
+      "text": "Use cases and mock UI for the import page"
+    },
+    {
+      "phase": "Code",
+      "date": "Thu 27",
+      "from": "10:00",
+      "to": "11:00",
+      "min": 60,
+      "text": "Built the import job and the Schedules buttons",
+      "commits": [
+        "c53e41d Migration group, import buttons on Schedules"
+      ]
+    },
+    {
+      "phase": "Checkpoint",
+      "date": "Fri 28",
+      "from": "09:00",
+      "to": "10:14",
+      "min": 74,
+      "text": "Import failed on time zones",
+      "details": [
+        "Three rounds of \"still wrong\" before the UTC fix"
+      ],
+      "commits": [
+        "5cbe0ce store run times in UTC"
+      ]
+    },
+    {
+      "phase": "Checkpoint",
+      "date": "Mon 1",
+      "from": "14:39",
+      "to": "15:19",
+      "min": 40,
+      "text": "Tested move v2 together on a fresh DB"
+    },
+    {
+      "phase": "Review",
+      "date": "Sun 30",
+      "from": "10:00",
+      "to": "10:52",
+      "min": 52,
+      "text": "Moved rows lost their PROVISIONING state",
+      "details": [
+        "Went back to Plan for D97"
+      ]
+    },
+    {
+      "phase": "Tests",
+      "date": "Mon 1",
+      "from": "16:00",
+      "to": "16:05",
+      "min": 5,
+      "text": "Ran the e2e tests"
+    },
+    {
+      "phase": "Docs",
+      "date": "Mon 1",
+      "from": "16:05",
+      "to": "16:26",
+      "min": 21,
+      "text": "Updated the user guide"
+    },
+    {
+      "phase": "Pre-merge",
+      "date": "Mon 1",
+      "from": "16:30",
+      "to": "16:32",
+      "min": 2,
+      "text": "Merged main in; gate passed"
+    }
+  ],
+  "issues": [
+    {
+      "text": "Requirement changed during a long run",
+      "count": 3,
+      "min": 95,
+      "why": "New asks came after Claude had started, so the run was stopped and redone.",
+      "examples": [
+        "Fri 28 11:57 design update stopped at 13:40 for a new rule",
+        "Mon 1 15:39 Schedules moved twice in 10 min"
+      ]
+    },
+    {
+      "text": "Local setup broke",
+      "count": 2,
+      "min": 48,
+      "why": "Worktrees had no .env.local, so apps started with missing keys.",
+      "examples": [
+        "Copied .env.local from the main checkout, then rechecked every key"
+      ]
+    },
+    {
+      "text": "Corrections to Claude",
+      "count": 9,
+      "min": 60,
+      "why": "First change requests had no failing input or expected output."
+    }
+  ]
 }

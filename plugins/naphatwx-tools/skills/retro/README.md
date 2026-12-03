@@ -25,7 +25,7 @@ graph TD
     G & PM & PL --> C[compute stats]
     C --> Q[ask: how did it feel?]
     Q --> H["compare with ~/.claude/naphatwx-retro/history.jsonl, then append"]
-    H --> R["HTML page: phase bars, by day, stats vs your average, time sinks, 3 things to try"]
+    H --> R["HTML page: phase bars, by day, time blocks per phase, stats vs your average, why it took long, working issues, 3 things to try"]
 ```
 
 - Phases: Plan, Code, Checkpoint, Review, Tests, Docs, Pre-merge. For a ship-task task, each minute goes to the phase in the `plan.md` status line at that moment, so no guessing.
