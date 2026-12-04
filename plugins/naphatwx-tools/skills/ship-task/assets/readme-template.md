@@ -14,6 +14,9 @@
 System rules:
 - {rule with no actor}
 
+## Try it
+- {where to find it: screen path, menu, command, or one example call}
+
 ## How it works
 ```mermaid
 sequenceDiagram
@@ -30,6 +33,11 @@ stateDiagram-v2
   [*] --> {STATE}: {trigger}
 ```
 
+## Key decisions
+| Decision | Why |
+|---|---|
+| {what was chosen} | {reason} |
+
 ## Data
 **`{schema.table}` ({new | changed})**
 - {columns, keys, checks}
@@ -41,11 +49,6 @@ stateDiagram-v2
 |---|---|---|
 | `{METHOD /path}` | `{Rpc}` | `{permission}` |
 
-**Refusal reasons**
-| Reason | When |
-|---|---|
-| `{CODE}` | {when} |
-
 ## Apps
 | App | Part |
 |---|---|
@@ -56,16 +59,13 @@ stateDiagram-v2
 |---|---|
 | {app} | `{KEY}` |
 
+## Errors
+| Message or code | Cause | What to do |
+|---|---|---|
+| `{CODE}` | {when it happens} | {how the user gets past it} |
+
 ## Edge cases
 - **{case}:** {what happens}
 
-## Risks
-| Risk | Mitigation |
-|---|---|
-| {risk} | {mitigation} |
-
-## Out of scope
-- {item}
-
-## Open questions
-- {question that still blocks the feature}
+## Known limits
+- {what it does not do, does not handle, or where a user can get caught out}

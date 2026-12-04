@@ -26,7 +26,8 @@ Main agent. Skip a step the profile does not list.
 
 1. **Project docs** (the profile's `Docs`): update the existing `<area>` folder the feature belongs to. Create a new one only for a truly new area. Follow the guide's doc rules (diagrams, decision records). Write one decision record for each decision in `research.md` the guide says needs one, from its rationale and the alternatives it rejected.
 2. **User docs** if the profile lists them. A page that needs new code goes to the owner of its scope. Run the user docs `after edit` command when it is set.
-3. **Final summary**, in chat:
+3. **Task README**: write `specs/NNN-slug/README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`). Always runs.
+4. **Final summary**, in chat:
    - What was built.
    - Files changed, per scope.
    - Tests written, review results.

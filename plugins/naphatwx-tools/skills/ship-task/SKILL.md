@@ -1,7 +1,7 @@
 ---
 name: ship-task
 description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
-argument-hint: <what-you-want | task number [phase | summary] | (empty = status)>
+argument-hint: <what-you-want | task number [phase | readme] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -27,7 +27,7 @@ Phase 2  Code       owners split as the repo says, contract owner first; code on
    ■ USER CHECKPOINT: always stop here
 Phase 3  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 4  Tests      write tests, run nothing
-Phase 5  Docs       update the docs the profile lists, final summary
+Phase 5  Docs       update the docs the profile lists, task README.md, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
 ```
 
@@ -38,8 +38,8 @@ Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **
 | Start, any phase | `${CLAUDE_SKILL_DIR}/references/profile.md`, `${CLAUDE_SKILL_DIR}/references/roles.md` |
 | 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md`, then the templates it picks |
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
+| 5, `readme` | `${CLAUDE_SKILL_DIR}/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
-| `summary` | `${CLAUDE_SKILL_DIR}/references/summary.md` |
 
 ## Start
 
@@ -50,7 +50,7 @@ Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **
 2. **Parse the input.**
    - Empty → list every `tasks/*/plan.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
-   - A task number followed by `summary` → write `summary.md` for that task (`${CLAUDE_SKILL_DIR}/references/summary.md`), then stop. It changes no status. `summary` with no number → ask which task.
+   - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.
 4. **Status**: at the end of every phase, update three things in `plan.md`:

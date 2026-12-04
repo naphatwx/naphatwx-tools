@@ -6,7 +6,7 @@ The `naphatwx-tools:ship-task` phases, with [Spec Kit](https://github.com/github
 
 - You want Spec Kit's spec → plan → tasks → implement flow, but with ship-task's stops, review and pre-merge gate.
 - Needs the `specify` CLI and Spec Kit core in the repo: run `/ship-task-with-speckit setup` once per repo.
-- Run: `/ship-task-with-speckit add CSV export to the users page` (add `auto-answer` to let a decider answer the clarify questions after scope), `/ship-task-with-speckit 043` to resume task 043, or `/ship-task-with-speckit` for status.
+- Run: `/ship-task-with-speckit add CSV export to the users page` (add `auto-answer` to let a decider answer the clarify questions after scope), `/ship-task-with-speckit 043` to resume task 043, or `/ship-task-with-speckit` for status. `/ship-task-with-speckit 043 readme` re-writes the task's `README.md`.
 - Slash only. The agent never starts it by itself.
 
 | You want | Use instead |
@@ -37,7 +37,7 @@ flowchart TD
     CP -->|changes| P2
     CP -->|continue| P3[Phase 3 - Review: speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones]
     P3 --> P4[Phase 4 - Tests: owners run speckit implement on test tasks, run nothing]
-    P4 --> P5[Phase 5 - Docs + final summary]
+    P4 --> P5[Phase 5 - Docs + task README + final summary]
     P5 --> P6
 
     subgraph P6["Phase 6 - Pre-merge"]
@@ -73,7 +73,8 @@ specs/NNN-<slug>/
 ├── contracts/     Spec Kit, when needed
 ├── quickstart.md  Spec Kit: the steps you run at the checkpoint
 ├── tasks.md       Spec Kit: tasks with [app] and [TEST] tags, citing FR/SC ids
-└── log.md         dated history that git does not hold
+├── log.md         dated history that git does not hold
+└── README.md      from Phase 5: the whole feature for people, standalone, no progress
 ```
 
 Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask.

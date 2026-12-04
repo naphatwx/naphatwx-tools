@@ -8,7 +8,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - Needs Matt Pocock's `grilling` skill: `/plugin install mattpocock-skills@claude-plugins-official`.
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
-- `/ship-task 043 summary` writes `tasks/043-slug/summary.md`: one file that explains the whole feature, with no progress, status or IDs. Only when you ask; no phase runs it.
+- Phase 5 writes `tasks/043-slug/README.md`: one standalone file that explains the whole feature (what, why, how to try it, key decisions), with no progress, status or IDs. `/ship-task 043 readme` re-writes it at any time.
 - After `Phase: done`, run `/naphatwx-tools:retro <NNN>` to see the time per phase and your working stats.
 - Slash only. The agent never starts it by itself.
 
@@ -38,7 +38,7 @@ flowchart TD
     CP -->|changes| P2
     CP -->|continue| P3[Phase 3 - Review: fresh reviewers + cross-app check, auto-fix repo-rule findings, ask about requirement ones]
     P3 --> P4[Phase 4 - Tests: owners write unit + integration tests, run nothing]
-    P4 --> P5[Phase 5 - Docs + final summary]
+    P4 --> P5[Phase 5 - Docs + task README + final summary]
     P5 --> P6
 
     subgraph P6["Phase 6 - Pre-merge"]
@@ -84,7 +84,7 @@ tasks/NNN-<slug>/
 ├── contracts.md   when needed: Data/API (links plan/ files)
 ├── research.md    when needed: facts checked, findings
 ├── log.md         when needed: dated history that git does not hold
-└── summary.md     only on `/ship-task NNN summary`: the whole feature, no progress
+└── README.md      from Phase 5 (or `/ship-task NNN readme`): the whole feature for people, standalone, no progress
 ```
 
 - `plan.md` is the only file read on every resume. It links the others; they are read only when a step needs them.

@@ -1,7 +1,7 @@
 ---
 name: ship-task-with-speckit
 description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases, with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, review (speckit converge + fresh reviewers), tests, docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. Works on any project. Slash only.
-argument-hint: <setup | what-you-want | task number [phase] | (empty = status)>
+argument-hint: <setup | what-you-want | task number [phase | readme] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -27,7 +27,7 @@ Phase 2  Code       owners run speckit implement on their tasks; code only: no t
    ■ USER CHECKPOINT: always stop here
 Phase 3  Review     speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 4  Tests      owners run speckit implement on the [TEST] tasks; run nothing
-Phase 5  Docs       update the docs the profile lists, final summary
+Phase 5  Docs       update the docs the profile lists, task README.md, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
 ```
 
@@ -39,6 +39,7 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 | Start, any phase | `${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`, `${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md` |
 | 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md` |
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
+| 5, `readme` | `${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
 
 ## Spec Kit skills
@@ -54,6 +55,7 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
    - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
    - Empty → list every `specs/*/status.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
+   - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
 2. **Spec Kit check.** No `.specify/` at the repo root (`git rev-parse --show-toplevel`), or no `speckit-*` skills → stop: "Spec Kit is not set up here. Run `/ship-task-with-speckit setup`."
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`). Missing parts → ask once, then go on.
