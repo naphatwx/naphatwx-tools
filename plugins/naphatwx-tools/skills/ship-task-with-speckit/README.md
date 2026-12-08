@@ -32,7 +32,9 @@ flowchart TD
         PS -->|changes| CL
     end
 
-    P0 --> P2[Phase 2 - Code: owners run speckit implement, no tests, no checks]
+    P0 --> TS[README: task README.md from the confirmed plan]
+    TS --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree; task folder moves in]
+    BR --> P2[Phase 2 - Code: owners run speckit implement, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
     CP -->|continue| P3[Phase 3 - Review: speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones]
@@ -42,12 +44,13 @@ flowchart TD
 
     subgraph P6["Phase 6 - Pre-merge"]
         M[merge the MR target branch] --> N[number check + renumber our files]
-        N --> G[THE gate: gate runners per changed scope + changed integration tests]
+        N --> G[THE gate: gate runners per changed scope, one after the other]
         G -->|FAIL| F[owner fixes → re-gate that scope]
         F --> G
+        G -->|PASS| D[one deployment plan for the task]
     end
 
-    G -->|PASS| DONE([ready to merge])
+    D --> DONE([ready to merge])
 ```
 
 - `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration claude` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.

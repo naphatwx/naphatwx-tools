@@ -36,16 +36,17 @@ function promptText(entry) {
   return text.replace(/\s+/g, ' ').slice(0, 200);
 }
 
-// A ship-task status-line write: Edit new_string, Write content, or a Bash command touching tasks/<NNN-slug>/plan.md.
+// A status-line write: Edit new_string, Write content, or a Bash command touching tasks/<NNN-slug>/plan.md
+// (ship-task) or specs/<NNN-slug>/status.md (ship-task-with-speckit, whose plan.md is Spec Kit's).
 // The task number can change in Phase 6, so the slug (without NNN) identifies the task.
 export function phaseMark(toolUse, slug) {
   const input = toolUse.input ?? {};
   const text = input.new_string ?? input.content ?? input.command ?? '';
   const where = (input.file_path ?? '') + ' ' + (input.command ?? '');
-  const task = where.match(/tasks\/\d+-([^/\s'"]+)/); // Bash may cd into the folder, then edit plain plan.md
-  if (!task || !where.includes('plan.md') || (slug && task[1] !== slug)) return undefined;
+  const task = where.match(/(tasks|specs)\/\d+-([^/\s'"]+)/); // Bash may cd into the folder, then edit plain plan.md
+  if (!task || !where.includes(task[1] === 'specs' ? 'status.md' : 'plan.md') || (slug && task[2] !== slug)) return undefined;
   const all = [...text.matchAll(PHASE_RE)];
-  return all.length ? { slug: task[1], phase: all.at(-1)[1] } : undefined; // last match: sed 's/Phase: 1/Phase: 2/'
+  return all.length ? { slug: task[2], phase: all.at(-1)[1] } : undefined; // last match: sed 's/Phase: 1/Phase: 2/'
 }
 
 // A resumed session copies its history into the new file: `seen` (uuids) keeps each entry once.
@@ -182,7 +183,7 @@ function main() {
   }
 
   const marks = slug ? collectMarks(files, { repos, slug }) : [];
-  if (slug && !marks.length) throw new Error(`no plan.md status-line edits found for task *-${slug} under ${repos.join(', ')}`);
+  if (slug && !marks.length) throw new Error(`no status-line edits found for task *-${slug} under ${repos.join(', ')}`);
   // ship-task window: from the session that wrote the first status line to "done" (or now).
   let since = args('since')[0] && new Date(args('since')[0]);
   let until = args('until')[0] && new Date(args('until')[0]);
@@ -233,6 +234,8 @@ function selfTest() {
   assert.equal(phaseMark({ input: { file_path: '/r/tasks/043-other/plan.md', new_string: 'Phase: 2' } }, 'csv-export'), undefined);
   assert.equal(phaseMark({ input: { command: "cd /r/tasks/043-csv-export && sed -i 's/Phase: 4/Phase: 5/' plan.md" } }, 'csv-export').phase, '5');
   assert.equal(phaseMark({ input: { command: "cd /r/tasks/043-csv-export && sed -i 's/Phase: 4/Phase: 5/' log.md" } }, 'csv-export'), undefined);
+  assert.equal(phaseMark({ input: { file_path: '/r/specs/043-csv-export/status.md', new_string: 'Phase: 3' } }, 'csv-export').phase, '3');
+  assert.equal(phaseMark({ input: { file_path: '/r/specs/043-csv-export/plan.md', new_string: 'Phase: 3' } }, 'csv-export'), undefined);
   const s = parseSession(list, { repos: ['/r'], ...all, marks });
   assert.equal(s.activeMin, 67);
   assert.deepEqual(s.phaseMin, { Plan: 13, Code: 50, Checkpoint: 4 });

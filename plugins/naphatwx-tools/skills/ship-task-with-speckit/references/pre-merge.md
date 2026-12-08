@@ -1,11 +1,11 @@
 # Phase 6: Pre-merge, and Gates
 
-Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate.
+Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate. Run every git step in the task's worktree of each repo (`status.md` line 3).
 
 ## Target branch
 
 - Read it from the open MR/PR for the working branch (GitLab or GitHub tools, or `gh` / `glab`). Never assume `main`, `master` or `dev`.
-- No open MR/PR → ask the user which branch it will target.
+- No open MR/PR → the base branch on `status.md` line 2, else ask the user which branch it will target.
 
 ## Number check
 
@@ -24,27 +24,30 @@ another checkout, can collide by merge time.
 ## The gate
 
 1. List the changed scopes: `git diff --name-only origin/<target>...HEAD`, mapped to the profile's folders and `Agent split`.
-2. In **one message**, start:
+2. Start these **one after the other**, each after the last one reports:
    - one **gate runner** per changed scope, `FULL`, `TARGET: origin/<target>`, running the profile's gate commands of the apps in it;
-   - the integration test owner, `MODE: run-tests`: the full suite when the profile says `At pre-merge: full`, else only the added or changed tests (skip if none changed);
    - the profile's `Pre-merge app steps`.
-3. On a low-memory machine, run heavy builds one after the other.
+3. Start them in one message, in parallel, only when the user asks for it.
 
 ## Fail loop
 
-1. Send each scope's NEW FAILURES, unshortened, to its owner, `MODE: fix`. Prefer the same instance that wrote the code.
-2. Re-gate **only that scope**.
+1. Send each scope's NEW FAILURES, unshortened, to its owner, `MODE: fix`, all owners in one message. Prefer the same instance that wrote the code.
+2. Re-gate **only the fixed scopes**, one after the other.
 3. Repeat until every scope is `PASS` or `ENV` and every test run is green.
 4. A failing test that shows a real bug → fix the code, never weaken the test.
 5. PRE-EXISTING failures → report, open a separate task, do not fix.
 
-Report per scope and per test run. Set the `status.md` status line to `Phase: done`.
+## Deployment plan
+
+After the gate passes, run the `naphatwx-tools:deployment-plan` skill once for the task, with the Skill tool, in the current repo's worktree. Pass the task folder and every MR URL from `## Status` (no MR → the branch). Put the plan's file path in `## Status`.
+
+Report per scope and per test run, plus the deployment plan path. Set the `status.md` status line to `Phase: done`. End the report with one line: `Retro: /naphatwx-tools:retro <NNN>`.
 
 If the target branch moves after this → redo the number check. Re-gate only the scopes the new merge changed.
 
 ## A gate the user asks for (any phase)
 
-- "run the gate", "gate <app>", "run the tests" → gate runners for the scopes named, or every changed scope if none are named. `FULL` unless they say quick. Unit tests use the profile's `Unit tests on request` command, unless the user asks for the full suite.
-- Integration tests asked for → the integration test owner, `MODE: run-tests`.
+- "run the gate", "gate <app>", "run the tests" → gate runners for the scopes named, or every changed scope if none are named, one after the other. `FULL` unless they say quick. Unit tests use the profile's `Unit tests on request` command, unless the user asks for the full suite.
+- Integration tests run only here, when the user asks and the profile has them → the integration test owner, `MODE: run-tests`: the full suite or only the added or changed tests, as the user says, else the profile's `On request`.
 - No `TARGET` unless known; every failure is then reported as-is.
 - Report and stop. Fix only if the user asks.

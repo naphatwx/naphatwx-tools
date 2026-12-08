@@ -23,15 +23,17 @@ Setup               .specify/ in the repo (else: run "setup")
 Phase 1  Plan       explore → speckit specify → clarify rounds (YOU, or auto-answer)
                     → speckit plan → speckit tasks → speckit analyze + spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
+README              task README.md from the confirmed plan
+Branches            per repo: GitLab branch + draft MR, then local worktree; the task folder moves into it
 Phase 2  Code       owners run speckit implement on their tasks; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
 Phase 3  Review     speckit converge + fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
 Phase 4  Tests      owners run speckit implement on the [TEST] tasks; run nothing
 Phase 5  Docs       update the docs the profile lists, task README.md, final summary
-Phase 6  Pre-merge  merge the target branch in, fix numbers, then THE gate
+Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
 ```
 
-Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
+README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
 |---|---|
@@ -39,7 +41,7 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 | Start, any phase | `${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`, `${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md` |
 | 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md` |
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
-| 5, `readme` | `${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md` |
+| README, 5, `readme` | `${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
 
 ## Spec Kit skills
@@ -47,14 +49,14 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
 - Spec Kit installs its skills into the repo (`speckit-specify`, `speckit-clarify`, `speckit-plan`, `speckit-tasks`, `speckit-analyze`, `speckit-implement`, `speckit-converge`, ...). Run each with the Skill tool, e.g. `speckit-specify` with `<text>`.
 - The phase decides what a skill may do. Each call passes the limits of its phase in its input ("run no build, lint, typecheck or test", "skip [TEST] tasks").
 - A skill that stops to ask the user (a checklist gate, a question) → pass the question to the user, or to the decider under auto-answer (`${CLAUDE_SKILL_DIR}/references/plan.md`).
-- Before any skill call on a task, write its folder to `.specify/feature.json` (`{ "feature_directory": "specs/NNN-slug" }`), so the skill works on that task.
+- Before any skill call on a task, write its folder to `.specify/feature.json` (`{ "feature_directory": "specs/NNN-slug" }`) of the checkout the skill runs in, so the skill works on that task. After Branches, that is the task's worktree.
 
 ## Start
 
 1. **Parse the input.**
    - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
-   - Empty → list every `specs/*/status.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
-   - A task number (`043`) or a task folder → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
+   - Empty → list every `specs/*/status.md` of this repo and its worktrees (`git worktree list`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
+   - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
 2. **Spec Kit check.** No `.specify/` at the repo root (`git rev-parse --show-toplevel`), or no `speckit-*` skills → stop: "Spec Kit is not set up here. Run `/ship-task-with-speckit setup`."
@@ -66,11 +68,32 @@ Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the r
    - History (what changed, test runs, things found) goes to `log.md` in the same folder, 1–3 dated lines per phase.
 5. **Task files.** `status.md` is read on every resume. Read the Spec Kit files (`spec.md`, `plan.md`, `tasks.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`) only when the step needs them; never read `log.md` to resume.
 
+## README
+
+Runs when the user says "implement" at the plan stop, before Branches. Write the task `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then go on. Phase 5 writes it again from the code.
+
+## Branches
+
+Runs once, when the user says "implement" at the plan stop. Skip a repo whose branch is already on `status.md` line 3.
+
+1. **Repos.** The current repo, plus every other repo the plan touches (`plan.md`, the app tags in `tasks.md`). Another repo's local checkout is not known → ask.
+2. **Base branch**, per repo: the branch the user's guides name for that repo (global and repo `CLAUDE.md` / `AGENTS.md`, e.g. a repo → base / MR target branch table). None → ask the user with AskUserQuestion, one question per such repo, all in one call. Never assume `main`, `master` or `dev`.
+3. **Branch and draft MR**, per repo, through the GitLab MCP. Pick the server, the project and the assignee the way the `naphatwx-tools:create-merge-request` skill does. No GitLab MCP → stop and say so.
+   - Name: the repo guide's branch rule, else `<feature|fix|hotfix>/<NNN>-<slug>`.
+   - `create_branch`: `branch: <branch>`, `ref: <base>`. The branch already exists → stop and ask.
+   - `create_merge_request`: `source_branch: <branch>`, `target_branch: <base>`, `draft: true`, `title: Draft: <type>(<area>): <spec title>`, `description:` the spec's summary and the task number, `assignee_ids: [<whoami id>]`, `remove_source_branch: true`.
+   - An open MR for the branch already exists → keep it.
+   - The MR call fails → report the error as it is and go on. The branch stays.
+4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> ../<repo>-<NNN>-<slug> origin/<branch>`. The folder already exists → stop and ask.
+5. **Move the task folder** into the current repo's worktree: `specs/NNN-slug/` → `<worktree>/specs/NNN-slug/`. Write `.specify/feature.json` there. From here on the task folder lives in the worktree and ships with the branch.
+6. Record it: `status.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree path, relative to the repo root>)`, the MR URLs in `## Status`, one line in `log.md`.
+7. From here on, owners, reviewers, gate runners and every Spec Kit skill call work in the worktree of their repo, never the main checkout.
+
 ## Phase 2: Code
 
 1. **Split into scopes.** Split the non-`[TEST]` tasks in `tasks.md` into owner scopes by the profile's `Agent split` (`${CLAUDE_SKILL_DIR}/../ship-task/references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
 2. **Order.** Follow the phases and dependencies in `tasks.md`. With codegen in the profile, the owner of the contract scope goes first; the scopes that use the contract start after it. Scopes with no link start at the same time.
-3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), with its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Add one line to its prompt: `Use: the speckit-implement skill, for these task ids only; skip [TEST] tasks; run no build, lint, typecheck or test.` Owners that start at the same time go in one message.
+3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), with its worktree, its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Add one line to its prompt: `Use: the speckit-implement skill, for these task ids only; skip [TEST] tasks; run no build, lint, typecheck or test.` Owners that start at the same time go in one message, except owners that run codegen: those start one after the other.
 4. Keep each owner's id: a later fix goes back to the same instance (SendMessage).
 5. Follow-up owners from the profile start after the owner of their scope, `MODE: code`.
 6. An owner reports an edit outside its scope → route it to that scope's owner, or do it yourself if it is main-agent territory.
@@ -97,7 +120,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 
 ## Hard rules
 
-- **The flow runs on its own** except for three stops: the clarify rounds in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint.
+- **The flow runs on its own** except for three stops (and a base branch the guides do not name): the clarify rounds in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint.
 - **The plan stop always stops.** Code starts only when the user says "implement".
 - **Phase 1 edits nothing but the task folder and `.specify/`.** Do not use plan mode: its exit asks for an approval this flow does not have.
 - **The checkpoint after Phase 2 always stops.** End the turn. Go on only when the user says so ("continue", "review").
@@ -109,7 +132,8 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
-- **No commit, push or merge** unless the user asks, except the Phase 6 merge of the target branch, which the user started by entering Phase 6.
+- **Local runs in sequence, agent work in parallel.** Anything that uses this machine's processor (build, lint, typecheck, tests, codegen, running the app) runs one at a time, so the device does not overload. Sub-agents that only read, write, fix or review code start together in one message.
+- **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those.
 - **No Spec Kit installs inside a task.** Extensions, presets and upgrades are for `setup` or the user.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.

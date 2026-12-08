@@ -89,9 +89,10 @@ end the turn. Report:
 - The answers the user did not give (auto, rule, decider), one short line each, so the user can overrule one.
 - The open questions and what each blocks.
 - The analyze findings left (MEDIUM, LOW), and the top risks.
+- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR.
 
 Then wait.
-- "implement" → set the status line to `Phase: 2` and go to Phase 2.
+- "implement" → write the task README (`SKILL.md` → README), run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.
 - Changes → a new question goes back to step 3, a spec change to step 2 (`speckit-specify` updates
   `spec.md`), a technical change to step 4; then steps 5–6 for what changed, and stop here again.
 - `/ship-task-with-speckit <number>` on a task at this stop shows the summary again and waits.

@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Personal retro for one finished feature, made for naphatwx-tools:ship-task tasks. Reads the task folder, the git log and past Claude Code sessions, measures the time in each ship-task phase (Plan, Code, Checkpoint, Review, Tests, Docs, Pre-merge), shows which took longest and your working stats (lead time, focus, back steps, rework, batch size, AI back-and-forth), compares them with your past retros and gives 3 things to improve, as an HTML page. Use when the user says "retro 043", "retro this feature", "how did I do on this branch" or "my working stats". Weekly achievement items are naphatwx-tools:summarize-weekly-work.
+description: Personal retro for one finished feature, made for naphatwx-tools:ship-task and naphatwx-tools:ship-task-with-speckit tasks. Reads the task folder, the git log and past Claude Code sessions, measures the time in each ship-task phase (Plan, Code, Checkpoint, Review, Tests, Docs, Pre-merge), shows which took longest and your working stats (lead time, focus, back steps, rework, batch size, AI back-and-forth), compares them with your past retros and gives 3 things to improve, as an HTML page. Use when the user says "retro 043", "retro this feature", "how did I do on this branch" or "my working stats". Weekly achievement items are naphatwx-tools:summarize-weekly-work.
 argument-hint: "[task number | branch | date range] [--repo <path>]"
 allowed-tools: Bash(git log:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(git merge-base:*), Bash(git worktree list:*), Bash(node:*)
 ---
@@ -24,9 +24,9 @@ $ARGUMENTS
 
 Phases are always the ship-task phases: `Plan`, `Code`, `Checkpoint`, `Review`, `Tests`, `Docs`, `Pre-merge`.
 
-- **Task mode** (the usual case): a task number (`043`), a `tasks/NNN-slug/` folder, or nothing while the current branch matches a task's `Branch:` line.
-  - Find the folder in `tasks/` of this repo and its worktrees (`git worktree list`).
-  - Read only lines 1–3 of its `plan.md` (title, `Phase`, `Apps`, `Target`, `Branch` per repo) and its `log.md` (dated history, for time sinks and gate fails).
+- **Task mode** (the usual case): a task number (`043`), a `tasks/NNN-slug/` or `specs/NNN-slug/` folder, or nothing while the current branch matches a task's `Branch:` line.
+  - Find the folder in `tasks/` (ship-task) or `specs/` (ship-task-with-speckit) of this repo and its worktrees (`git worktree list`). Its status file is `plan.md` in `tasks/`, `status.md` in `specs/`.
+  - Read only lines 1–3 of its status file (title, `Phase`, `Apps`, `Target`, `Branch` per repo) and its `log.md` (dated history, for time sinks and gate fails).
   - Repos: every checkout of the task (main checkout + the worktree for each branch in `Branch:`).
   - Not at `Phase: done` → say so in one line and go on; the retro covers up to now.
 - **Branch mode**: a branch name, no task folder. Base branch: the user's guide (`CLAUDE.md` / `AGENTS.md`) table for this repo, else `git symbolic-ref --short refs/remotes/origin/HEAD`.
@@ -40,7 +40,7 @@ Run both in parallel.
 Sessions:
 
 ```bash
-# task mode: the window and the phase minutes come from the plan.md status-line edits
+# task mode: the window and the phase minutes come from the status-line edits
 node "${CLAUDE_SKILL_DIR}/scripts/sessions.mjs" --repo <checkout> [--repo <worktree> ...] --task <NNN-slug>
 # branch / range mode
 node "${CLAUDE_SKILL_DIR}/scripts/sessions.mjs" --repo <repo> --since <ISO> [--until <ISO>] [--branch <branch>]
