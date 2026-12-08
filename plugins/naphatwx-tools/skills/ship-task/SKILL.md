@@ -86,7 +86,7 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
 
 1. **Split into scopes.** Split the non-`[TEST]` tasks into owner scopes by the profile's `Agent split` (`${CLAUDE_SKILL_DIR}/references/profile.md`). Tasks outside every scope (root config, env examples) → the main agent does them.
 2. **Order.** Follow each task's `after:`. With codegen in the profile, the owner of the contract scope goes first; the scopes that use the contract start after it. Scopes with no link start at the same time.
-3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/references/roles.md`), with its worktree, its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message.
+3. Start one **owner** per scope, `MODE: code` (`${CLAUDE_SKILL_DIR}/references/roles.md`), with its worktree, its task ids, the path to the task folder, its scope's folders and guides, and its codegen command if any. Owners that start at the same time go in one message, except owners that run codegen: those start one after the other.
 4. Keep each owner's id: a later fix goes back to the same instance (SendMessage).
 5. Follow-up owners from the profile start after the owner of their scope, `MODE: code`.
 6. An owner reports an edit outside its scope → route it to that scope's owner, or do it yourself if it is main-agent territory.
@@ -125,6 +125,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
+- **Local runs in sequence, agent work in parallel.** Anything that uses this machine's processor (build, lint, typecheck, tests, codegen, running the app) runs one at a time, so the device does not overload. Sub-agents that only read, write, fix or review code start together in one message.
 - **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.

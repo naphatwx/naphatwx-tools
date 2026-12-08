@@ -24,16 +24,15 @@ another checkout, can collide by merge time.
 ## The gate
 
 1. List the changed scopes: `git diff --name-only origin/<target>...HEAD`, mapped to the profile's folders and `Agent split`.
-2. In **one message**, start:
+2. Start these **one after the other**, each after the last one reports:
    - one **gate runner** per changed scope, `FULL`, `TARGET: origin/<target>`, running the profile's gate commands of the apps in it;
-   - the integration test owner, `MODE: run-tests`: the full suite when the profile says `At pre-merge: full`, else only the added or changed tests (skip if none changed);
    - the profile's `Pre-merge app steps`.
-3. On a low-memory machine, run heavy builds one after the other.
+3. Start them in one message, in parallel, only when the user asks for it.
 
 ## Fail loop
 
-1. Send each scope's NEW FAILURES, unshortened, to its owner, `MODE: fix`. Prefer the same instance that wrote the code.
-2. Re-gate **only that scope**.
+1. Send each scope's NEW FAILURES, unshortened, to its owner, `MODE: fix`, all owners in one message. Prefer the same instance that wrote the code.
+2. Re-gate **only the fixed scopes**, one after the other.
 3. Repeat until every scope is `PASS` or `ENV` and every test run is green.
 4. A failing test that shows a real bug → fix the code, never weaken the test.
 5. PRE-EXISTING failures → report, open a separate task, do not fix.
@@ -48,7 +47,7 @@ If the target branch moves after this → redo the number check. Re-gate only th
 
 ## A gate the user asks for (any phase)
 
-- "run the gate", "gate <app>", "run the tests" → gate runners for the scopes named, or every changed scope if none are named. `FULL` unless they say quick. Unit tests use the profile's `Unit tests on request` command, unless the user asks for the full suite.
-- Integration tests asked for → the integration test owner, `MODE: run-tests`.
+- "run the gate", "gate <app>", "run the tests" → gate runners for the scopes named, or every changed scope if none are named, one after the other. `FULL` unless they say quick. Unit tests use the profile's `Unit tests on request` command, unless the user asks for the full suite.
+- Integration tests run only here, when the user asks and the profile has them → the integration test owner, `MODE: run-tests`: the full suite or only the added or changed tests, as the user says, else the profile's `On request`.
 - No `TARGET` unless known; every failure is then reported as-is.
 - Report and stop. Fix only if the user asks.

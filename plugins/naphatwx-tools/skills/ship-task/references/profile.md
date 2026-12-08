@@ -23,7 +23,7 @@
   - <app>: `<build>` · `<typecheck>` · `<lint>` · unit: `<unit test>` · build (last): `<build>`
 - Unit tests on request: `<affected-tests command>` | same as pre-merge
 - Integration tests: `<command>` (folder: <folder>) | none
-  - At pre-merge: full | changed
+  - On request: full | changed
 - Codegen order: <contract app> first (`<codegen command>`), then <app> (`<codegen command>`) | none
 - Follow-up owners: <app> → `<agent>` (<its area>) | none
 - Numbered folders (tracked only): <folder> | none

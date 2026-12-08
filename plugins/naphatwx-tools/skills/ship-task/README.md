@@ -44,7 +44,7 @@ flowchart TD
 
     subgraph P6["Phase 6 - Pre-merge"]
         M[merge the MR target branch] --> N[number check + renumber our files]
-        N --> G[THE gate: gate runners per changed scope + changed integration tests]
+        N --> G[THE gate: gate runners per changed scope, one after the other]
         G -->|FAIL| F[owner fixes → re-gate that scope]
         F --> G
         G -->|PASS| D[one deployment plan for the task]

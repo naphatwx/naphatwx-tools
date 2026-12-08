@@ -23,9 +23,9 @@ Read first: <guides of the scope>, <root guide>.
 Task: <tasks from the plan, with ids>, and the requirement, decision and edge-case lines they cite, pasted in full. Task folder: <path> (open the plan files there only for a fact the pasted lines lack).
 Rules:
 - Edit only files under <folders>. Need a change elsewhere → report it, do not edit.
-- MODE code: no test files. MODE tests: tests only, for the files listed. MODE fix: fix the listed errors; you may re-run only the failing test files.
+- MODE code: no test files. MODE tests: tests only, for the files listed. MODE fix: fix the listed errors.
 - Run codegen if the task needs it: <codegen command or "none">.
-- Run no build, lint, typecheck or test (except MODE fix as above).
+- Run no build, lint, typecheck or test. The main agent re-gates after you.
 - Do not start sub-agents. Do not commit.
 Report: files changed, what each change does, anything left undone, edits needed outside <folders>.
 ```
@@ -67,7 +67,7 @@ Runs the scope's checks. Edits nothing. Never starts sub-agents.
 ```text
 ROLE: gate runner for <scope>. MODE: gate FULL | QUICK. TARGET: <origin/branch or none>.
 Run, from the root of <worktree of the scope's repo>, with <run-checks wrapper or host>:
-  <build/typecheck/lint commands>            all gates, in parallel
+  <build/typecheck/lint commands>            one after the other
   <unit test command>                        FULL only
   <build command>                            last
 Rules: never edit, stash, reset or checkout files. Never install deps unless they are missing.
@@ -86,9 +86,9 @@ QUICK = build, lint, typecheck. FULL = QUICK + unit tests (the default).
 
 ## Integration test owner
 
-Writes integration tests in Phase 4 (`MODE: tests`) and runs only the added or changed
-ones in Phase 6 (`MODE: run-tests`). Uses the project's test skill or guide if there is one.
-For each new test, it confirms the test fails when the code under test is broken, then restores the code.
+Writes integration tests in Phase 4 (`MODE: tests`) and runs nothing then. Runs them only
+when the user asks (`MODE: run-tests`). Uses the project's test skill or guide if there is one.
+In a run, for each new test, it confirms the test fails when the code under test is broken, then restores the code.
 
 ## Decider
 
