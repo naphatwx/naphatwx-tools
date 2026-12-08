@@ -319,7 +319,8 @@ for (const g of RGS || []) if (g.evidence) { const bad = badRef(g.evidence); if 
 // Strings: every quoted text in a code scenario's expect is in the code. A value in the quote (a number, ALL_CAPS, a
 // kebab or dotted name) matches any value or placeholder there, so "Third thing was created." finds `${name} was created.`.
 // Text built at run time passes when it fills a format string at the line's evidence ("your role %s cannot %s. %s").
-const SKIP_FILE = /(^|\/)(specs|docs|node_modules|vendor|dist|build|coverage|e2e|__tests__|\.git)\/|\.(md|mdx|txt|lock|svg|png|jpe?g|gif|ico|pdf|woff2?|map)$|[._-](test|spec)\.\w+$|_test\.go$|\.feature$|\.pb\.go$|_pb\.\w+$|\.min\.js$|(^|\/)package-lock\.json$/;
+// docs/ only at the root: a code folder named docs (apps/api/docs/) holds real messages
+const SKIP_FILE = /^docs\/|(^|\/)(specs|node_modules|vendor|dist|build|coverage|e2e|__tests__|\.git)\/|\.(md|mdx|txt|lock|svg|png|jpe?g|gif|ico|pdf|woff2?|map)$|[._-](test|spec)\.\w+$|_test\.go$|\.feature$|\.pb\.go$|_pb\.\w+$|\.min\.js$|(^|\/)package-lock\.json$/;
 const isValue = w => /\d/.test(w) || /^[A-Z][A-Z0-9_]+$/.test(w) || /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(w) || /^[a-z]\w*(?:\.\w+)+$/.test(w);
 const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const HOLE = '(?:%[-+# 0-9.]*[a-zA-Z]|\\$\\{[^}]{1,80}\\}|\\{\\{[^}]{1,80}\\}\\}|\\{[^{}\\n]{1,80}\\}';

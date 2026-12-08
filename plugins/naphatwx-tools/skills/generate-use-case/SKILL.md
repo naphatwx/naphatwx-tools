@@ -209,7 +209,7 @@ Example, "Update a thing", with `FULL` = ADMIN, OWNER (things.update, things.pub
 | Scenario | `kind` | `roleGroup` |
 |----------|--------|-------------|
 | ADMIN, OWNER: update and publish at once | basic | `FULL` |
-| EDITOR: update a draft at once | alternate | `BASE` |
+| Save a draft | alternate | left out: saving a draft reads no permission beyond things.update |
 | EDITOR: publishing sends the change for review | alternate | `BASE` |
 | VIEWER, GUEST: no access (403) | exception | `NONE` |
 | Name already used | exception | left out: the same for every role that holds things.update |
