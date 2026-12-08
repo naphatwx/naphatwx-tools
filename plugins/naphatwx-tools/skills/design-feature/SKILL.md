@@ -98,7 +98,7 @@ $ARGUMENTS
     - Error mapping: cause → code → what the user sees.
     - Acceptance scenarios, edge cases and refusal rows, each with its story / AC id (or FR / decision id) and the exact user-facing message. They become the scenarios (step 3). Keep each acceptance scenario's Given / When / Then too: it becomes an acceptance criterion.
     - Channels: every way a user reaches each use case: a screen (`ui`), an MCP tool an AI agent calls (`mcp`), a REST / gRPC call made directly (`api`), a script or job (`job`).
-    - **Roles and permissions**: each role the feature touches and the exact permission strings it holds or lacks, read from the repo guide (`AGENTS.md` / `CLAUDE.md`), the seed or the permission map (`VIEWER: things.read, not things.create`), plus any upstream rule (`legacy role X, screen Y read-only`). None says → mark `TBD` and list it under Open questions. Scenarios name them.
+    - **Roles and permissions**: each role the feature touches and the exact permission strings it holds or lacks, read from the repo guide (`AGENTS.md` / `CLAUDE.md`), the seed or the permission map (`VIEWER: things.read, not things.create`), plus any upstream rule (`legacy role X, screen Y read-only`). Count parent roles' grants too: roles with the same effective permissions for the feature form one role group, which `naphatwx-tools:generate-use-case` writes as `ROLE_GROUPS` and splits scenarios by. A role the spec names that no seed has goes under Open questions. None says → mark `TBD` and list it under Open questions. Scenarios name them.
     - **Examples**: real values a scenario can show — versions, counts, ids, names the dev seed creates (from the repo guide, the seed or the permission map; none says → `TBD`, listed under Open questions), a request and its answer. Each scenario carries one.
     - **Messages from the code**: when the code exists, copy each user-facing message verbatim from it (`file:line`), because the spec drifts. List every place the spec's text and the code's differ.
     - Control rules: which control is hidden and which is shown unavailable with a reason, as the spec says. No permission → whatever the real app does today (usually hidden). How the reason shows (tooltip or inline text), read from the component when it exists.
@@ -246,6 +246,7 @@ $ARGUMENTS
 - Output: `✅ Plan created at: {output}/overview.html`
 - Say the diagram mode (diagram-design or manual).
 - List the use cases (one line each), the ER diagram page(s), and whether the mock was built.
+- Role groups, when `use-cases.js` has them: one line each from `check.js` (`FULL = ADMIN, OWNER (things.update, things.publish)`).
 - Scenarios: the total, the count per use case and channel and how many are playable, copied from the script output, plus the path of `use-cases.js` (`naphatwx-tools:play-scenarios` and `naphatwx-tools:e2e-test` read it too).
 - Acceptance criteria: the summary line from `acceptance-section.js` (`N criteria · M covered on every channel · K gaps`), then each gap as `US<n> · AC<m>: no <channel> scenario`, and each `n/a` channel with its reason, one line each.
 - Spec vs code: each mismatch the script printed, one line each (`M1 FR-017 (fix the spec): …`). They need the user's decision. Say how many scenarios are from the spec only (`check.js` evidence line) when there are any.

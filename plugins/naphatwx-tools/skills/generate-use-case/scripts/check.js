@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks a use-cases.js file (USE_CASES + SCENARIOS + ACCEPTANCE + MISMATCHES): fields, channel and acceptance coverage,
-// core share, evidence refs (file exists, line in range) and that every quoted string in an expect line is in the code.
+// Checks a use-cases.js file (ROLE_GROUPS + USE_CASES + SCENARIOS + ACCEPTANCE + MISMATCHES): fields, channel and acceptance
+// coverage, role groups, core share, evidence refs (file exists, line in range) and that every quoted string in an expect line is in the code.
 // Usage: node check.js <use-cases.js> [--root <repo>] [--strict] [--json]   (--strict: a source "spec" scenario is an error)
 
 const fs = require('fs');
@@ -39,6 +39,8 @@ let SCS = [];
 let ACS = null;
 /** @type {import('../assets/use-cases.types').Mismatch[]} */
 let MMS = [];
+/** @type {import('../assets/use-cases.types').RoleGroup[] | null} */
+let RGS = null;
 try {
     const src = fs.readFileSync(file, 'utf8');
     if (/\bUSE_CASE_FLOWS\s*=/.test(src)) errors.push(`${file} is in the old format (USE_CASE_FLOWS); rewrite it as USE_CASES + SCENARIOS (SKILL.md, User Input)`);
@@ -46,6 +48,7 @@ try {
         UCS = parseVar(src, 'USE_CASES'); SCS = parseVar(src, 'SCENARIOS');
         if (/\bACCEPTANCE\s*=/.test(src)) ACS = parseVar(src, 'ACCEPTANCE');
         if (/\bMISMATCHES\s*=/.test(src)) MMS = parseVar(src, 'MISMATCHES');
+        if (/\bROLE_GROUPS\s*=/.test(src)) RGS = parseVar(src, 'ROLE_GROUPS');
     }
 } catch (e) { errors.push(`${file} is missing or not strict JSON: ${e.message}`); }
 
@@ -56,11 +59,11 @@ function fieldsOf(name) {
     if (!body) throw new Error(`use-cases.types.d.ts has no interface ${name}`);
     return new Set([...body[1].matchAll(/^\s+(\w+)\??:/gm)].map(m => m[1]));
 }
-const FIELDS = { USE_CASES: fieldsOf('UseCase'), SCENARIOS: fieldsOf('ScenarioFields'), ACCEPTANCE: fieldsOf('Acceptance'), MISMATCHES: fieldsOf('Mismatch') };
+const FIELDS = { USE_CASES: fieldsOf('UseCase'), SCENARIOS: fieldsOf('ScenarioFields'), ACCEPTANCE: fieldsOf('Acceptance'), MISMATCHES: fieldsOf('Mismatch'), ROLE_GROUPS: fieldsOf('RoleGroup') };
 const EVIDENCE_FIELDS = fieldsOf('Evidence');
 // mock fields get their own message below
 const MOCK_FIELDS = ['state', 'scenario', 'page', 'params', 'steps', 'op', 'req', 'parts'];
-for (const [list, entries] of [['USE_CASES', UCS], ['SCENARIOS', SCS], ['ACCEPTANCE', ACS || []], ['MISMATCHES', MMS]])
+for (const [list, entries] of [['USE_CASES', UCS], ['SCENARIOS', SCS], ['ACCEPTANCE', ACS || []], ['MISMATCHES', MMS], ['ROLE_GROUPS', RGS || []]])
     for (const e of entries) for (const k of Object.keys(e))
         if (!FIELDS[list].has(k) && !(list === 'SCENARIOS' && MOCK_FIELDS.includes(k))) errors.push(`${e.id || '(no id)'}: unknown field "${k}" in ${list}; allowed: ${[...FIELDS[list]].join(', ')} (use-cases.types.d.ts)`);
 
@@ -141,13 +144,51 @@ for (const c of UCS) {
     }
 }
 
+// Role groups: seeded roles with the same effective permissions. A permission-dependent outcome gets one scenario per group
+// that sees it differently; every group shows up in each use case and channel whose gate reads permissions.
+const rgIds = new Set();
+const roleOwner = new Map();
+for (const g of RGS || []) {
+    const name = g.id || '(no id)';
+    if (!g.id) errors.push('role group with no id');
+    if (rgIds.has(g.id)) errors.push(`duplicate role group: ${g.id}`);
+    rgIds.add(g.id);
+    if (!Array.isArray(g.roles) || !g.roles.length) errors.push(`role group ${name}: roles must list at least one seeded role`);
+    else for (const r of g.roles) {
+        if (roleOwner.has(r)) errors.push(`role ${r} is in role groups ${roleOwner.get(r)} and ${name}; a role belongs to one group`);
+        roleOwner.set(r, name);
+    }
+    if (!Array.isArray(g.permissions)) errors.push(`role group ${name}: permissions must be a list ([] for no access)`);
+    if (!g.evidence) errors.push(`role group ${name}: evidence is missing (the seed or role-permission row)`);
+}
+const groupsOf = s => s.roleGroup == null ? [] : [].concat(s.roleGroup);
+for (const s of SCS) {
+    const gs = groupsOf(s);
+    if (!gs.length) continue;
+    const name = s.id || '(no id)';
+    if (RGS == null) { errors.push(`${name}: roleGroup ${gs.join(', ')} but the file has no ROLE_GROUPS`); continue; }
+    if (Array.isArray(s.roleGroup) && !s.roleGroup.length) errors.push(`${name}: roleGroup is an empty list; leave it out`);
+    gs.filter(id => !rgIds.has(id)).forEach(id => errors.push(`${name}: roleGroup ${id} is not in ROLE_GROUPS`));
+    const roles = gs.flatMap(id => ((RGS.find(g => g.id === id) || {}).roles) || []);
+    if (roles.length && !String(s.title || '').startsWith(roles.join(', ') + ':')) warnings.push(`${name}: title should start with its group's roles: "${roles.join(', ')}: …"`);
+    const missing = roles.filter(r => !new RegExp(`\\b${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(s.given || ''));
+    if (missing.length) warnings.push(`${name}: given should name every role in its group (missing ${missing.join(', ')}) and the permission that makes the difference`);
+}
+for (const c of UCS) for (const k of c.channels || []) {
+    const mine = SCS.filter(s => s.useCase === c.id && s.surface === k);
+    const seen = new Set(mine.flatMap(groupsOf));
+    if (!seen.size || RGS == null) continue;
+    const absent = RGS.map(g => g.id).filter(id => !seen.has(id));
+    if (absent.length) warnings.push(`use case ${c.id} (${k}): its gate reads permissions but role group(s) ${absent.join(', ')} have no scenario; add the outcome they really get (a refusal counts)`);
+}
+
 // Merge: one scenario per rule. Same use case, channel, kind and story ref (exceptions: and message) is likely one rule.
 const BUDGET = 12;
 const groups = new Map();
 for (const s of SCS) {
     if (!s.useCase || !s.surface || !s.kind || s.kind === 'basic') continue;
     const msg = s.kind === 'exception' ? ((Array.isArray(s.expect) ? s.expect.join(' ') : '').match(/"[^"]+"/) || [''])[0] : '';
-    const key = [s.useCase, s.surface, s.kind, [...storyTokens(s.story)].sort().join('|'), msg].join('\n');
+    const key = [s.useCase, s.surface, s.kind, [...storyTokens(s.story)].sort().join('|'), msg, groupsOf(s).sort().join('|')].join('\n');
     groups.set(key, [...(groups.get(key) || []), s.id]);
 }
 for (const list of groups.values()) if (list.length > 1) warnings.push(`${list.join(', ')}: same use case, channel, kind and story ref; merge into one scenario (SKILL.md step 2b) unless the rule or message differs`);
@@ -273,6 +314,8 @@ for (const m of MMS) {
     for (const id of m.scenarios || []) if (!ids.has(id)) errors.push(`mismatch ${name}: scenario ${id} is not in SCENARIOS`);
 }
 
+for (const g of RGS || []) if (g.evidence) { const bad = badRef(g.evidence); if (bad) errors.push(`role group ${g.id}: evidence ${bad}`); }
+
 // Strings: every quoted text in a code scenario's expect is in the code. A value in the quote (a number, ALL_CAPS, a
 // kebab or dotted name) matches any value or placeholder there, so "Third thing was created." finds `${name} was created.`.
 // Text built at run time passes when it fills a format string at the line's evidence ("your role %s cannot %s. %s").
@@ -370,10 +413,12 @@ const acceptance = ACS == null ? null : { total: acCoverage.length, fullyCovered
 const core = { total: coreCount(SCS), percent: Math.round(coreShare * 100), ids: SCS.filter(s => s.core === true).map(s => s.id) };
 const evidence = { code: codeScenarios, withEvidence, specOnly, strings };
 const mismatches = MMS.map(m => ({ id: m.id, spec: m.spec, fix: m.fix, differs: m.differs, evidence: m.evidence, scenarios: m.scenarios || [] }));
-if (asJson) out(JSON.stringify({ useCases: UCS.length, scenarios: SCS.length, perUseCase, perSurface, perKind, core, acceptance, evidence, mismatches, errors, warnings }, null, 2));
+const roleGroups = (RGS || []).map(g => ({ id: g.id, roles: g.roles, permissions: g.permissions }));
+if (asJson) out(JSON.stringify({ roleGroups, useCases: UCS.length, scenarios: SCS.length, perUseCase, perSurface, perKind, core, acceptance, evidence, mismatches, errors, warnings }, null, 2));
 else {
     out(`${count(UCS.length, 'use case')}, ${count(SCS.length, 'scenario')} (${surfaceText(perSurface)}; ${KINDS.map(k => `${perKind[k]} ${k}`).join(', ')}); ${core.total} core (${core.percent}%)`);
     perUseCase.forEach(c => out(`  ${c.useCase} ${c.title} [${c.channels.join(', ')}]: ${c.count} (${surfaceText(c.perSurface)}) · core ${c.core}${c.core ? ` (${surfaceText(c.corePerSurface)})` : ''}`));
+    if (roleGroups.length) out(`${count(roleGroups.length, 'role group')}: ${roleGroups.map(g => `${g.id} = ${(g.roles || []).join(', ')} (${(g.permissions || []).join(', ') || 'none'})`).join('; ')}`);
     if (acceptance) out(`${acceptance.total} acceptance criteri${acceptance.total === 1 ? 'on' : 'a'}: ${acceptance.fullyCovered} covered on every channel`);
     out(`evidence: ${withEvidence} of ${SCS.length} scenarios; ${specOnly.length} from the spec only; ${strings.checked - strings.missing.length} of ${strings.checked} quoted strings found in the code`);
     out(`${MMS.length} mismatch${MMS.length === 1 ? '' : 'es'} between spec and code${MMS.length ? ':' : ''}`);

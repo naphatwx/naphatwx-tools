@@ -40,6 +40,7 @@ All scenarios
    Build the data in a fixture with its own `timeout`, or call `test.setTimeout()` after it is built,
    so a slow setup never eats the steps' time.
 3. Sign in as the role in `given` (e.g. VIEWER, EDITOR). Never test a refusal with an admin account.
+   A scenario with `roleGroup` names several roles: sign in as the group's first role in `ROLE_GROUPS`.
 4. Assert exactly what `expect` says: quoted messages verbatim, numbers, statuses, ids, what is absent.
 5. A test that may skip calls `test.skip(...)` before any `step()` or `apiStep()`, so it records no step.
    Do any lookup that decides the skip in `beforeAll`.
@@ -64,7 +65,8 @@ ui scenarios (Playwright browser test)
 10. For a write, also read it back through the API (page.request shares the session) inside a step.
 
 api scenarios (Playwright request test)
-11. Same tag and annotations. Use the `request` fixture signed in as the scenario's role.
+11. Same tag and annotations. Use the `request` fixture signed in as the scenario's role. A `roleGroup` scenario
+    repeats its calls once per role in the group, one `apiStep` per role, so the test proves every role gets the same answer.
 12. Every call is its own `await apiStep(request, '<plain sentence>', { method, url, data }, (res, body) => { expect... })`.
     It records the masked request and response. Never put a token in `data` or a step title.
 13. Read the route and its request / response shape from the code (handler, proto, OpenAPI). A route that

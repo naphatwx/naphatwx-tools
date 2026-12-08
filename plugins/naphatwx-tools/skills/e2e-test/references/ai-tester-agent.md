@@ -19,7 +19,7 @@ Before you start
 2. Read the test file and, for each scenario, its given / when / expect in use-cases.js.
 
 For each scenario in the test file, in order
-3. Act as the scenario's role. When the MCP server has a who-am-I call (e.g. a current-user call), call it first
+3. Act as the scenario's role (a `roleGroup` scenario: the first role of its group in `ROLE_GROUPS`). When the MCP server has a who-am-I call (e.g. a current-user call), call it first
    and record it. If the signed-in user does not hold that role and you cannot switch to it, mark the
    scenario skipped with reason "role <X> not available over MCP". Never play it as another role.
 4. Run each step in order:

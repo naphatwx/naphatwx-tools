@@ -58,7 +58,9 @@ let USE_CASES = [];
 /** @type {import('../use-cases.types').Scenario[]} */
 let CORE = [];
 let PLAY = [];
-try { const src = fs.readFileSync(ucFile, 'utf8'); USE_CASES = parseVar(src, 'USE_CASES'); CORE = parseVar(src, 'SCENARIOS'); }
+/** @type {import('../use-cases.types').RoleGroup[]} */
+let GROUPS = [];
+try { const src = fs.readFileSync(ucFile, 'utf8'); USE_CASES = parseVar(src, 'USE_CASES'); CORE = parseVar(src, 'SCENARIOS'); if (/\bROLE_GROUPS\s*=/.test(src)) GROUPS = parseVar(src, 'ROLE_GROUPS'); }
 catch (e) { errors.push(`${ucFile} is missing, not strict JSON or in the old format (write it with the generate-use-case skill): ${e.message}`); }
 try { PLAY = parseVar(read('shared/scenario-play.js'), 'SCENARIO_PLAY'); }
 catch (e) { errors.push(`shared/scenario-play.js is missing or not strict JSON: ${e.message}`); }
@@ -73,11 +75,11 @@ function statesOf() {
         // top-level const/let would stay script-scoped; var makes them reachable from runInContext
         vm.runInContext(read(f).replace(/^(const|let) (\w+) =/gm, 'var $2 ='), ctx, { filename: f });
     }
-    return vm.runInContext('({ ids: States.LIST.map(s => s.id), pages: States.PAGES.map(p => p.file) })', ctx);
+    return vm.runInContext('({ ids: States.LIST.map(s => s.id), roles: Object.fromEntries(States.LIST.map(s => [s.id, s.role])), pages: States.PAGES.map(p => p.file) })', ctx);
 }
 
-let stateIds = [], navPages = null;
-try { ({ ids: stateIds, pages: navPages } = statesOf()); }
+let stateIds = [], stateRoles = {}, navPages = null;
+try { ({ ids: stateIds, roles: stateRoles, pages: navPages } = statesOf()); }
 catch (e) { errors.push(`could not load shared/states.js: ${e.message}`); }
 
 const SURFACES = ['ui', 'mcp', 'api', 'job'];
@@ -106,6 +108,9 @@ for (const s of SCS) {
     if (!playIds.has(s.id)) { errors.push(`${s.id}: ui scenario with no play entry; add one`); continue; }
     for (const k of ['state', 'page', 'steps']) if (s[k] == null || s[k] === '' || (k === 'steps' && !s[k].length)) errors.push(`${s.id}: missing ${k}`);
     if (stateIds.length && !stateIds.includes(s.state)) errors.push(`${s.id}: state ${s.state} is not in states.js`);
+    // a roleGroup scenario plays as a role of its group, or it shows another group's outcome
+    const groupRoles = [].concat(s.roleGroup || []).flatMap(id => (GROUPS.find(g => g.id === id) || { roles: [] }).roles);
+    if (groupRoles.length && stateIds.includes(s.state) && !groupRoles.some(r => r.toLowerCase() === String(stateRoles[s.state] || '').toLowerCase())) errors.push(`${s.id}: roleGroup ${[].concat(s.roleGroup).join(', ')} is ${groupRoles.join(', ')}, but state ${s.state} uses role ${stateRoles[s.state] || '(none)'}`);
     if (!fs.existsSync(path.join(dir, 'page', `${s.page}.html`))) errors.push(`${s.id}: page/${s.page}.html does not exist`);
     else if (navPages && !navPages.includes(`page/${s.page}.html`)) errors.push(`${s.id}: page/${s.page}.html is not in States.PAGES, so free play can't reach it`);
 }

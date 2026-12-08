@@ -31,6 +31,7 @@ mcp / api / job steps (call)
 7. It matches expect exactly: quoted messages word for word, values, counts, error codes.
 8. No error marked as passed, unless the scenario expects that error.
 9. The right role: the who-am-I call, or the role the test signed in as, matches the scenario's given.
+   A `roleGroup` scenario: the role is in its group, and an api test has a step for every role in the group.
 10. No secret in the request or response (token, cookie, password). If you see one, flag it.
 
 Whole test

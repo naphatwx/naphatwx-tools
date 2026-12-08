@@ -121,7 +121,7 @@ This is the expensive step — delegate it to an `Explore` sub-agent, and ask fo
 | `state` | a `States.LIST` id |
 | `page` | screen file name without `.html` |
 | `params` | optional query params the screen needs (`{ "status": "FAILED" }`, `{ "modal": "CREATE" }`) |
-| `steps` | "How to play": imperative, with real values from the mock data (`Open the list of pluto`, `Type Third thing in Name`); a role scenario starts with the role and its permissions |
+| `steps` | "How to play": imperative, with real values from the mock data (`Open the list of pluto`, `Type Third thing in Name`); a role scenario starts with the role and its permissions; a `roleGroup` scenario plays as its group's first role and says the rest of the group sees the same |
 
 - **One scenario = one screen = one result.** An entry plays exactly one `state` with one `params`. Never `parts`, part buttons or a list of states; `check-scenarios.js` errors on a `parts` field. A scenario that needs a second state or screen is two scenarios: report it for the `naphatwx-tools:generate-use-case` skill.
 
@@ -154,8 +154,8 @@ This is the expensive step — delegate it to an `Explore` sub-agent, and ask fo
 
 - `states.js`:
     - `PAGES`: every screen, in the app's nav order; free play shows them as the nav.
-    - `DATA` (data sets: the entity a screen opens on, plus `blocked` when the spec shows a reason on an unavailable control), `ROLES` (the app's real role names and their `perms`) and `FAULTS` (one per upstream fault `fake-api.js` reads as `faults.<id>`). Together they are the free-play drawer.
-    - `LIST`: the mock states, each `id`, `data`, `role`, `faults` (ids from the lists above), `label`, `useCase` = the plan use cases it shows (`UC1 · UC2`), `hint` telling the viewer what to try. A role's `perms` include every permission the operations in its scenarios need.
+    - `DATA` (data sets: the entity a screen opens on, plus `blocked` when the spec shows a reason on an unavailable control), `ROLES` (the app's real role names and their `perms`; with `ROLE_GROUPS` in `use-cases.js`, one role per group member, with that group's `permissions`) and `FAULTS` (one per upstream fault `fake-api.js` reads as `faults.<id>`). Together they are the free-play drawer.
+    - `LIST`: the mock states, each `id`, `data`, `role`, `faults` (ids from the lists above), `label`, `useCase` = the plan use cases it shows (`UC1 · UC2`), `hint` telling the viewer what to try. A role's `perms` include every permission the operations in its scenarios need. A `roleGroup` scenario's state uses a role of that group.
     - Keep `build()`, `current` and `href()` as the template has them: `?state=` picks a mock state, `?free=1&data=&role=&faults=` a free pick.
 - `fake-api.js`: local data for the screens, not an API to play. Writes stay in storage across screens, so free play works like the real app until Reset. One async function per operation **a screen calls** in a `ui` scenario (refusal-only ones too, e.g. Update / Retry that the feature refuses), returning the real answer shape. Latency, permission checks, state faults, validation via `rules.js`, the real error codes and the code's exact messages (Hard Rule 5). Writes and side effects (audit rows, events) persist in `sessionStorage` under `STORE`; `log()` reads storage, since screens write it from inside their frames. Keep `reset()`: auto play calls it before every run, so each run starts clean.
 - `components.js`: the helpers the pages need, with the app's real class strings.

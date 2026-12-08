@@ -1,5 +1,5 @@
 // Synced from theme/use-cases.d.ts by theme/sync.mjs. Do not edit here.
-// Shape of use-cases.js (USE_CASES, SCENARIOS, ACCEPTANCE, MISMATCHES), written by the generate-use-case skill.
+// Shape of use-cases.js (ROLE_GROUPS, USE_CASES, SCENARIOS, ACCEPTANCE, MISMATCHES), written by the generate-use-case skill.
 // generate-use-case's check.js reads the field names of the interfaces below and rejects any other field.
 // Rules across entries (twins per channel, acceptance coverage, one basic per channel) stay in check.js.
 
@@ -28,6 +28,18 @@ export interface Evidence {
     roles?: CodeRef;
     /** One per expect line, same order: the code that produces it. */
     expect: [CodeRef, ...CodeRef[]];
+}
+
+/** Seeded roles with the same effective permissions for this feature. */
+export interface RoleGroup {
+    /** "FULL", "BASE", "NONE". */
+    id: string;
+    /** Every seeded role in the group: ["ADMIN", "OWNER"]. */
+    roles: [string, ...string[]];
+    /** Effective permissions for this feature: own grants + parent roles' grants − those a disabled feature removes. */
+    permissions: string[];
+    /** The seed or role-permission row behind it. */
+    evidence: CodeRef;
 }
 
 export interface UseCase {
@@ -60,6 +72,8 @@ export interface ScenarioFields {
     when: string;
     /** One line each; the first is the key outcome with its example. Text in double quotes is copied from the code. */
     expect: [string, ...string[]];
+    /** The ROLE_GROUPS id(s) when the outcome depends on the actor's permissions; a list only when groups share one outcome. Left out for a rule that is the same for every role. */
+    roleGroup?: string | [string, ...string[]];
     /** Left out = "code". */
     source?: Source;
     /** Required unless source is "spec". */

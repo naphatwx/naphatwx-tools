@@ -96,7 +96,7 @@ workers: <number of spec files, max 4>,
 - `outputDir` is relative to the folder that holds the Playwright config. Add `e2e-results/` to `.gitignore`.
 - `E2E_SPEC=<spec>` → the reporter writes into `<outputDir>/<spec>/`; unset → `<outputDir>/_adhoc/`. Every run reuses that folder; delete it for a clean start.
 - `E2E_RUN_DIR=<dir>` is an override for an odd folder. It must be inside `outputDir`, given from the repo root or from the config folder; any other path stops the run before anything is written.
-- **Login**: sign in once in a global setup and save `storageState`; every test reuses it. A scenario with another role signs in as that role in its own `test.use({ storageState })` or fixture. Use the repo's login helper or dev login. Read credentials from env vars, never from a file. The sign-in helper closes product tours and "what's new" overlays and marks them seen, so no shot shows them.
+- **Login**: sign in once in a global setup and save `storageState`; every test reuses it. A scenario with another role signs in as that role in its own `test.use({ storageState })` or fixture. A `roleGroup` scenario signs in as its group's first role in `ROLE_GROUPS`; an `api` one repeats its calls for every role in the group. Use the repo's login helper or dev login. Read credentials from env vars, never from a file. The sign-in helper closes product tours and "what's new" overlays and marks them seen, so no shot shows them.
 
 The report template is copied unchanged. Its scenario badge order: status → surface → title → kind → core.
 

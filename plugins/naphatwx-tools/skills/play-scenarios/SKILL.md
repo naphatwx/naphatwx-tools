@@ -87,7 +87,7 @@ $ARGUMENTS
 - From the plan folder: `overview.html` (scope, screens, errors) and `use-cases.js`.
 - Each scenario's `evidence` names its code: `entry` (the route, RPC, tool or command), `gate` (the check on the role) and the line behind each `expect`. Start the scan (step 2) there instead of searching.
 - When `<plan>/mock/shared/scenario-play.js` exists, it has each scenario's screen, params and steps. Start from it; names and values change to the seeded ones.
-- List per scenario: the screen and route, the data it needs, whether it **writes** (creates or changes data) or only reads, and the role it runs as with the permissions that matter (the scenario's `given` names them).
+- List per scenario: the screen and route, the data it needs, whether it **writes** (creates or changes data) or only reads, and the role it runs as with the permissions that matter (the scenario's `given` names them). A scenario with `roleGroup` runs as a role of that group in `ROLE_GROUPS`.
 - An **AI scenario** (no screen): list the MCP tool and its arguments (`mcp`), the REST or gRPC call (`api`), or the job command (`job`) it plays, and the ids it needs from a seed.
 
 ### 2. Scan the app
@@ -100,7 +100,7 @@ Delegate to an `Explore` sub-agent. Ask for concrete answers with `file:line`:
 - **API**: the create / read / update calls for every entity the scenarios need, their request shapes, validation (name length and characters, for `unique()`), and which states only a background job reaches (`PENDING → READY`).
 - **API auth**: how a script authenticates (API key header, service token, dev login). The env var that holds it.
 - **UI login**: a dev login route? Its method and shape (GET link or POST body), and the roles it accepts.
-- **Roles**: the permissions each of those roles holds, from the seed or permission map, as exact strings (`VIEWER: things.read`, no `things.create`).
+- **Roles**: the permissions each of those roles holds, from the seed or permission map, as exact strings (`VIEWER: things.read`, no `things.create`). `use-cases.js` has `ROLE_GROUPS` → start from its roles and permissions.
 - **Routes**: the URL of each screen, and the params that set a filter, tab or open a form.
 - **Framing**: `X-Frame-Options` or CSP `frame-ancestors` in dev.
 - **MCP**: the local MCP endpoint (e.g. `http://localhost:3000/mcp`), its transport, how a client authenticates (a personal token made on a local page or API), and the tool names. Does a tool describe its own fields (e.g. a schema or describe tool)?
@@ -160,7 +160,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 | `id` | the scenario's id; becomes `#sc-<id>` in links |
 | `seed` | `node seeds/<name>.mjs [args]`; prints `{"url"}`. Several scenarios share one seed with args |
 | `url` | only for a scenario with no seed: a fixed path starting with `/` |
-| `role` | optional role for this scenario (read-only user, another team) |
+| `role` | optional role for this scenario (read-only user, another team). A scenario with `roleGroup` signs in as the group's first role in `ROLE_GROUPS` unless the login can't use it; `check-live.js` errors when the role (or the default) is not in the group |
 | `steps` | "How to play": imperative; name the exact values the reviewer picks and should see, with `{key}` for what the seed creates (`Read the {ownerName} list: Second thing, then First thing.`) |
 | `prompt` | AI scenarios only: the text a viewer pastes into Claude Code, below. `{key}` tokens are filled from the seed's `values`; with no seed, the viewer types them |
 | `skip` | instead of the fields above, for a scenario you can't play live: one sentence saying why and where to play it instead |
@@ -168,7 +168,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 - **One scenario = one screen = one result.** An entry opens one screen from one seed or url. Never `parts`, part buttons or a list of seeds; `check-live.js` errors on a `parts` field. A scenario that needs a second seed or screen is two scenarios: report it for the `naphatwx-tools:generate-use-case` skill.
 - `title`, `story`, `surface` and `expect` come from `use-cases.js`; the file's last lines merge both lists. Keep those lines as the template has them: they keep every scenario in file order, skipped ones included.
 - The reviewer compares the screen with "What you should see", so the steps must lead to those exact values:
-    - A scenario that signs in as a role other than the default starts with that role and its relevant permissions: "You are signed in as VIEWER: has things.read, not things.create." Add any upstream rule the scenario depends on ("Your SSO user is in a group that can't edit this owner").
+    - A scenario that signs in as a role other than the default starts with that role and its relevant permissions: "You are signed in as VIEWER: has things.read, not things.create." A `roleGroup` scenario also says the rest of the group gets the same: "GUEST gets the same: it has no things.update either." Add any upstream rule the scenario depends on ("Your SSO user is in a group that can't edit this owner").
     - Use the values the seed really creates (names, tags, versions, titles). When they differ from the scenario's `e.g.` values, the seed wins in the steps; tell the user so the scenario can be updated with the `naphatwx-tools:generate-use-case` skill.
     - Never write `that <thing>`, `the newest <thing>`, `<placeholder>` or `owner-…` for a value the seed knows. Write a fixed value, or a `{key}` the seed returns in `values`. Before the seed runs, the page shows `[<label>: filled in after the seed]`. Only secrets keep a `<placeholder>`.
     - Before writing "tooltip", "hover" or "point at", read the control's component: a tooltip replaced by inline text is read, not hovered (`Read the amber reason under the card's title`).
@@ -218,7 +218,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 
 Do this after step 7 with the app up and `server.mjs` running, or when the user later asks to "play the AI scenarios" of a plan. Local only (Hard Rule 1).
 
-- Get a client the way a viewer would: a local token for each role the scenarios need, made through the app (its token page or API, signed in by the dev login). Keep tokens in scratch files only; never print them or write them to `live/`.
+- Get a client the way a viewer would: a local token for each role the scenarios need (for a `roleGroup` scenario, the role its entry signs in as), made through the app (its token page or API, signed in by the dev login). Keep tokens in scratch files only; never print them or write them to `live/`.
 - For each AI scenario, in order:
     - Seed it through the server, as the page does: `POST /__play/<id>` with header `X-Play: 1`. Fill the prompt's `{key}` tokens from the answer's `values`.
     - Do what the prompt says, as the scenario's role:

@@ -44,7 +44,13 @@ for (const f of ['live.js', 'server.mjs', ...seedFiles]) {
 /** @type {import('../use-cases.types').Scenario[]} */
 let CORE = [];
 let PLAY = [], CFG = {};
-try { CORE = parseVar(fs.readFileSync(ucFile, 'utf8'), 'SCENARIOS'); }
+/** @type {import('../use-cases.types').RoleGroup[]} */
+let GROUPS = [];
+try {
+    const ucSrc = fs.readFileSync(ucFile, 'utf8');
+    CORE = parseVar(ucSrc, 'SCENARIOS');
+    if (/\bROLE_GROUPS\s*=/.test(ucSrc)) GROUPS = parseVar(ucSrc, 'ROLE_GROUPS');
+}
 catch (e) { errors.push(`${ucFile} is missing or not strict JSON (write it with the generate-use-case skill): ${e.message}`); }
 try { const src = fs.readFileSync(path.join(dir, 'live.js'), 'utf8'); CFG = parseVar(src, 'LIVE_CONFIG'); PLAY = parseVar(src, 'LIVE_PLAY'); }
 catch (e) { errors.push(`live.js is missing or not strict JSON: ${e.message}`); }
@@ -121,6 +127,10 @@ PLAY.forEach((p, i) => {
     if (p.seed && !/^node seeds\/[\w.-]+\.mjs\b/.test(p.seed)) out(`note: ${where}: seed is not a seeds/*.mjs script; fine if it calls the API and prints {"url"}`);
     if (!Array.isArray(p.steps) || !p.steps.length) errors.push(`${where}: steps missing`);
     if (p.role && !['link', 'post'].includes(LOGIN.type)) errors.push(`${where}: role needs login type link or post`);
+    // a roleGroup scenario promises the outcome for every role in its group(s), so it must sign in as one of them
+    const groupRoles = [].concat(sc.roleGroup || []).flatMap(id => (GROUPS.find(g => g.id === id) || { roles: [] }).roles);
+    const asRole = p.role || CFG.role;
+    if (groupRoles.length && ['link', 'post'].includes(LOGIN.type) && !groupRoles.some(r => r.toLowerCase() === String(asRole || '').toLowerCase())) errors.push(`${where}: roleGroup ${[].concat(sc.roleGroup).join(', ')} is ${groupRoles.join(', ')}, but it signs in as ${asRole || 'no role'}; set "role" to ${groupRoles[0]}`);
     const steps = (p.steps || []).join(' ');
     const hover = steps.match(/\b(tooltip|hover|point at)\b/i);
     if (hover) warnings.push(`${where}: a step says "${hover[1]}"; confirm in the component that the control still has one (not inline text)`);
