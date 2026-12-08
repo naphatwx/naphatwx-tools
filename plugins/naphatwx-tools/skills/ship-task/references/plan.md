@@ -112,7 +112,7 @@ Set the status line to `Phase: 1 · … · Next: say "implement"` and fill `## S
 - What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR.
 
 Then wait.
-- "implement" → run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.
+- "implement" → write the task README (`SKILL.md` → README), run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.
 - Changes → a new decision goes back to the grill for that question, a wording or scope fix back to step 4;
   run spec verify again only for the apps the change touches, then stop here again.
 - `/ship-task <number>` on a task at this stop shows the summary again and waits.

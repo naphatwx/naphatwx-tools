@@ -22,6 +22,7 @@ $ARGUMENTS
 Setup               tasks/ at the project root
 Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
+README              task README.md from the confirmed plan
 Branches            per repo: GitLab branch + draft MR, then local worktree
 Phase 2  Code       owners split as the repo says, contract owner first; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
@@ -31,14 +32,14 @@ Phase 5  Docs       update the docs the profile lists, task README.md, final sum
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
 ```
 
-Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
+README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
 |---|---|
 | Start, any phase | `${CLAUDE_SKILL_DIR}/references/profile.md`, `${CLAUDE_SKILL_DIR}/references/roles.md` |
 | 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md`, then the templates it picks |
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
-| 5, `readme` | `${CLAUDE_SKILL_DIR}/references/readme.md` |
+| README, 5, `readme` | `${CLAUDE_SKILL_DIR}/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
 
 ## Start
@@ -60,6 +61,10 @@ Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **
    - History (what changed, test runs, things found) goes to `log.md`, 1–3 dated lines per phase.
 5. **Task files.** `plan.md` is read on every resume. Read `tasks.md`, `decisions.md`, `contracts.md` and `research.md` only when the step needs them; never read `log.md` to resume.
 6. **Old plans.** A `plan.md` without `## Status` or IDs (A#, D#, T#), with `## Order` or `## Dependencies & assumptions`, or with `## Decisions` or `## Data / API` inside it, is an older shape. Before its next phase, offer once to move it to the current files (`${CLAUDE_SKILL_DIR}/references/plan.md` → 4. Draft). Move it only on a yes: regroup, keep every current fact and every ID, drop struck text, move history to `log.md`.
+
+## README
+
+Runs when the user says "implement" at the plan stop, before Branches. Write the task `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then go on. Phase 5 writes it again from the code.
 
 ## Branches
 
