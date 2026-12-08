@@ -174,6 +174,17 @@ for (const s of SCS) {
     const missing = roles.filter(r => !new RegExp(`\\b${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(s.given || ''));
     if (missing.length) warnings.push(`${name}: given should name every role in its group (missing ${missing.join(', ')}) and the permission that makes the difference`);
 }
+// A gate that reads permissions needs ROLE_GROUPS; groups written only in prose leave every check above unrun.
+// Permission strings look like a.b or a:b (PERM below); a seed ref in evidence.roles means the same.
+const PERM_IN = /\b[a-z][a-z0-9_-]*(?:[.:][a-z][a-z0-9_-]*)+\b/g;
+const namesPerm = s => s.source !== 'spec' && ((s.evidence && s.evidence.roles) || (String(s.given || '').match(PERM_IN) || []).some(p => !/^(e\.g|i\.e)$/.test(p) && !/\.(md|js|mjs|ts|json|html|sql|go|ya?ml)$/.test(p)));
+const gated = SCS.filter(namesPerm).map(s => s.id);
+if (RGS == null && gated.length) errors.push(`no ROLE_GROUPS, but ${gated.length} scenario(s) name a permission or a role seed (${gated.slice(0, 5).join(', ')}${gated.length > 5 ? ', …' : ''}); work out the role groups from the seeds and add ROLE_GROUPS + roleGroup (SKILL.md step 1b)`);
+for (const s of RGS ? SCS : []) {
+    if (s.roleGroup != null) continue;
+    const g = RGS.find(g => Array.isArray(g.roles) && g.roles.length && String(s.title || '').startsWith(g.roles.join(', ') + ':'));
+    if (g) warnings.push(`${s.id}: title starts with role group ${g.id}'s roles but has no roleGroup; set "roleGroup": "${g.id}"`);
+}
 for (const c of UCS) for (const k of c.channels || []) {
     const mine = SCS.filter(s => s.useCase === c.id && s.surface === k);
     const seen = new Set(mine.flatMap(groupsOf));

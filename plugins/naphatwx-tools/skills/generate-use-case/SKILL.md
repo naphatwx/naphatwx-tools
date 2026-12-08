@@ -44,7 +44,7 @@ Where the file goes (`<plan>`):
 - The file is in the old format (`USE_CASE_FLOWS` + `USE_CASES`, grouped by flow `3.N`) → rewrite it in the new one: each flow that is a user goal becomes a use case, each old use case becomes a scenario with the same `id`. Move the scenarios of a flow that is not a goal (step 1).
 - A file with no `channels`, no `ACCEPTANCE`, no `kind`, or MCP scenarios marked `surface: "api"` → update it in place: set `mcp`, add `channels`, `ACCEPTANCE` and `kind`, then add the missing twins. Keep every id.
 - A file with scenarios but no `evidence` (written before code tracing) → trace each scenario as in step 1b and add its `evidence`, keeping its id. A scenario whose trace shows other behaviour is rewritten to the code's behaviour, and the gap goes in `MISMATCHES`.
-- A file with permission-dependent scenarios but no `ROLE_GROUPS` → work out the groups (step 1b), then split and merge those scenarios by group (step 2, "Role groups"). Keep every id that still fits one group; list new and removed ids in the reply.
+- A file with permission-dependent scenarios but no `ROLE_GROUPS` (`check.js` errors on it, even when the groups are written in prose) → work out the groups (step 1b), then split and merge those scenarios by group (step 2, "Role groups"). Keep every id that still fits one group; list new and removed ids in the reply.
 - Run by `naphatwx-tools:design-feature` → it passes `<plan>` and `.parts/brief.md`; read the brief for the goals and the intent. Step 1b still applies: every scenario is traced in the code when the code exists.
 
 ## Hard Rules
