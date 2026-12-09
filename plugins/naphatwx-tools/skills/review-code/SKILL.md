@@ -243,8 +243,8 @@ folder **if one exists**:
 
 ## Review Severity Levels
 
-- **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs)
-- **WARNING**: Bugs, performance issues, minor inconsistencies (reuse: see step 4)
+- **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs), and bugs that make the main path do the wrong thing (inverted condition, wrong result, wrong data saved)
+- **WARNING**: Bugs only on an edge path, performance issues, minor inconsistencies (reuse: see step 4)
 - **SUGGESTION**: Style improvements, refactoring opportunities
 
 ## Out of Scope — Never Report

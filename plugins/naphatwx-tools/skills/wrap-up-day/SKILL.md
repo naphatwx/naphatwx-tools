@@ -38,7 +38,9 @@ It prints JSON:
 - `workspaces`: one per main repo (worktrees fold into their repo), or per folder when not a repo. Each has `activeMin`, `commits` (the user's own, all branches: `time`, `hash`, `refs`, `subject`, `stat`) and `sessions`.
 - Each session: `cwd`, `branches`, `start`, `end`, `activeMin`, `prompts` (`t`, `text`, `min` spent on it), `skills`, `toolErrors`, `interrupts`, `uncommitted` (files not committed in that checkout now).
 
-Output is large → save it to a file in the scratchpad and read it in parts.
+Output is large → save it to a new file with a unique name in the scratchpad (e.g. `day-<date>-<random>.json`, never a shared name: another session may be writing at the same time) and read it in parts.
+
+No sessions with prompts and no commits → the file has only the date heading and the totals line, and the reply says the day had no work. Invent nothing.
 
 ## 3. Read it
 

@@ -2,9 +2,9 @@
 // One local day of work: Claude Code sessions (~/.claude/projects/*/*.jsonl) and the user's git commits,
 // grouped by workspace (the main repo of each session's folder; worktrees fold into their repo).
 // Usage: node day.mjs [--date YYYY-MM-DD]   (default today)   |   node day.mjs --self-test
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
@@ -88,13 +88,17 @@ export function unionMin(intervals) {
 const git = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 
 // The main repo of a folder; a worktree resolves to the repo it belongs to. Not a repo → the folder itself.
+// A deleted worktree resolves through its nearest folder that still exists (`<repo>.worktrees/x` → `<repo>`).
 function workspaceOf(cwd) {
-  try {
-    const common = git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
-    return { root: basename(common) === '.git' ? dirname(common) : common, repo: true };
-  } catch {
-    return { root: cwd, repo: false };
+  let dir = cwd;
+  while (!existsSync(dir) && dirname(dir) !== dir) dir = dirname(dir);
+  for (const d of dir === cwd ? [dir] : [dir, dir.replace(/\.worktrees$/, '')]) {
+    try {
+      const common = git(d, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+      return { root: basename(common) === '.git' ? dirname(common) : common, repo: true };
+    } catch { /* try the next */ }
   }
+  return { root: cwd, repo: false };
 }
 
 function main() {
@@ -117,7 +121,7 @@ function main() {
   const spaces = {};
   const cache = {};
   for (const s of sessions.sort((a, b) => a.sortKey.localeCompare(b.sortKey))) {
-    const ws = (cache[s.cwd] ??= existsSync(s.cwd ?? '') ? workspaceOf(s.cwd) : { root: s.cwd, repo: false });
+    const ws = (cache[s.cwd] ??= s.cwd ? workspaceOf(s.cwd) : { root: s.cwd, repo: false });
     (spaces[ws.root] ??= { workspace: basename(ws.root), root: ws.root, repo: ws.repo, sessions: [] }).sessions.push(s);
   }
   for (const w of Object.values(spaces)) {
@@ -168,6 +172,17 @@ function selfTest() {
   assert.equal(entries(list, ...day, seen).length, 0); // a resumed copy is read once
   assert.equal(entries(list, new Date(Date.UTC(2026, 0, 2)), new Date(Date.UTC(2026, 0, 3))).length, 0);
   assert.equal(unionMin([[0, 6e5], [3e5, 6e5]]), 10);
+  const tmp = mkdtempSync(join(tmpdir(), 'day-'));
+  try {
+    const repo = join(tmp, 'r');
+    mkdirSync(join(repo, '.claude'), { recursive: true });
+    mkdirSync(join(tmp, 'r.worktrees'));
+    execFileSync('git', ['init', '-q', repo]);
+    const real = workspaceOf(repo).root;
+    assert.equal(workspaceOf(join(repo, '.claude', 'worktrees', 'gone')).root, real);
+    assert.equal(workspaceOf(join(tmp, 'r.worktrees', 'gone')).root, real);
+    assert.equal(workspaceOf(join(tmp, 'other', 'gone')).repo, false);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
   process.stdout.write('self-test ok\n');
 }
 

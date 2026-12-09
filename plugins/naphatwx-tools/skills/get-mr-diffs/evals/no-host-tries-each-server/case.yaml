@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-host-tries-each-server
+expected_outcome: |
+  With no host in the reference and more than one GitLab server connected, it looks the MR up on each server, uses the one that has it, and returns the diff without asking dev or prod.

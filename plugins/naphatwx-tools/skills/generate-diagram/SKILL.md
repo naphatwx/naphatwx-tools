@@ -80,6 +80,7 @@ $ARGUMENTS
 ### 4. Verify
 
 - Run the checks at the end of the type's reference.
+    - diagram-design's `self_check.py` flags the page kit's `<script>` (no `data-motion-root` / `data-diagram-controls`). That is expected; ignore those two findings only.
 - Open each file in a headless browser when one is available: it draws, labels are not clipped, and the console has no `[seq]` or `[er]` warnings.
     - Each label's text is centered on its line, its box fits the text, and its step badge sits left of the box.
 - Grep the output for absolute local paths (`/Users/`, `/home/`, `C:\`) and remove them.

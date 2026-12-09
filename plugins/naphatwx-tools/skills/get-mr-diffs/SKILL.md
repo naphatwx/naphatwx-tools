@@ -21,9 +21,13 @@ exclude test files"). Apply them on top of this flow.
 
 ### 2. Fetch MR metadata (MCP)
 
-Use the user's GitLab MCP server, whatever its name. If there are several,
-use the one the repo guide (`AGENTS.md`, `CLAUDE.md`) names, else the one
-whose host matches the MR URL or `origin`. Still unclear → ask the user.
+Use the user's GitLab MCP server, whatever its name. If there are several:
+1. The repo guide (`AGENTS.md`, `CLAUDE.md`) names one → use it.
+2. The MR URL or `origin` has a host → use the server on that host. A server's
+   name may not show its host: its info tool (e.g. `health_check`) does.
+3. Still no match (e.g. `project!iid` outside a GitLab repo) → call
+   `get_merge_request` on each server in turn and stop at the first that
+   returns the MR. None returns it → report each server's error and stop.
 
 Call `get_merge_request` (project_id + merge_request_iid). Note:
 
@@ -47,7 +51,8 @@ guess another target.
 If the repo was found locally:
 
 ```bash
-git -C <repo> fetch origin
+git -C <repo> cat-file -e <base_sha>^{commit} && git -C <repo> cat-file -e <head_sha>^{commit} \
+  || git -C <repo> fetch origin                        # fetch only when a SHA is missing
 git -C <repo> log --oneline <base_sha>..<head_sha>    # commits
 git -C <repo> diff --stat <base_sha>..<head_sha>      # changed files
 git -C <repo> diff <base_sha>..<head_sha> -- <paths>  # read specific areas

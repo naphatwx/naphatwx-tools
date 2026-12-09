@@ -25,7 +25,7 @@ files written + verified
 
 ## 3. Brief for each agent
 
-- Open the file in a headless browser (Playwright when installed, else Chrome / Chromium `--headless`, with `--allow-file-access-from-files`).
+- Open the file in a headless browser (Playwright when installed, else Chrome / Chromium `--headless`, with `--allow-file-access-from-files`). Add `--use-mock-keychain --password-store=basic` to the launch args, so macOS never asks for the keychain.
     - Widths: 1300, 1920 and 2560px. A full-window page (slides, a mock frame) also at 1280×720; step through every slide or state.
     - Take a full-page screenshot at each width and look at it.
     - No browser at all → read the HTML and CSS instead, and say the review is static.

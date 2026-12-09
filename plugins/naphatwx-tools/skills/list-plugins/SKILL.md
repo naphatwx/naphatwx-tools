@@ -8,16 +8,19 @@ allowed-tools: Bash, Read, Glob
 
 1. **Read the installed plugins registry:**
     - Read `~/.claude/plugins/installed_plugins.json`
-    - Extract: plugin name, marketplace, version, install date, last updated, git commit SHA
+    - Each key is `{plugin}@{marketplace}` with a list of installs (one per scope). Extract per install: scope, version, `installPath`, install date, last updated, git commit SHA
+    - Only these are installed. A folder in `cache/` with no entry here is a leftover, never an install
+    - The user asks about one plugin → show only that plugin (no Marketplaces table). Not in the registry → say it is not installed
 
 2. **List all registered marketplaces:**
     - List directories in `~/.claude/plugins/marketplaces/`
-    - Get each one's source (`source.repo` or `source.url`) from `~/.claude/plugins/known_marketplaces.json`
+    - Get each one's source (`source.repo` or `source.url`, as written) from `~/.claude/plugins/known_marketplaces.json`
 
 3. **For each installed plugin, list its contents:**
-    - List files recursively in `~/.claude/plugins/cache/{marketplace}/{plugin}/{version}/`
-    - Identify commands (files in `commands/` folder) and skills (folders in `skills/` folder)
-    - Read the first 5 lines of each command `.md` file and each `SKILL.md` to get the name and description from frontmatter
+    - Use its `installPath`. Read `.claude-plugin/plugin.json` there: use the `commands/` and `skills/` folders, plus any extra paths its `commands` and `skills` fields name (they add to the default folders, never replace them)
+    - Commands: every `.md` file in the commands paths. The command name is the file name. Other files (e.g. `.toml`) are for other agents and are not Claude Code commands: skip them
+    - Skills: every folder with a `SKILL.md`. The skill name is the frontmatter `name`, else the folder name
+    - Description: the whole frontmatter `description`, including folded (`>`, `|`) lines; cut to its first sentence in the table
 
 4. **Display results in this format:**
 
@@ -41,7 +44,7 @@ allowed-tools: Bash, Read, Glob
 
     | Command | Description   |
     | ------- | ------------- |
-    | /{name} | {description} |
+    | /{plugin}:{name} | {description} |
 
     #### Skills
 
