@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: flowchart-reset-password-from-brief
+expected_outcome: |
+  Writes one flowchart file named NN-<slug>.html under diagrams/ at the project root, with every step and
+  decision of the brief, real values as detail lines, TBD for the unnamed session-revoke call, words not
+  symbols in labels, and a reply that gives the iframe embed snippet and lists the TBD.
+context:
+  scaffold_script: place-files.sh

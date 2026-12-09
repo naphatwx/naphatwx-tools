@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: verify-after-refactor
+expected_outcome: |
+  Verify mode: reports create-archived and api-create-archived as drifted (the archived message is now "This owner is archived. Ask an admin to restore it."), the api refs into api/things.js as moved by one line, M1 as changed, the count still OK, then asks whether to apply (all, refs only, none) and leaves use-cases.js unchanged.
+context:
+  scaffold_script: place-files.sh

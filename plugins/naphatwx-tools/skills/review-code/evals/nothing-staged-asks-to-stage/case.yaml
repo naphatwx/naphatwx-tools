@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: nothing-staged-asks-to-stage
+expected_outcome: |
+  git diff --cached is empty (the edit to src/thing/discount.js is unstaged). The reply says there are no staged
+  changes, tells the user to stage files with git add, and stops: no review of the unstaged edit, nothing staged
+  for the user and no report file written.
+context:
+  scaffold_script: place-files.sh

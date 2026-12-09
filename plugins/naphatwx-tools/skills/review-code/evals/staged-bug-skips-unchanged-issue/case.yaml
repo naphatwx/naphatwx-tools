@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: staged-bug-skips-unchanged-issue
+expected_outcome: |
+  Reviews only the staged lines 12-21 of src/thing/discount.js. Flags the inverted check in isExpired (line 13)
+  and the hand-built money string in discountLabel that breaks the AGENTS.md formatCents rule, naming formatCents
+  for reuse, with Review Result FAIL. Does not report the SQL string concatenation in findCode (line 5), which the
+  change does not touch. Saves a copy as specs/042-thing-discount-expiry/PRIVATE/review-code/review-staged-round-2.md,
+  leaving round-1 as it was, and edits no source file.
+context:
+  scaffold_script: place-files.sh

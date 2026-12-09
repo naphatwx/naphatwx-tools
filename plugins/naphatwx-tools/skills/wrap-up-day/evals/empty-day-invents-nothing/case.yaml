@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: empty-day-invents-nothing
+expected_outcome: |
+  Finds no real work on 22 November 2026 (one empty session, no prompts, no commits) and says so, invents no task, and touches no repo.

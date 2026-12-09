@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: saturday-21-nov-groups-by-workspace
+expected_outcome: |
+  Writes logs/21-november-2026.md for Saturday 21 November 2026: 18m active, 4 commits, a tasks table by time, the naphatwx-tools tasks with commits 198b780, 65f9f84 and cecb2c6 in timed blocks, noise dropped, and no repo touched.

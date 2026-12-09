@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: keeps-notes-on-rewrite
+expected_outcome: |
+  Rewrites logs/15-november-2026.md whole from the real data (Sunday, 1h 2m active, daily-news commit 297e131), drops the stale my-app task, and keeps the user's ## Notes section word for word.
+context:
+  scaffold_script: place-files.sh

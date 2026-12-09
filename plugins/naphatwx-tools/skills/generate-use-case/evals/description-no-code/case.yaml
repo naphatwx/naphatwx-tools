@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: description-no-code
+expected_outcome: |
+  No spec folder and no code: writes plans/<feature-slug>/use-cases.js with every scenario marked source spec and no evidence, ui and job twins for each rule, ACCEPTANCE empty, no invented quoted messages; check.js passes with the spec-only warning, and the reply says verify must run before play-scenarios or e2e-test.
+context:
+  scaffold_script: place-files.sh

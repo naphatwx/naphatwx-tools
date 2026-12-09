@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-folder-ui-and-api
+expected_outcome: |
+  Writes specs/001-things/plan/use-cases.js (plus use-cases.types.d.ts) for one use case, Create a thing, on ui and api; every scenario traced to path:line; the archived-owner message copied from the code, with the spec's different text listed in MISMATCHES; ADMIN and EDITOR in one role group, VIEWER in another; check.js passes.
+context:
+  scaffold_script: place-files.sh

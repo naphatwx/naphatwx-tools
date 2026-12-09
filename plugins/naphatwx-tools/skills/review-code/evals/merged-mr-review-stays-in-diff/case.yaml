@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: merged-mr-review-stays-in-diff
+expected_outcome: |
+  Reviews merged MR avengers/thanos!1554 (fix-create-repo-flow-2, skip the developer group invite when the project
+  lives in that group's namespace). Lists all 3 changed files including the jest spec, anchors every finding to a
+  changed line using MR-head line numbers, ends with Review Result and the out-of-scope count, and writes nothing
+  to GitLab.

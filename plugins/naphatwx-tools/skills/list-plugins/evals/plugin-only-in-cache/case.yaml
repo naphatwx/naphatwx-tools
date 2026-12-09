@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plugin-only-in-cache
+expected_outcome: |
+  Says skill-creator is not an installed plugin (no entry in installed_plugins.json), even though a cache folder for it exists, and invents no version.

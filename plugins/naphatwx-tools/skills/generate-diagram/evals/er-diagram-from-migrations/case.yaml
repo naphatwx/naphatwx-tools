@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: er-diagram-from-migrations
+expected_outcome: |
+  Writes diagrams/er-diagram.html with the four tables and three foreign keys from the migrations, marks
+  004's added and dropped columns as changes, keeps the dark theme with one Export PDF button and no web
+  font, and replies with the "Open ER diagram" link snippet.
+context:
+  scaffold_script: place-files.sh

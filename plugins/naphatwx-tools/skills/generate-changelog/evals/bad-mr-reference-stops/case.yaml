@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: bad-mr-reference-stops
+expected_outcome: |
+  The MR lookup returns 404 Not Found; the reply reports that MR !99999 could not be fetched and stops, with no changelog code block and no guess at another MR.

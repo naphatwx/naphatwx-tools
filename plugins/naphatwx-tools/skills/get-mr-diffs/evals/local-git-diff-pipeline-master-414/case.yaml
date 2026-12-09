@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: local-git-diff-pipeline-master-414
+expected_outcome: |
+  Reads MR metadata from the prod GitLab MCP, finds the local pipeline-master checkout, and reads the diff with git over base_sha..head_sha (7e7ba7d0..3791c229): one commit, 8 files.

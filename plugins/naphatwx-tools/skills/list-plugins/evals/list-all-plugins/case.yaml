@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: list-all-plugins
+expected_outcome: |
+  Lists every marketplace with its source and every installed plugin from installed_plugins.json, with version, dates, short commit, commands and skills, and nothing that is only a leftover in the cache.

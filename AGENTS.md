@@ -9,10 +9,14 @@
 - Refer to other skills by full name, e.g. the `naphatwx-tools:get-mr-diffs` skill.
 - Paths an agent opens, runs or copies: `${CLAUDE_SKILL_DIR}/...` for the skill's own files, `${CLAUDE_SKILL_DIR}/../<skill>/...` for another skill's files.
 - Sub-agents: name the type, `Explore` for read-only search, `general-purpose` for work that edits, runs commands or uses a browser.
-- Skill folders: `scripts/` (code the agent runs), `references/` (docs loaded when needed), `assets/` (files that go into the output or the repo: templates, copied code, preview data). No other folder names.
+- Skill folders: `scripts/` (code the agent runs), `references/` (docs loaded when needed), `assets/` (files that go into the output or the repo: templates, copied code, preview data), `evals/` (test cases, below). No other folder names.
 - `skills/<name>/README.md` is for people; agents follow `SKILL.md` only. `assets/README.md` ships inside the generated folder.
 - No filler text in any skill or template. Add no intro line, subtitle, legend or note that repeats a heading or explains what the page shows, and no section or example block the user did not ask for. Every page-making `SKILL.md` repeats this as a rule, because agents read only `SKILL.md`.
 - Keep every skill, script, template and example generic, so it works in any project. Never name a real project, company, repo, branch, environment, URL, team or person; use placeholders (`my-app`, `main`, `Thing`, `pluto`). This covers names hidden inside code identifiers too. A skill reads project details from the project at run time (its guide, code, config), never from the skill itself. When porting from a project's own skill, keep the method and drop its project parts.
+  - Exception: `evals/` may name real test targets (a build URL, an MR, a job), because a test needs a real thing to run on.
+- Create or edit a skill with the `skill-creator` skill: draft or change it, run its `evals/` with and without the change, and review the results before you commit.
+  - `evals/<case-name>/` holds `prompt.md`, `case.yaml` and one `graders/` file per check, in the layout `claude plugin eval` reads.
+  - Test results go to `skill-workspace/` at the repo root (git-ignored), never into the skill folder.
 - `plugins/naphatwx-tools/hooks/` holds the Claude Code hooks: response rules (always on) and herdr tab name (opt-in by `NAPHATWX_HERDR_TAB_NAME=1`). They are wired inline in `plugin.json`. Don't add a `hooks/hooks.json`: Claude auto-loads it too, and the hook would run twice.
 
 ## Theme
@@ -70,6 +74,6 @@ When any skill or hook is added, updated, or removed, you **must** bump the `ver
 
 Both files must always have matching versions.
 
-A README-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps both.
+A README-only or `evals/`-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps both.
 
 When adding or removing a skill, also update the `skills` list in `plugins/naphatwx-tools/.claude-plugin/plugin.json`.

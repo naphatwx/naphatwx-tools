@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: one-plugin-devops-toolbox
+expected_outcome: |
+  Shows only devops-toolbox: its installed version from installed_plugins.json, and complete commands and skills tables read from that version's cache folder.

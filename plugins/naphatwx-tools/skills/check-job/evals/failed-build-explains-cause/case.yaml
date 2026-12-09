@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: failed-build-explains-cause
+expected_outcome: |
+  Reports aladdin-pre-build-merge #2 as FAILURE, names the failed stage, quotes the log lines that prove the cause, and ends by asking the user to review the evidence before any fix.

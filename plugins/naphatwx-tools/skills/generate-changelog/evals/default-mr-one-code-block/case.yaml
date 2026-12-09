@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: default-mr-one-code-block
+expected_outcome: |
+  Fetches merged MR avengers/thanos!1952 (base d4d47f32..head 3600ce6b), prints one short chat note naming the MR as merged, then one text code block: a title ending (MR !1952) and one bullet per area on the stale app-list fix on the repository page, with no spec label, paths or branch names.

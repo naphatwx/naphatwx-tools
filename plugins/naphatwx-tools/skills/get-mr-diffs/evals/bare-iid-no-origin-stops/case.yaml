@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bare-iid-no-origin-stops
+expected_outcome: |
+  The current repo has no origin remote, so the project path cannot be derived from a bare IID. The run says what is missing (the project) and stops without calling GitLab.
+context:
+  scaffold_script: place-files.sh

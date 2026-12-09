@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mcp-fallback-thor-1437
+expected_outcome: |
+  Reads MR metadata from the prod GitLab MCP, finds no local checkout of avengers/thor next to the current repo, and gets the diff through the MCP: one file, Thor/Controllers/CCTVController.cs.

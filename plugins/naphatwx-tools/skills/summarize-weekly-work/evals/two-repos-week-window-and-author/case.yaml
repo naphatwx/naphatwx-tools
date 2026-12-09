@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: two-repos-week-window-and-author
+expected_outcome: |
+  Scans both repos (all branches) for Pluto's commits from Mon 2 to Sun 8 June 2025 only,
+  leaves out Mars's commits and anything dated 1 June or earlier or 9 June or later,
+  merges the CSV export (api + web) into one item, and writes at most 5 items,
+  each 140 characters or less in its own text code block with the number outside.
+context:
+  scaffold_script: place-files.sh
