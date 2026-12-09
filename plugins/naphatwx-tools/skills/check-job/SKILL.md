@@ -25,9 +25,12 @@ $ARGUMENTS
   use the one the repo guide (`AGENTS.md`, `CLAUDE.md`) names, else the one
   whose host matches the build URL. Still unclear → name the servers found
   and stop.
-- Tool names below are the first choice. If the server lacks one, use its
-  full console output tool (e.g. `get_build_console_output`) and search it
-  yourself.
+- Tool names below are the first choice. Servers differ, so list the
+  server's tools once (one ToolSearch) before step 2. If the server lacks a
+  tool, use its full console output tool (e.g. `get_build_console_output`):
+  pass a regex `pattern` if it takes one, else read it and search it yourself.
+- Every console search also matches `Finished:`. No match at all means the
+  search failed, not that the log is clean: retry without the pattern.
 - If no Jenkins MCP tool is reachable from this sub-agent, report that and
   stop. Do not hand the polling back to the main session.
 - If the MCP returns an authentication error, tell the user the Jenkins MCP
@@ -60,7 +63,8 @@ Call `get_build` with `fullname` and `number`. Record:
 - `building` (true while running)
 - `result` (`SUCCESS`, `FAILURE`, `UNSTABLE`, `ABORTED`, `NOT_BUILT`, or null)
 - `duration`, `estimatedDuration`, `timestamp`
-- trigger cause (from `actions[].causes[].shortDescription`)
+- trigger cause (from `actions[].causes[].shortDescription`; missing → the
+  console's `Started by` line, or a merge request line near the top)
 - `url`
 
 If the build does not exist, report that and stop.
@@ -109,7 +113,7 @@ Limits:
 | `NOT_BUILT` | Skipped                                  | Report, stop             |
 
 If the job runs a quality gate (e.g. SonarQube, per the repo guide or the
-log), then even on `SUCCESS` run one `search_build_console` for
+log), then even on `SUCCESS` run one console search for
 `Quality Gate` and `FAILED`. Some gates fail without failing the build. If
 found, mention it as a warning.
 
