@@ -1,6 +1,6 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...) in one tasks folder per device, outside every repo, picked once with "/ship-task setup". Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...) in a tasks folder outside every repo, picked per device and per folder with "/ship-task setup". Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
 argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
@@ -19,7 +19,7 @@ $ARGUMENTS
 ## Phases
 
 ```text
-Setup               the tasks folder of this device (else: run "setup")
+Setup               the tasks folder for this repo (else: run "setup")
 Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
 README              task README.md from the confirmed plan
@@ -77,7 +77,7 @@ Run every phase in order and ask the user nothing:
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
-2. **Tasks folder.** Read `tasksDir` from `~/.claude/naphatwx-ship-task/config.json`. Missing → stop: "No tasks folder on this device. Run `/ship-task setup`." Never pick one yourself.
+2. **Tasks folder** (`<tasksDir>`): `node "${CLAUDE_SKILL_DIR}/scripts/tasks-dir.mjs" "$(git rev-parse --show-toplevel)"`. It fails → stop and show its message. Never pick a folder yourself.
    - Find a task in `<tasksDir>`, then in the older `tasks/` of this repo and its worktrees (`git worktree list`).
    - A new task: next number = 1 + the highest `NNN` in those folders (001 when none). Say it in one line: "Next: 043 (highest 042)".
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.

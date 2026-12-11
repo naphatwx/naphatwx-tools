@@ -25,7 +25,7 @@ $ARGUMENTS
 Phases are always the ship-task phases: `Plan`, `Code`, `Checkpoint`, `Review`, `Tests`, `Docs`, `Pre-merge`.
 
 - **Task mode** (the usual case): a task number (`043`), a `tasks/NNN-slug/` or `specs/NNN-slug/` folder, or nothing while the current branch matches a task's `Branch:` line.
-  - Find the folder: ship-task → the `tasksDir` in `~/.claude/naphatwx-ship-task/config.json`, then `tasks/` of this repo and its worktrees (`git worktree list`); ship-task-with-speckit → `specs/` of this repo and its worktrees. Its status file is `plan.md` for ship-task, `status.md` in `specs/`.
+  - Find the folder: ship-task → the folder `node "${CLAUDE_SKILL_DIR}/../ship-task/scripts/tasks-dir.mjs" "$(git rev-parse --show-toplevel)"` prints (skip it when it fails), then `tasks/` of this repo and its worktrees (`git worktree list`); ship-task-with-speckit → `specs/` of this repo and its worktrees. Its status file is `plan.md` for ship-task, `status.md` in `specs/`.
   - Read only lines 1–3 of its status file (title, `Phase`, `Apps`, `Target`, `Branch` per repo) and its `log.md` (dated history, for time sinks and gate fails).
   - Repos: every checkout of the task (main checkout + the worktree for each branch in `Branch:`).
   - Not at `Phase: done` → say so in one line and go on; the retro covers up to now.

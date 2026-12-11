@@ -24,7 +24,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 
 ```mermaid
 flowchart TD
-    START([/ship-task]) --> SU[read the tasks folder of this device, set by /ship-task setup]
+    START([/ship-task]) --> SU[pick the tasks folder for this repo, set by /ship-task setup]
     SU --> P0
     subgraph P0["Phase 1 - Plan (edits nothing but the plan)"]
         GR{{grilling: YOU answer, or auto-answer after scope}} --> DR[draft the NNN-slug/ files in the tasks folder]
@@ -56,7 +56,13 @@ flowchart TD
     ASK[/you ask for a gate, any phase/] -.-> ON[gate runners, report only]
 ```
 
-- Run `/ship-task setup` once per device: you pick an absolute path for the tasks folder (e.g. `~/tasks`). It is saved in `~/.claude/naphatwx-ship-task/config.json`. Every task folder goes there, outside every repo, so a task that spans repos has one home and one number sequence. With no tasks folder set, ship-task stops and asks you to run setup. Older tasks in a repo's `tasks/` are still found on resume.
+- Run `/ship-task setup` once per device. You map folders to tasks folders; it saves them in `~/.claude/settings.json`:
+
+  ```json
+  "env": { "NAPHATWX_SHIP_TASK_DIRS": "{\"default\":\"~/work/tasks\",\"~/personal\":\"~/personal/tasks\"}" }
+  ```
+
+  A repo inside `~/personal` gets its tasks in `~/personal/tasks/`; any other repo in `~/work/tasks/`. The longest matching folder wins; `default` is optional. Task folders sit outside every repo, so a task that spans repos has one home and one number sequence. No match → ship-task stops and asks you to run setup. Older tasks in a repo's `tasks/` are still found on resume.
 - On `implement`, the task `README.md` is written first, from the confirmed plan. Then each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree next to the repo. All code work happens in those worktrees.
 - Your three stops: the grilling questions, the plan stop (a summary of what will be built; say `implement` to go on), and the checkpoint after code. No plan mode.
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)` in `decisions.md`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). The task folder is not committed. It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists.
