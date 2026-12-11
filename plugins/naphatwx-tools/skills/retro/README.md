@@ -16,7 +16,7 @@ A personal retro for one finished feature, made for `naphatwx-tools:ship-task`. 
 
 ```mermaid
 graph TD
-    IN["task number, branch or date range"] --> T["tasks/NNN-slug: plan.md lines 1-3, log.md"]
+    IN["task number, branch or date range"] --> T["task folder NNN-slug: plan.md lines 1-3, log.md"]
     T --> G["git log base..branch per repo: commits, lines"]
     T --> S["scripts/sessions.mjs: prompts, minutes, skills, errors"]
     S --> M{"plan.md 'Phase:' edits found?"}

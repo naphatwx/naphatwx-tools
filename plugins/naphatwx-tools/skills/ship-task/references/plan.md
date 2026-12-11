@@ -2,7 +2,7 @@
 
 ## 1. Number and folder
 
-- Task folder: `tasks/NNN-<slug>/`, with the next number from Setup (`SKILL.md` → Start).
+- Task folder: `<tasksDir>/NNN-<slug>/`, with the next number from `SKILL.md` → Start.
   Slug: 2–4 words, like `users-csv-export`. The number is how the user refers to the task ("continue 043").
 
 ## 2. Explore
@@ -49,7 +49,7 @@ The user turns it on with "auto-answer" in the input or in any grill reply. `aut
 
 ## 4. Draft
 
-Write the task folder `tasks/NNN-<slug>/` from the templates. Keep each template's section order.
+Write the task folder `<tasksDir>/NNN-<slug>/` from the templates. Keep each template's section order.
 
 - **Pick the size.**
   - A bug fix with one cause → [plan-template-fix.md](../assets/plan-template-fix.md): one file, `plan.md`, with its tasks inside. Grow it into the full shape only when the fix needs a decision, a contract change or a migration.

@@ -9,7 +9,7 @@ Run right before the branch leaves draft or merges. Two parts: fix numbers, then
 
 ## Number check
 
-Only when the profile lists numbered folders, or the task has a number. Numbers taken on parallel branches, or in
+Only when the profile lists numbered folders. Numbers taken on parallel branches, or in
 another checkout, can collide by merge time.
 
 1. `git fetch origin <target>` then `git merge origin/<target>`. A conflict in app code goes to the owner of its scope.
@@ -17,8 +17,7 @@ another checkout, can collide by merge time.
 3. Check against the merged tree plus that branch:
    - No number appears twice.
    - Our numbers run in order right after the highest one, with no gap (migrations).
-   - Our task number: no other folder in `tasks/` with a different slug uses it, in this repo, its worktrees or the profile's `Other checkouts`.
-4. **Renumber only our own files**, in their original order. Migrations go to the owner of their scope (headers and comments too). The task folder is the main agent's: move it to the next free number and update the title line of `plan.md`. Update every reference in the same change: the task files (`contracts.md`, `research.md`, `tasks.md`, `plan.md` Release & rollback), spec, docs, test data, MR/PR text.
+4. **Renumber only our own files**, in their original order. Migrations go to the owner of their scope (headers and comments too). Update every reference in the same change: the task files (`contracts.md`, `research.md`, `tasks.md`, `plan.md` Release & rollback), spec, docs, test data, MR/PR text. The task number never changes: one tasks folder gives each task its own.
 5. Report old → new numbers. Commit only if the user asks (or in auto mode), as `chore(<area>): renumber …`.
 
 ## The gate

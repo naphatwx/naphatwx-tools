@@ -17,7 +17,7 @@
 | <app> | <folder> | <folder>/AGENTS.md | - |
 
 - Agent split: one per app | <the repo's rule, e.g. one per folder, one per layer> | one for the whole change
-- Other checkouts: `<path to another clone>` (their task numbers count too) | none
+- Other checkouts (ship-task-with-speckit): `<path to another clone>` (their task numbers count too) | none
 - Run checks: `<wrapper command, e.g. a container run>` | host
 - Gate per app:
   - <app>: `<build>` · `<typecheck>` · `<lint>` · unit: `<unit test>` · build (last): `<build>`

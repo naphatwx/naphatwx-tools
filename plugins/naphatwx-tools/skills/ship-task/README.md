@@ -9,7 +9,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
 - Add `auto mode` (`/ship-task auto mode add CSV export`) to run every phase with no stop and no question: it commits and pushes each phase to the task branch and leaves the draft MR for you to review.
-- Phase 5 writes `tasks/043-slug/README.md`: one standalone file that explains the whole feature (what, why, how to try it, key decisions), with no progress, status or IDs. `/ship-task 043 readme` re-writes it at any time.
+- Phase 5 writes `<tasks folder>/043-slug/README.md`: one standalone file that explains the whole feature (what, why, how to try it, key decisions), with no progress, status or IDs. `/ship-task 043 readme` re-writes it at any time.
 - After `Phase: done`, run `/naphatwx-tools:retro <NNN>` to see the time per phase and your working stats.
 - Slash only. The agent never starts it by itself.
 
@@ -24,10 +24,10 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 
 ```mermaid
 flowchart TD
-    START([/ship-task]) --> SU[Setup: create tasks/ at the repo root]
+    START([/ship-task]) --> SU[read the tasks folder of this device, set by /ship-task setup]
     SU --> P0
     subgraph P0["Phase 1 - Plan (edits nothing but the plan)"]
-        GR{{grilling: YOU answer, or auto-answer after scope}} --> DR[draft the tasks/NNN-slug/ files]
+        GR{{grilling: YOU answer, or auto-answer after scope}} --> DR[draft the NNN-slug/ files in the tasks folder]
         DR --> VER[spec verify: plan vs project rules, agent fixes]
         VER --> PS{{PLAN STOP: summary; you say implement}}
         PS -->|changes| GR
@@ -56,7 +56,7 @@ flowchart TD
     ASK[/you ask for a gate, any phase/] -.-> ON[gate runners, report only]
 ```
 
-- Setup runs first, every time: it creates `tasks/` at the repo root when it is missing.
+- Run `/ship-task setup` once per device: you pick an absolute path for the tasks folder (e.g. `~/tasks`). It is saved in `~/.claude/naphatwx-ship-task/config.json`. Every task folder goes there, outside every repo, so a task that spans repos has one home and one number sequence. With no tasks folder set, ship-task stops and asks you to run setup. Older tasks in a repo's `tasks/` are still found on resume.
 - On `implement`, the task `README.md` is written first, from the confirmed plan. Then each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree next to the repo. All code work happens in those worktrees.
 - Your three stops: the grilling questions, the plan stop (a summary of what will be built; say `implement` to go on), and the checkpoint after code. No plan mode.
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)` in `decisions.md`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). The task folder is not committed. It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists.
@@ -79,7 +79,7 @@ Input: `<what you want | task number [phase] | (empty)>`
 Output:
 
 ```
-tasks/NNN-<slug>/
+<tasks folder>/NNN-<slug>/
 ├── plan.md        always: status lines, Goal, Status, Accept (A#, new/changed/removed)
 │                  when needed: Open questions, Rules check (open only), Edge cases (E#), Out of scope,
 │                  Risks, Changes, Verify locally, Release & rollback

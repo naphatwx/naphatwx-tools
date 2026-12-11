@@ -1,7 +1,7 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
-argument-hint: [auto mode] <what-you-want | task number [phase | readme] | (empty = status)>
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...) in one tasks folder per device, outside every repo, picked once with "/ship-task setup". Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
+argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -19,7 +19,7 @@ $ARGUMENTS
 ## Phases
 
 ```text
-Setup               tasks/ at the project root
+Setup               the tasks folder of this device (else: run "setup")
 Phase 1  Plan       grilling (YOU, or auto-answer) → draft the task files → spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
 README              task README.md from the confirmed plan
@@ -38,6 +38,7 @@ README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others,
 
 | Phase | Read |
 |---|---|
+| `setup` | `${CLAUDE_SKILL_DIR}/references/setup.md` |
 | Start, any phase | `${CLAUDE_SKILL_DIR}/references/profile.md`, `${CLAUDE_SKILL_DIR}/references/roles.md` |
 | 1, or any edit to a plan | `${CLAUDE_SKILL_DIR}/references/plan.md`, then the templates it picks |
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
@@ -62,22 +63,23 @@ Run every phase in order and ask the user nothing:
   | 5 | `docs(<area>): <plan title>` |
   | 6 | the merge commit, `chore(<area>): renumber …`, `fix(<area>): gate fixes` |
 
-  The task folder is not committed: it stays in the main checkout.
+  The task folder is not committed: it lives in `<tasksDir>`, outside every repo.
 - **End.** After the deployment plan, set the MR description (`update_merge_request`) to the Goal, what was built per app, tests written and the task number. Keep the MR in draft. Report the MR URLs for the user to review.
 - **Still stop** for a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree folder that already exists, `grilling` missing.
 
 ## Start
 
-1. **Setup**, before anything else.
-   1. `tasks/` at the repo root (`git rev-parse --show-toplevel`). Missing → create it and say so in one line.
-   2. Next number = 1 + the highest `NNN` in `tasks/` of this repo, its worktrees (`git worktree list`) and the profile's `Other checkouts` (001 when none). Skip a missing folder.
-      A new task uses it; say it in one line: "Next: 043 (highest 042 in ../my-repo-2)".
-2. **Parse the input.**
-   - Empty → list every `tasks/*/plan.md` not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
+1. **Parse the input.**
+   - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
+   - Any other input → read the tasks folder (step 2) first.
+   - Empty → list every `<tasksDir>/*/plan.md` (and older `tasks/*/plan.md`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
+2. **Tasks folder.** Read `tasksDir` from `~/.claude/naphatwx-ship-task/config.json`. Missing → stop: "No tasks folder on this device. Run `/ship-task setup`." Never pick one yourself.
+   - Find a task in `<tasksDir>`, then in the older `tasks/` of this repo and its worktrees (`git worktree list`).
+   - A new task: next number = 1 + the highest `NNN` in those folders (001 when none). Say it in one line: "Next: 043 (highest 042)".
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.
 4. **Status**: at the end of every phase, update three things in `plan.md`:
    - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`, plus ` · Mode: auto` in auto mode
@@ -145,7 +147,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
-- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/references/roles.md`), even a one-line edit. The main agent edits only `tasks/`, root config and docs.
+- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/references/roles.md`), even a one-line edit. The main agent edits only the task folder, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
