@@ -98,13 +98,22 @@ Input: `<MR url | !iid | branch | spec path | description>`
 
 - No input: the current branch against the default branch.
 
-Output: one HTML file, at the repo root unless the repo already has a place for deploy docs.
+Output: one HTML file, the checklist: tick steps, Hide done, Copy as Markdown, Export PDF, Reset.
 
-```
-<repo>/
-└── deploy-plans/
-    └── <YYYY-MM-DD>-<slug>.html   the checklist: tick steps, Hide done, Copy as Markdown, Export PDF, Reset
-```
+- In the task folder when the input is a `ship-task` / `ship-task-with-speckit` task, or the branch matches a task's `Branch:` line:
+
+  ```
+  <task folder>/
+  └── deploy-plan.html
+  ```
+
+- Else at the repo root, unless the repo already has a place for deploy docs:
+
+  ```
+  <repo>/
+  └── deploy-plans/
+      └── <YYYY-MM-DD>-<slug>.html
+  ```
 
 - Ticks are saved in the browser under the plan's `id`, so a reopened page keeps them.
 - Plus a chat reply: default branch, version to cut, deploy order, steps per phase, high-risk steps, steps still marked check, the layout review result, the file path.

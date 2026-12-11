@@ -127,7 +127,11 @@ Wait for answers. If the user says go on, keep those steps marked `check`.
 
 ## 8. Write the HTML
 
-1. Copy `${CLAUDE_SKILL_DIR}/assets/deploy-plan-template.html` to `deploy-plans/<YYYY-MM-DD>-<slug>.html` at the repo root, unless the repo already has a place for deploy docs.
+1. Pick the path, first match wins:
+   - **A task folder**: the input is or names a `naphatwx-tools:ship-task` task folder (`NNN-slug/` with a `plan.md` status line) or a `naphatwx-tools:ship-task-with-speckit` one (`specs/NNN-slug/`). Else find one whose `Branch:` line (line 3 of its `plan.md` or `status.md`) names the branch you planned: look in the folder `node "${CLAUDE_SKILL_DIR}/../ship-task/scripts/tasks-dir.mjs" "$(git rev-parse --show-toplevel)"` prints (skip it when it fails), then `tasks/` and `specs/` of this repo and its worktrees (`git worktree list`). Found → `<task folder>/deploy-plan.html`.
+   - Else `deploy-plans/<YYYY-MM-DD>-<slug>.html` at the repo root, unless the repo already has a place for deploy docs.
+
+   Copy `${CLAUDE_SKILL_DIR}/assets/deploy-plan-template.html` there.
    - Updating a plan made earlier → write to the old file's path (keep its name and date): read its plan JSON first, copy the template over it, put the JSON back with the same `id` (the ticks are saved in the browser under it); never edit the old file in place. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
 2. Replace `/*__PLAN_DATA__*/null` with the plan JSON below. Change nothing else in the file.
 3. Escape `</` as `<\/` inside JSON strings, so the script tag stays closed.
