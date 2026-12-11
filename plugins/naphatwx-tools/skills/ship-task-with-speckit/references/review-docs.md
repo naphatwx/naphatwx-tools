@@ -13,7 +13,7 @@
    - Every `(rule: …)` answer in `spec.md` → Clarifications still holds in the code, and the plan's Constitution Check still passes.
 4. **Collect all findings first**: the new converge tasks and the reviewers' findings. Drop the ones that are wrong, and say why. Remove a dropped converge task from `tasks.md`. A converge task that only adds a test is `standard`; one that adds or changes behavior is `requirement`.
 5. **Fix every `standard` finding and task in one batch**, without asking. Send each scope's findings and tasks to its owner, `MODE: fix`, all at once. Converge tasks are done with the `speckit-implement` skill, for those task ids only; a new `[TEST]` task waits for Phase 4. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
-6. **Tell the user every `requirement` finding and task. Fix none of them yet.** One numbered list: the finding or task id, file:line, what `spec.md` says, what the code does, the fix you suggest. Wait for an answer to each:
+6. **Tell the user every `requirement` finding and task. Fix none of them yet.** Auto mode: the decider picks one of the three answers below for each, marked `(auto)`, and the flow goes on. One numbered list: the finding or task id, file:line, what `spec.md` says, what the code does, the fix you suggest. Wait for an answer to each:
    - Fix → its owner, `MODE: fix` (converge tasks through `speckit-implement`), then a fresh re-review of that part.
    - The spec changes → Phase 1 for that part (update `spec.md`, `plan.md`, `tasks.md`), then back here.
    - Keep as is → remove its converge task from `tasks.md`, and note it under `## Status`.
@@ -35,4 +35,4 @@ Main agent. Skip a step the profile does not list.
    - Release needs: config, migrations, merge order across repos, how to roll back, checked against what was built.
    - Steps the profile turned off (no integration tests, no docs path, ...).
 
-Set the `status.md` status line to `Phase: 6`. Phase 6 starts when the user is ready to leave draft or merge; ask if it is not clear.
+Set the `status.md` status line to `Phase: 6`. Phase 6 starts when the user is ready to leave draft or merge; ask if it is not clear. Auto mode: start it now.

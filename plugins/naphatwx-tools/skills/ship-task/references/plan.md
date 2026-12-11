@@ -39,7 +39,7 @@ only the user can start. Rounds go on until no decision is left open.
 
 ### Auto-answer
 
-The user turns it on with "auto-answer" (or "auto") in the input or in any grill reply.
+The user turns it on with "auto-answer" in the input or in any grill reply. `auto mode` (`SKILL.md` → Auto mode) does more: the decider answers the scope question too, and the plan stop is skipped.
 - The **decider** (`roles.md`) answers each round in place of the user, from the code, the guides and the
   recommended answers. Mark those answers `(auto)`.
 - **Scope stays with the user.** The first question (what to build, what is out) goes to the user when the
@@ -99,7 +99,7 @@ the plan changes to "add the component". It does not judge the requirements; the
 
 ## 6. Plan stop
 
-Set the status line to `Phase: 1 · … · Next: say "implement"` and fill `## Status`, then stop and end the turn. Report:
+Set the status line to `Phase: 1 · … · Next: say "implement"` and fill `## Status`, then stop and end the turn (auto mode: show the report, then go on as on "implement"). Report:
 
 - The task folder and the files written in it.
 - What will be built: the goal and the Accept lines, in short.

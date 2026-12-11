@@ -8,6 +8,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - Needs Matt Pocock's `grilling` skill: `/plugin install mattpocock-skills@claude-plugins-official`.
 - You want sub-agents to write the code, split the way the repo's rules say, and fresh sub-agents to review it.
 - Run: `/ship-task add CSV export to the users page` (add `auto-answer` to skip the grill after scope), or `/ship-task 043` to resume task 043, or `/ship-task` for status.
+- Add `auto mode` (`/ship-task auto mode add CSV export`) to run every phase with no stop and no question: it commits and pushes each phase to the task branch and leaves the draft MR for you to review.
 - Phase 5 writes `tasks/043-slug/README.md`: one standalone file that explains the whole feature (what, why, how to try it, key decisions), with no progress, status or IDs. `/ship-task 043 readme` re-writes it at any time.
 - After `Phase: done`, run `/naphatwx-tools:retro <NNN>` to see the time per phase and your working stats.
 - Slash only. The agent never starts it by itself.
@@ -51,12 +52,14 @@ flowchart TD
     end
 
     D --> DONE([ready to merge])
+    AUTO[/auto mode/] -.->|no stops, commit and push each phase, draft MR for your review| DONE
     ASK[/you ask for a gate, any phase/] -.-> ON[gate runners, report only]
 ```
 
 - Setup runs first, every time: it creates `tasks/` at the repo root when it is missing.
 - On `implement`, the task `README.md` is written first, from the confirmed plan. Then each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree next to the repo. All code work happens in those worktrees.
 - Your three stops: the grilling questions, the plan stop (a summary of what will be built; say `implement` to go on), and the checkpoint after code. No plan mode.
+- Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)` in `decisions.md`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). The task folder is not committed. It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists.
 - Auto-answer: write `auto-answer` in the input or in a grill reply. You still answer the scope question; a decider sub-agent answers the rest and gives the final yes. Its answers are marked `(auto)` in the plan.
 - The grill never asks what the project's rules already answer (guides, ADRs, existing code patterns). Those go in the plan as `(rule: <source>)`, and the plan stop lists them so you can overrule one.
 - Spec verify checks the plan against the project's rules, not the requirements. The agent fixes what it finds; a decider sub-agent settles disputes.
@@ -99,4 +102,4 @@ tasks/NNN-<slug>/
 - `## Status` is a snapshot, replaced at every phase end, so a new session picks up from `plan.md` alone.
 - An older plan (no IDs, or everything in one `plan.md`) is moved to the new files only when you say yes.
 
-Plus the code, tests and docs changes in each repo's task worktree. The branch and draft MR are made on GitLab; nothing is committed unless you ask.
+Plus the code, tests and docs changes in each repo's task worktree. The branch and draft MR are made on GitLab; nothing is committed unless you ask, or you run in auto mode.

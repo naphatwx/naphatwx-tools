@@ -7,6 +7,7 @@ The `naphatwx-tools:ship-task` phases, with [Spec Kit](https://github.com/github
 - You want Spec Kit's spec → plan → tasks → implement flow, but with ship-task's stops, review and pre-merge gate.
 - Needs the `specify` CLI and Spec Kit core in the repo: run `/ship-task-with-speckit setup` once per repo.
 - Run: `/ship-task-with-speckit add CSV export to the users page` (add `auto-answer` to let a decider answer the clarify questions after scope), `/ship-task-with-speckit 043` to resume task 043, or `/ship-task-with-speckit` for status. `/ship-task-with-speckit 043 readme` re-writes the task's `README.md`.
+- Add `auto mode` (`/ship-task-with-speckit auto mode add CSV export`) to run every phase with no stop and no question: it commits and pushes each phase to the task branch and leaves the draft MR for you to review.
 - Slash only. The agent never starts it by itself.
 
 | You want | Use instead |
@@ -51,10 +52,12 @@ flowchart TD
     end
 
     D --> DONE([ready to merge])
+    AUTO[/auto mode/] -.->|no stops, commit and push each phase, draft MR for your review| DONE
 ```
 
 - `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration claude` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
 - Your three stops: the clarify questions, the plan stop, and the checkpoint after code. No plan mode.
+- Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` with the `specs/NNN-slug/` folder → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists, a Constitution Check only a rule change would fix.
 - Clarify questions that the project's rules already answer are answered for you, with the source, and listed at the plan stop so you can overrule one.
 - Spec Kit's test-first order is not used: code comes in Phase 2, review in Phase 3, tests in Phase 4, after you try the code.
 - No build, lint or test runs before Phase 6, unless you ask for a gate.
@@ -80,4 +83,4 @@ specs/NNN-<slug>/
 └── README.md      from Phase 5: the whole feature for people, standalone, no progress
 ```
 
-Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask.
+Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask, or you run in auto mode.

@@ -12,7 +12,7 @@
    - Every `(rule: …)` decision in `decisions.md` still holds in the code, and every Rules check line is now settled.
 3. **Collect all findings first.** Drop the ones that are wrong, and say why.
 4. **Fix every `standard` finding in one batch**, without asking. Send each scope's findings to its owner, `MODE: fix`, all at once. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
-5. **Tell the user every `requirement` finding. Fix none of them yet.** One numbered list: the finding, file:line, what the plan says, what the code does, the fix you suggest. Wait for an answer to each:
+5. **Tell the user every `requirement` finding. Fix none of them yet.** Auto mode: the decider picks one of the three answers below for each, marked `(auto)`, and the flow goes on. One numbered list: the finding, file:line, what the plan says, what the code does, the fix you suggest. Wait for an answer to each:
    - Fix → its owner, `MODE: fix`, then a fresh re-review of that part.
    - The plan changes → Phase 1 for that part (update `plan.md` and `decisions.md`), then back here.
    - Keep as is → note it under `## Status`.
@@ -34,4 +34,4 @@ Main agent. Skip a step the profile does not list.
    - The plan's `## Release & rollback`, checked against what was built.
    - Steps the profile turned off (no integration tests, no docs path, ...).
 
-Set the `plan.md` status line to `Phase: 6`. Phase 6 starts when the user is ready to leave draft or merge; ask if it is not clear.
+Set the `plan.md` status line to `Phase: 6`. Phase 6 starts when the user is ready to leave draft or merge; ask if it is not clear. Auto mode: start it now.

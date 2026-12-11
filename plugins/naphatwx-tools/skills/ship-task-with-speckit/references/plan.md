@@ -38,7 +38,7 @@ Run `speckit-clarify`. Repeat it until it reports no open question, or every ope
 
 ### Auto-answer
 
-The user turns it on with "auto-answer" (or "auto") in the input or in any reply.
+The user turns it on with "auto-answer" in the input or in any reply. `auto mode` (`SKILL.md` → Auto mode) does more: the decider answers the scope question too, and the plan stop is skipped.
 - The **decider** (ship-task's `references/roles.md`) answers each question in place of the user, from the code, the guides and the
   recommended answer. End each answer `(auto)`.
 - **Scope stays with the user.** The first question (what to build, what is out) goes to the user when the
@@ -51,7 +51,7 @@ Run `speckit-plan` with the technical context: the stack, folders and patterns f
 profile's apps. It writes `plan.md`, `research.md`, `data-model.md`, `contracts/` and `quickstart.md`
 as needed.
 - Its Constitution Check must pass. A failed check → fix the plan, or ask the user when only a rule change
-  would fix it.
+  would fix it (auto mode: stop, it is a blocker).
 - `quickstart.md` is what the user runs at the checkpoint: each step names the requirement it shows.
 
 ## 5. Tasks
@@ -81,7 +81,7 @@ Then:
 ## 7. Plan stop
 
 Set the `status.md` status line to `Phase: 1 · … · Next: say "implement"` and fill `## Status`, then stop and
-end the turn. Report:
+end the turn (auto mode: show the report, then go on as on "implement"). Report:
 
 - The task folder and the files written in it.
 - What will be built: the goal, the user stories and the functional requirements, in short.

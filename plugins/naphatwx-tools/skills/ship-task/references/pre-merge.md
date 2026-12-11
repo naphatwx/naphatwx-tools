@@ -5,7 +5,7 @@ Run right before the branch leaves draft or merges. Two parts: fix numbers, then
 ## Target branch
 
 - Read it from the open MR/PR for the working branch (GitLab or GitHub tools, or `gh` / `glab`). Never assume `main`, `master` or `dev`.
-- No open MR/PR → the base branch on `plan.md` line 2, else ask the user which branch it will target.
+- No open MR/PR → the base branch on `plan.md` line 2, else ask the user which branch it will target (auto mode: the GitLab project's default branch).
 
 ## Number check
 
@@ -13,13 +13,13 @@ Only when the profile lists numbered folders, or the task has a number. Numbers 
 another checkout, can collide by merge time.
 
 1. `git fetch origin <target>` then `git merge origin/<target>`. A conflict in app code goes to the owner of its scope.
-2. If the project has a branch that gets hotfixes first (the profile's `Hotfix branch`, else ask once), fetch it and **read it only, never merge it**: `git ls-tree --name-only origin/<hotfix-branch> <numbered-folder>/`.
+2. If the project has a branch that gets hotfixes first (the profile's `Hotfix branch`, else ask once; auto mode: skip this step when the profile names none), fetch it and **read it only, never merge it**: `git ls-tree --name-only origin/<hotfix-branch> <numbered-folder>/`.
 3. Check against the merged tree plus that branch:
    - No number appears twice.
    - Our numbers run in order right after the highest one, with no gap (migrations).
    - Our task number: no other folder in `tasks/` with a different slug uses it, in this repo, its worktrees or the profile's `Other checkouts`.
 4. **Renumber only our own files**, in their original order. Migrations go to the owner of their scope (headers and comments too). The task folder is the main agent's: move it to the next free number and update the title line of `plan.md`. Update every reference in the same change: the task files (`contracts.md`, `research.md`, `tasks.md`, `plan.md` Release & rollback), spec, docs, test data, MR/PR text.
-5. Report old → new numbers. Commit only if the user asks, as `chore(<area>): renumber …`.
+5. Report old → new numbers. Commit only if the user asks (or in auto mode), as `chore(<area>): renumber …`.
 
 ## The gate
 
@@ -41,7 +41,7 @@ another checkout, can collide by merge time.
 
 After the gate passes, run the `naphatwx-tools:deployment-plan` skill once for the task, with the Skill tool, in the current repo's worktree. Pass the task folder and every MR URL from `## Status` (no MR → the branch). Put the plan's file path in `## Status`.
 
-Report per scope and per test run, plus the deployment plan path. Set the `plan.md` status line to `Phase: done`. End the report with one line: `Retro: /naphatwx-tools:retro <NNN>`.
+Report per scope and per test run, plus the deployment plan path. Set the `plan.md` status line to `Phase: done`. Auto mode: then the End step (`SKILL.md` → Auto mode). End the report with one line: `Retro: /naphatwx-tools:retro <NNN>`.
 
 If the target branch moves after this → redo the number check. Re-gate only the scopes the new merge changed.
 

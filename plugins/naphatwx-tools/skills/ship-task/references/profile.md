@@ -3,7 +3,7 @@
 ## Where to find it
 
 1. A `## Flow profile` section in the root `AGENTS.md` or `CLAUDE.md`.
-2. Else detect it (below), show what you found, and ask the user to fill the gaps once.
+2. Else detect it (below), show what you found, and ask the user to fill the gaps once. Auto mode: ask nothing; the decider fills what can be found, and a missing gate command leaves that check off.
 3. Offer to save the result as a `## Flow profile` section. Write it only if the user says yes.
 
 ## Shape

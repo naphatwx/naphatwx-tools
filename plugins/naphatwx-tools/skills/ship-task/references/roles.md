@@ -92,7 +92,7 @@ In a run, for each new test, it confirms the test fails when the code under test
 
 ## Decider
 
-Settles a spec verify finding the main agent disputes in Phase 1. Answers question rounds only when the user turned on auto-answer, and never the scope question. A question a project rule already answers is never put to it. Use the profile's `Decider agent` when it names one.
+Settles a spec verify finding the main agent disputes in Phase 1. Answers question rounds only when the user turned on auto-answer, and never the scope question. In auto mode it answers everything the flow would ask the user, the scope question too. A question a project rule already answers is never put to it. Use the profile's `Decider agent` when it names one.
 
 ```text
 ROLE: decider. You replace the user for this decision. Never defer back.

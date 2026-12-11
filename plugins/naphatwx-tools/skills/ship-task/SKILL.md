@@ -1,7 +1,7 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
-argument-hint: <what-you-want | task number [phase | readme] | (empty = status)>
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a tasks/NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...). Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
+argument-hint: [auto mode] <what-you-want | task number [phase | readme] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -32,6 +32,8 @@ Phase 5  Docs       update the docs the profile lists, task README.md, final sum
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
 ```
 
+With `auto mode` the ■ stops are skipped and each phase ends in a commit and push (below).
+
 README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others, read **only the reference file for the phase you are entering**.
 
 | Phase | Read |
@@ -41,6 +43,28 @@ README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others,
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
 | README, 5, `readme` | `${CLAUDE_SKILL_DIR}/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
+
+## Auto mode
+
+On when the input has `auto mode` (`/ship-task auto mode add CSV export`, `/ship-task 043 auto mode`), or the user says `auto mode` at any stop. Write `Mode: auto` on `plan.md` line 2; a resume of that task stays in auto mode.
+
+Run every phase in order and ask the user nothing:
+- **Plan.** The decider (`roles.md`) answers every grill round, the scope question too: the input is the scope. No plan stop: write `## Status`, show the plan stop summary, then go on as if the user said "implement".
+- **Anything the flow would ask** (profile gaps, a deferred question, `requirement` findings, extra review tracks, the hotfix branch) → the decider settles it, marked `(auto)` in `decisions.md`. A base branch the guides do not name → the GitLab project's default branch. A gate command the profile lacks → leave that check off and note it under `## Status`.
+- **No checkpoint.** Phase 2 goes straight to Phase 3, Phase 5 straight to Phase 6.
+- **Commit and push at the end of each phase**, in each repo's worktree, only when the phase changed files there. Stage only the task's changes, then `git push origin <branch>`. Never `--no-verify`, force-push or amend. A commit hook fails → the owner of the scope fixes it (`MODE: fix`), then commit again.
+
+  | Phase | Commit message |
+  |---|---|
+  | 2 | `<feat\|fix>(<area>): <plan title>` |
+  | 3 | `fix(<area>): review fixes` |
+  | 4 | `test(<area>): tests for <plan title>` |
+  | 5 | `docs(<area>): <plan title>` |
+  | 6 | the merge commit, `chore(<area>): renumber …`, `fix(<area>): gate fixes` |
+
+  The task folder is not committed: it stays in the main checkout.
+- **End.** After the deployment plan, set the MR description (`update_merge_request`) to the Goal, what was built per app, tests written and the task number. Keep the MR in draft. Report the MR URLs for the user to review.
+- **Still stop** for a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree folder that already exists, `grilling` missing.
 
 ## Start
 
@@ -53,9 +77,10 @@ README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others,
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
+   - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.
 4. **Status**: at the end of every phase, update three things in `plan.md`:
-   - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`
+   - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`, plus ` · Mode: auto` in auto mode
    - Line 3: `- Branch: <branch per repo> · Updated: <today>`
    - `## Status`: what is done, what is written but not run, open questions and reviews, the next steps. A snapshot: replace its lines, never add to them. A new session resumes from it.
    - History (what changed, test runs, things found) goes to `log.md`, 1–3 dated lines per phase.
@@ -71,7 +96,7 @@ Runs when the user says "implement" at the plan stop, before Branches. Write the
 Runs once, when the user says "implement" at the plan stop. Skip a repo whose branch is already on `plan.md` line 3.
 
 1. **Repos.** The current repo, plus every other repo in the plan's `Changes per app`. Another repo's local checkout is not known → ask.
-2. **Base branch**, per repo: the branch the user's guides name for that repo (global and repo `CLAUDE.md` / `AGENTS.md`, e.g. a repo → base / MR target branch table). None → ask the user with AskUserQuestion, one question per such repo, all in one call. Never assume `main`, `master` or `dev`.
+2. **Base branch**, per repo: the branch the user's guides name for that repo (global and repo `CLAUDE.md` / `AGENTS.md`, e.g. a repo → base / MR target branch table). None → ask the user with AskUserQuestion, one question per such repo, all in one call (auto mode: the GitLab project's default branch). Never assume `main`, `master` or `dev`.
 3. **Branch and draft MR**, per repo, through the GitLab MCP. Pick the server, the project and the assignee the way the `naphatwx-tools:create-merge-request` skill does. No GitLab MCP → stop and say so.
    - Name: the repo guide's branch rule, else `<feature|fix|hotfix>/<NNN>-<slug>`.
    - `create_branch`: `branch: <branch>`, `ref: <base>`. The branch already exists → stop and ask.
@@ -94,7 +119,7 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
 
 ## User checkpoint
 
-Stop and end the turn. Report:
+Auto mode: skip it, go to Phase 3. Otherwise stop and end the turn. Report:
 
 - The task folder path.
 - What was built and the files changed, per scope.
@@ -113,10 +138,10 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 
 ## Hard rules
 
-- **The flow runs on its own** except for three stops (and a base branch the guides do not name): the grill in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint.
-- **The plan stop always stops.** Code starts only when the user says "implement".
+- **The flow runs on its own** except for three stops (and a base branch the guides do not name): the grill in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint. Auto mode has none of them.
+- **The plan stop always stops**, except in auto mode. Code starts only when the user says "implement".
 - **Phase 1 edits nothing but the task folder.** Do not use plan mode: its exit asks for an approval this flow does not have.
-- **The checkpoint after Phase 2 always stops.** End the turn. Go on only when the user says so ("continue", "review").
+- **The checkpoint after Phase 2 always stops**, except in auto mode. End the turn. Go on only when the user says so ("continue", "review").
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
@@ -126,7 +151,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
 - **Local runs in sequence, agent work in parallel.** Anything that uses this machine's processor (build, lint, typecheck, tests, codegen, running the app) runs one at a time, so the device does not overload. Sub-agents that only read, write, fix or review code start together in one message.
-- **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those.
+- **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those. Auto mode also commits and pushes each phase. Never merge the MR itself.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.
 
