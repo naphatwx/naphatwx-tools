@@ -1,7 +1,7 @@
 ---
 name: review-code
 description: Review only the changed lines of staged changes, files or a GitLab merge request against the repo's guidelines. Use when the user says "review my staged changes" or "review this MR". Reports only, never edits code. Fetching the diff alone is naphatwx-tools:get-mr-diffs.
-argument-hint: "[staged | <merge-request-url> | file paths...]"
+argument-hint: "[staged | <merge-request-url> | file paths...] [task number | task folder]"
 allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*), Bash(git remote:*), Bash(git branch:*), Bash(git fetch:*), Bash(git status:*), Bash(git -C:*)
 ---
 
@@ -219,26 +219,21 @@ A reuse finding also names what to reuse:
 For an MR review, use line numbers from the MR head so findings map to the MR
 diff.
 
-### 7. Save Review to Spec PRIVATE Folder
+### 7. Save the Review
 
-After generating the report, save a copy into the related spec's `PRIVATE`
-folder **if one exists**:
+After generating the report, always save a copy:
 
-1. **Find the related spec folder** (any folder that holds a spec, from any
-   spec tool, e.g. under `specs/`):
-   - MR review → use the MR's source branch; staged/file review → use the
-     current git branch (`git branch --show-current`).
-   - Match the branch name to a spec folder name (exact, or the folder name
-     with an id prefix such as `123-`).
-   - If no spec folder matches, skip this step silently.
-2. **Write the report to `<spec-folder>/PRIVATE/review-code/`**:
-   - Create `PRIVATE/` and `review-code/` if they do not exist.
-3. **File naming** — always include the round number:
+1. **Pick the folder**: find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task number or
+   task folder path in `$ARGUMENTS` names the task; it is not a file to review.
+   - A task → `<task folder>/review-code/`.
+   - No task → `review-code/` at the repo root.
+   - Create the folder if it does not exist.
+2. **File naming** — always include the round number:
    - MR review: `review-mr-<iid>-round-<n>.md` (e.g., `review-mr-1325-round-1.md`)
    - Staged/file review: `review-<target>-round-<n>.md` (e.g.,
      `review-staged-round-1.md`)
    - `<n>` starts at 1. Never overwrite: use the next unused round number.
-4. Still print the report in the chat response as usual; the file is an
+3. Still print the report in the chat response as usual; the file is an
    extra copy.
 
 ## Review Severity Levels

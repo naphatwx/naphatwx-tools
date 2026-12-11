@@ -17,6 +17,7 @@
 - Create or edit a skill with the `skill-creator` skill: draft or change it, run its `evals/` with and without the change, and review the results before you commit.
   - `evals/<case-name>/` holds `prompt.md`, `case.yaml` and one `graders/` file per check, in the layout `claude plugin eval` reads.
   - Test results go to `skill-workspace/` at the repo root (git-ignored), never into the skill folder.
+- Task output: a skill that makes files for one feature (review-code, deployment-plan, design-feature, generate-use-case, generate-mock-ui, play-scenarios, and any new one) finds the task with `ship-task/references/task-folder.md` and writes into `<task folder>/<its subfolder>`. No task → its own default place. Never guess the task from the branch or worktree.
 - `plugins/naphatwx-tools/hooks/` holds the Claude Code hooks: response rules (always on) and herdr tab name (opt-in by `NAPHATWX_HERDR_TAB_NAME=1`). They are wired inline in `plugin.json`. Don't add a `hooks/hooks.json`: Claude auto-loads it too, and the hook would run twice.
 
 ## Theme

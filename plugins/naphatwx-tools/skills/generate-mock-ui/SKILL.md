@@ -1,7 +1,7 @@
 ---
 name: generate-mock-ui
 description: Build a clickable mock UI for a feature in the app's real design system, as plain HTML that opens from disk, with every edge state, a free-play mode that reaches every scenario, and auto play that plays each scenario by itself. Use when the user says "mock UI for this spec folder" or "clickable prototype". Screens only, no real API; the full plan is naphatwx-tools:design-feature.
-argument-hint: <plan-folder | spec-folder> [frontend-app-path]
+argument-hint: <plan-folder | spec-folder | task number> [frontend-app-path]
 ---
 
 # Mock UI Generator
@@ -44,10 +44,11 @@ mock/
 $ARGUMENTS
 ```
 
-**Expected format:** `<plan-folder | spec-folder> [frontend-app-path]`
+**Expected format:** `<plan-folder | spec-folder | task number> [frontend-app-path]`
 
 - Plan folder (has `overview.html` + `sequence-diagram/`, from the `naphatwx-tools:design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/mock/`, and read its use cases.
-- Spec folder only → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/mock/`.
+- Spec folder only (a task folder is one) → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/mock/`.
+- A task number, or no plan or spec folder → find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task → `<plan>` is `<task folder>/plan/`. No task → ask for the plan or spec folder.
 - `<plan>/use-cases.js` missing → run the `naphatwx-tools:generate-use-case` skill with the Skill tool, with the same input, first, then go on. Never write use cases or scenarios here, and never read them from another skill's output.
 - No frontend path → find the app: look for `package.json` with a UI framework, a `components/` folder, or ask once with AskUserQuestion.
 - No frontend exists at all → ask whether to use plain Tailwind defaults instead of a real design system.

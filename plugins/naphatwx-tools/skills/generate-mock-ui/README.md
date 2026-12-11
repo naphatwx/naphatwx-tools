@@ -132,7 +132,7 @@ Rules the diagrams don't show:
 
 Input: `<plan-folder | spec-folder> [frontend-app-path]`
 
-- A plan folder from `design-feature`, or a spec folder (the plan goes in `<spec-folder>/plan/`).
+- A plan folder from `design-feature`, a spec folder (the plan goes in `<spec-folder>/plan/`), or a `ship-task` / `ship-task-with-speckit` task number (`<task folder>/plan/`). With none, it uses the task folder you run it from, else asks which task.
 - `<plan>/use-cases.js` must exist. If it doesn't, the agent runs `generate-use-case` first.
 
 Output:

@@ -1,7 +1,7 @@
 ---
 name: generate-use-case
 description: Write a feature's use cases (one per user goal), their scenarios (one per rule or outcome, on every channel users reach it - UI, MCP, API, job) and the spec's acceptance criteria to one use-cases.js file. Scenarios are traced in the code, each with file:line evidence; where the spec and the code disagree, the code wins and the gap is listed. Use when the user says "use cases for this spec folder", "list the use cases", or "verify the use cases" after a merge or refactor. Data only; naphatwx-tools:design-feature, naphatwx-tools:generate-mock-ui, naphatwx-tools:play-scenarios and naphatwx-tools:e2e-test read the file.
-argument-hint: [verify] <spec-folder | plan-folder | use-cases.js | feature description> [output-folder]
+argument-hint: [verify] <spec-folder | plan-folder | task number | use-cases.js | feature description> [output-folder]
 ---
 
 # Use Case Generator
@@ -26,7 +26,7 @@ The file holds real example values but no mock wiring and no selectors, so it wo
 $ARGUMENTS
 ```
 
-**Expected format:** `[verify] <spec-folder | plan-folder | use-cases.js | feature description> [output-folder]`
+**Expected format:** `[verify] <spec-folder | plan-folder | task number | use-cases.js | feature description> [output-folder]`
 
 - Starts with `verify`, or the user asks to re-check the use cases after a merge or refactor → **verify mode** (end of this file). It changes nothing until the user agrees.
 
@@ -36,8 +36,8 @@ Where the file goes (`<plan>`):
 |-------|----------|
 | output folder given | that folder |
 | plan folder (has `overview.html`, from `naphatwx-tools:design-feature`) | the plan folder |
-| spec folder (any folder that holds the spec, from any tool) | `<spec-folder>/plan/` (where `naphatwx-tools:design-feature` writes its plan) |
-| feature description | `plans/<feature-slug>/` at the project root |
+| spec folder (any folder that holds the spec, from any tool; a task folder is one) | `<spec-folder>/plan/` (where `naphatwx-tools:design-feature` writes its plan) |
+| task number, or a feature description | find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says: a task → `<task folder>/plan/`, read its files as the spec; no task → `plans/<feature-slug>/` at the project root |
 
 - `<plan>/use-cases.js` already exists → read it and update it in place. Keep every existing scenario `id` that still matches, so links from the mock, the plan and test files keep working. When the merge pass (step 2b) folds scenarios together, the merged one keeps the first id; list every removed id in the reply.
 - No `<plan>/use-cases.js` yet, but an earlier spec changed the same feature (a `<spec-folder>/plan/use-cases.js` next to this spec folder has use cases with the same goals) → start from the newest such file. Copy the use cases and scenarios this spec keeps, with their ids, then change, add and drop scenarios as this spec says. Number the use cases from `UC1` again, in this spec's order. Name the file you started from and list every dropped id in the reply. Reason: `naphatwx-tools:e2e-test` finds the existing tests by scenario id and updates them in place; a new id for an unchanged rule makes it add a duplicate test.

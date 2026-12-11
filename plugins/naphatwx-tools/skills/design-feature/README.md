@@ -98,7 +98,7 @@ Rules the diagrams don't show:
 Input: `<spec-folder | feature description> [output-path]`
 
 - A spec folder or file is the source of truth. A plain description works too; every unknown becomes `TBD`.
-- No output path: `<spec-folder>/plan/` for a spec folder, else `plans/<feature-slug>/` at the project root.
+- No output path: `<spec-folder>/plan/` for a spec folder; `<task folder>/plan/` for a `ship-task` / `ship-task-with-speckit` task number, or when run inside a task folder; otherwise it asks which task, and "No task" writes `plans/<feature-slug>/` at the project root.
 
 Output:
 

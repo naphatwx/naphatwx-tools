@@ -1,7 +1,7 @@
 ---
 name: design-feature
 description: Plan a feature as a browsable HTML folder (acceptance criteria, use cases with their flow diagrams and scenarios, database and API changes, open questions) from a spec or idea. Use when the user says "design this feature" or "plan this spec folder". The full plan; one diagram is naphatwx-tools:generate-diagram, a mock alone is naphatwx-tools:generate-mock-ui.
-argument-hint: <spec-folder | feature description> [output-path]
+argument-hint: <spec-folder | task number | feature description> [output-path]
 ---
 
 # Feature Plan Generator
@@ -52,13 +52,13 @@ The ER diagram is its own page in both modes (`database/er-diagram.html`), opene
 $ARGUMENTS
 ```
 
-**Expected format:** `<spec-folder | feature description> [output-path]`
+**Expected format:** `<spec-folder | task number | feature description> [output-path]`
 
 - A spec folder or file, from any spec tool → read it as the source of truth.
 - A plain description → plan from it, and mark every unknown as **TBD**. Never invent endpoints, tables or fields.
 - No output path:
-    - Input is a spec folder → write to `<spec-folder>/plan/`.
-    - Otherwise → write to `plans/<feature-slug>/` at the project root.
+    - Input is a spec folder (a task folder is one) → write to `<spec-folder>/plan/`.
+    - Otherwise find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task → read its files as the spec, write to `<task folder>/plan/`. No task → write to `plans/<feature-slug>/` at the project root.
 
 ## Hard Rules
 

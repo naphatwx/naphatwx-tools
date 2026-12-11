@@ -9,8 +9,9 @@ cp -R "$here/base/." .
 git add -A
 git commit -q -m "feat(thing): discount codes"
 git checkout -q -b thing-discount-expiry
-# PRIVATE is git-ignored in the skills repo, so the earlier round is placed here.
-mkdir -p specs/042-thing-discount-expiry/PRIVATE/review-code
-cp "$here/review-staged-round-1.md" specs/042-thing-discount-expiry/PRIVATE/review-code/
+# status.md makes specs/042-... a Spec Kit task folder; the earlier round is placed beside it.
+printf '# 042 thing discount expiry\n- Phase: 3 · Apps: api\n- Branch: thing-discount-expiry\n' > specs/042-thing-discount-expiry/status.md
+mkdir -p specs/042-thing-discount-expiry/review-code
+cp "$here/review-staged-round-1.md" specs/042-thing-discount-expiry/review-code/
 cp -R "$here/change/." .
 git add src/thing/discount.js

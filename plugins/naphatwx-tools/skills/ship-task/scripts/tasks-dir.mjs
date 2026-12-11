@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Picks the ship-task tasks folder for a repo from NAPHATWX_SHIP_TASK_DIRS, or saves a new map.
+// Picks the ship-task tasks folder for a repo from NAPHATWX_SHIP_TASK_DIRS, saves a new map, or finds a task.
 //   node tasks-dir.mjs [<repo root>]     print the folder for that repo (default: current folder)
+//   node tasks-dir.mjs --find [<number | path>]   print "<ship-task|speckit>\t<task folder>";
+//                                        no arg: the task folder the current folder is in; exit 1 none, 2 several
 //   node tasks-dir.mjs --list            print the saved map
 //   node tasks-dir.mjs --save '<json>'   check, create the folders, write ~/.claude/settings.json env
 //   node tasks-dir.mjs --self-test
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 
 const KEY = 'NAPHATWX_SHIP_TASK_DIRS';
 const SETTINGS = join(homedir(), '.claude', 'settings.json');
@@ -46,6 +49,39 @@ function load() {
   try { return JSON.parse(raw); } catch { fail(`${KEY} is not valid JSON. Run /ship-task setup.`); }
 }
 
+// A task folder: NNN-slug holding plan.md (ship-task) or status.md (ship-task-with-speckit, under specs/).
+const isTask = (dir) => /^\d+-/.test(basename(dir)) && (existsSync(join(dir, 'plan.md')) || existsSync(join(dir, 'status.md')));
+const kind = (dir) => (basename(dirname(dir)) === 'specs' ? 'speckit' : 'ship-task');
+
+// `parents`: folders that hold task folders (the tasks folder, then specs/ and tasks/ of each checkout).
+export function find(arg, parents, cwd = process.cwd()) {
+  if (arg && !/^\d+$/.test(arg)) {
+    const dir = resolve(cwd, expand(arg));
+    return isTask(dir) ? [dir] : [];
+  }
+  if (!arg) {
+    for (let dir = resolve(cwd); dir !== dirname(dir); dir = dirname(dir)) if (isTask(dir)) return [dir];
+    return [];
+  }
+  const hits = parents.flatMap((p) => {
+    try { return readdirSync(p).filter((n) => Number(n.split('-')[0]) === Number(arg)).map((n) => join(p, n)); }
+    catch { return []; }
+  });
+  return [...new Set(hits)].filter(isTask);
+}
+
+function parents() {
+  const out = [];
+  const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  const root = git('rev-parse', '--show-toplevel');
+  const map = load();
+  const dir = map && root && pick(map, root);
+  if (dir) out.push(dir);
+  const checkouts = git('worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
+  for (const c of checkouts.length ? checkouts : root ? [root] : []) out.push(join(c, 'specs'), join(c, 'tasks'));
+  return out;
+}
+
 function fail(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
 
 function selfTest() {
@@ -59,12 +95,32 @@ function selfTest() {
   assert.deepEqual(check(map, h), []);
   assert.equal(check({ default: 'tasks', 'work': '/t' }, h).length, 2);
   assert.equal(check([], h).length, 1);
+  const t = mkdtempSync(join(tmpdir(), 'tasks-dir-'));
+  try {
+    const mk = (dir, file) => { mkdirSync(join(t, dir), { recursive: true }); writeFileSync(join(t, dir, file), ''); };
+    mk('tasks/043-csv', 'plan.md'); mk('repo/specs/007-login', 'status.md'); mk('repo/specs/043-dup', 'status.md'); mk('tasks/044-x/sub', 'a');
+    const ps = [join(t, 'tasks'), join(t, 'repo/specs'), join(t, 'missing')];
+    assert.deepEqual(find('7', ps), [join(t, 'repo/specs/007-login')]);
+    assert.equal(kind(find('007', ps)[0]), 'speckit');
+    assert.equal(find('043', ps).length, 2);
+    assert.deepEqual(find('044', ps), []); // no plan.md or status.md
+    assert.deepEqual(find('099', ps), []);
+    assert.deepEqual(find(join(t, 'tasks/043-csv'), ps), [join(t, 'tasks/043-csv')]);
+    assert.equal(kind(join(t, 'tasks/043-csv')), 'ship-task');
+    assert.deepEqual(find('tasks/043-csv', ps, t), [join(t, 'tasks/043-csv')]);
+    assert.deepEqual(find(undefined, ps, join(t, 'repo/specs/007-login/contracts')), [join(t, 'repo/specs/007-login')]);
+    assert.deepEqual(find(undefined, ps, join(t, 'repo')), []);
+  } finally { rmSync(t, { recursive: true, force: true }); }
   process.stdout.write('self-test ok\n');
 }
 
 const args = process.argv.slice(2);
 if (args[0] === '--self-test') selfTest();
-else if (args[0] === '--list') process.stdout.write(JSON.stringify(load() ?? {}, null, 2) + '\n');
+else if (args[0] === '--find') {
+  const hits = find(args[1], parents());
+  for (const dir of hits) process.stdout.write(`${kind(dir)}\t${dir}\n`);
+  if (hits.length !== 1) process.exit(hits.length ? 2 : 1);
+} else if (args[0] === '--list') process.stdout.write(JSON.stringify(load() ?? {}, null, 2) + '\n');
 else if (args[0] === '--save') {
   let map;
   try { map = JSON.parse(args[1]); } catch { fail('--save needs a JSON object'); }

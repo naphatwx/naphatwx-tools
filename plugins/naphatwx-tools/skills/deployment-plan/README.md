@@ -100,7 +100,7 @@ Input: `<MR url | !iid | branch | spec path | description>`
 
 Output: one HTML file, the checklist: tick steps, Hide done, Copy as Markdown, Export PDF, Reset.
 
-- In the task folder when the input is a `ship-task` / `ship-task-with-speckit` task, or the branch matches a task's `Branch:` line:
+- In the task folder when you give a `ship-task` / `ship-task-with-speckit` task folder or number, or run it from inside a task folder. Otherwise it asks which task; "No task" uses the default below:
 
   ```
   <task folder>/

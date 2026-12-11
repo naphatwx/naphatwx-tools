@@ -1,7 +1,7 @@
 ---
 name: play-scenarios
 description: Play a feature's use-case scenarios by hand on the real running app, in the same framed layout as the mock UI. Each pick creates new data through the app's API, signs in as the scenario's role and opens the screen; mark Pass / Fail. A scenario with no screen (API, MCP, job) gets a prompt for Claude Code; Claude Code plays it on the local app and records each call and its Pass / Fail. Works on any project. Use when the user says "play the scenarios on my local app" or "test this spec folder by hand". Manual testing only; the mock with fake data is naphatwx-tools:generate-mock-ui, automated browser tests are naphatwx-tools:e2e-test.
-argument-hint: <plan-folder | spec-folder> [base-url] [app-repo-path]
+argument-hint: <plan-folder | spec-folder | task number> [base-url] [app-repo-path]
 ---
 
 # Play Scenarios
@@ -54,10 +54,11 @@ Flow diagrams: [README.md](README.md).
 $ARGUMENTS
 ```
 
-**Expected format:** `<plan-folder | spec-folder> [base-url] [app-repo-path]`
+**Expected format:** `<plan-folder | spec-folder | task number> [base-url] [app-repo-path]`
 
 - Plan folder (has `overview.html`, from the `naphatwx-tools:design-feature` skill) → `<plan>` is the plan folder. Write `<plan>/live/`.
-- Spec folder only → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/live/`.
+- Spec folder only (a task folder is one) → `<plan>` is `<spec-folder>/plan/`. Write `<plan>/live/`.
+- A task number, or no plan or spec folder → find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task → `<plan>` is `<task folder>/plan/`. No task → ask for the plan or spec folder.
 - `<plan>/use-cases.js` missing → run the `naphatwx-tools:generate-use-case` skill with the Skill tool, with the same input, first. Never write use cases or scenarios here.
 - Check it first: `node ${CLAUDE_SKILL_DIR}/../generate-use-case/scripts/check.js <plan>/use-cases.js --strict`. Errors → fix them through `naphatwx-tools:generate-use-case`. A scenario with `"source": "spec"` was never traced in the code: run `naphatwx-tools:generate-use-case` in verify mode first.
 - No base URL → read the app's dev config (compose file, `package.json` dev script, `.env`) for its local web port, or ask once with AskUserQuestion.

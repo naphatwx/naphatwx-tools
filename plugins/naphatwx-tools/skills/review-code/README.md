@@ -35,8 +35,11 @@ graph TD
     G --> R[review each hunk: what changed, works?, breaks callers?, breaks guidelines?, re-builds or repeats code?]
     R --> K[scope check: drop findings not on a changed line]
     K --> O[print report: PASS or FAIL]
-    O --> P{"spec folder for the branch exists?"}
-    P -->|yes| Q["save a copy to spec-folder/PRIVATE/review-code/"]
+    O --> P{"task folder or number given, or run inside one?"}
+    P -->|no| A2["ask which task"]
+    P -->|yes| Q["save a copy to task-folder/review-code/"]
+    A2 -->|No task| R["save a copy to review-code/ at the repo root"]
+    A2 -->|number| Q
     P -->|no| N[skip]
 ```
 
@@ -58,14 +61,14 @@ Rules the diagrams don't show:
 
 ## Input → output
 
-Input: `[staged | <merge-request-url> | file paths...]`. Empty means staged.
+Input: `[staged | <merge-request-url> | file paths...] [task number | task folder]`. Empty means staged.
 
 Output: a chat reply with the review. Header (files, scope, changed lines, language), then Critical Issues, Warnings, Suggestions, Positive Notes, `Review Result: PASS | FAIL` and `Findings dropped as out-of-scope: <n>`.
 
-When a spec folder matches the branch, a copy is also saved:
+A copy is always saved: in the task folder when you give a `ship-task` / `ship-task-with-speckit` task folder or number, or run it from inside one; otherwise it asks which task, and "No task" saves it at the repo root.
 
 ```
-<spec-folder>/PRIVATE/review-code/
+<task folder or repo root>/review-code/
 ├── review-mr-<iid>-round-<n>.md        MR review
 └── review-<target>-round-<n>.md        staged or file review, e.g. review-staged-round-1.md
 ```

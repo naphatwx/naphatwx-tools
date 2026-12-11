@@ -146,8 +146,9 @@ Input: `[verify] <spec-folder | plan-folder | use-cases.js | feature description
 |-------|---------------------|
 | Output folder given | that folder |
 | Plan folder (has `overview.html`) | the plan folder |
-| Spec folder or number | `<spec-folder>/plan/` |
-| Feature description | `plans/<feature-slug>/` at the project root |
+| Spec folder | `<spec-folder>/plan/` |
+| Task number, or run inside a task folder | `<task folder>/plan/` |
+| Feature description | asks which task: a task → `<task folder>/plan/`; "No task" → `plans/<feature-slug>/` at the project root |
 
 Output: the data file and its type.
 
