@@ -73,12 +73,13 @@ export function find(arg, parents, cwd = process.cwd()) {
 function parents() {
   const out = [];
   const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
-  const root = git('rev-parse', '--show-toplevel');
+  // git can fail (sandbox, no git): still search the current folder as the checkout.
+  const root = git('rev-parse', '--show-toplevel') || process.cwd();
   const map = load();
   const dir = map && root && pick(map, root);
   if (dir) out.push(dir);
   const checkouts = git('worktree', 'list', '--porcelain').split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9));
-  for (const c of checkouts.length ? checkouts : root ? [root] : []) out.push(join(c, 'specs'), join(c, 'tasks'));
+  for (const c of checkouts.length ? checkouts : [root]) out.push(join(c, 'specs'), join(c, 'tasks'));
   return out;
 }
 
