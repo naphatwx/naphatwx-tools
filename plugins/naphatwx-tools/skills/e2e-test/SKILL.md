@@ -85,7 +85,7 @@ reporter: [
 ],
 use: {
   baseURL: process.env.PW_BASE_URL ?? '<local url>',
-  viewport: { width: 1280, height: 800 },   // keeps screenshots small
+  viewport: { width: 1920, height: 1080 },  // default; use the size the user asks for
   screenshot: 'only-on-failure',
   storageState: '<login state file>',
 },
