@@ -74,6 +74,7 @@ Run every phase in order and ask the user nothing:
    - Any other input → read the tasks folder (step 2) first.
    - Empty → list every `<tasksDir>/*/plan.md` (and older `tasks/*/plan.md`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
+     - Its branches are cut → write the status line links first (Branches step 5).
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
@@ -81,9 +82,10 @@ Run every phase in order and ask the user nothing:
    - Find a task in `<tasksDir>`, then in the older `tasks/` of this repo and its worktrees (`git worktree list`).
    - A new task: next number = 1 + the highest `NNN` in those folders (001 when none). Say it in one line: "Next: 043 (highest 042)".
 3. **Load the project profile** (`${CLAUDE_SKILL_DIR}/references/profile.md`). Missing parts → ask once, then go on.
-4. **Status**: at the end of every phase, update three things in `plan.md`:
+4. **Status**: at the end of every phase, update these in `plan.md`:
    - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`, plus ` · Mode: auto` in auto mode
    - Line 3: `- Branch: <branch per repo> · Updated: <today>`
+   - Line 4, only when the input has issue tracker URLs: `- Issue: <url>, <url>`, in input order.
    - `## Status`: what is done, what is written but not run, open questions and reviews, the next steps. A snapshot: replace its lines, never add to them. A new session resumes from it.
    - History (what changed, test runs, things found) goes to `log.md`, 1–3 dated lines per phase.
 5. **Task files.** `plan.md` is read on every resume. Read `tasks.md`, `decisions.md`, `contracts.md` and `research.md` only when the step needs them; never read `log.md` to resume.
@@ -107,6 +109,10 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
    - The MR call fails → report the error as it is and go on. The branch stays.
 4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> ../<repo>-<NNN>-<slug> origin/<branch>`. The folder already exists → stop and ask.
 5. Record it: `plan.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree path, relative to the repo root>)`, the MR URLs in `## Status`, one line in `log.md`.
+   - Status line links: append to `~/.claude/session-links/${CLAUDE_SESSION_ID}` (create the folder if needed), skipping a line already in the file:
+     1. Per URL in the `Issue:` line, in order: `<issue key> <issue URL>`, the key being the URL's last path part.
+     2. Per MR, in repo order: `<repo>!<MR number> <MR URL>`, `<repo>` from the `Branch:` line.
+   - On a resume, write the same lines from `plan.md`: the `Issue:` line and the MR URLs in `## Status`.
 6. From here on, owners, reviewers and gate runners work in the worktree of their repo, never the main checkout. The task folder stays where Phase 1 wrote it.
 
 ## Phase 2: Code

@@ -1,6 +1,7 @@
 # NNN · {Title} ({ticket id, if any})
 - Phase: 1 · Apps: {apps} · Target: {MR/PR target, or "not known yet"} · Next: {one line}
 - Branch: {branch, or "not cut yet"} · Updated: {YYYY-MM-DD}
+- Issue: {issue tracker URLs from the input, comma-separated; drop this line when none}
 
 ## Goal
 - Bug: {what goes wrong, for whom, and how to make it happen}
