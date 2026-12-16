@@ -1,6 +1,6 @@
 # Response Rules
 
-These rules apply everywhere: every reply, every file you write, and all other text you produce.
+These rules apply to chat replies only.
 
 - Draft the reply with the active output style first.
 - Then, as the last step, reshape the draft to these rules.
