@@ -31,11 +31,11 @@ graph TD
 - Phases: Plan, Code, Checkpoint, Review, Tests, Docs, Pre-merge. For a ship-task task, each minute goes to the phase in the `plan.md` status line at that moment, so no guessing.
 - Active time skips a wait over 15 minutes before your prompt (a break). Sub-agent runs up to 60 minutes count as work.
 - Run it from the repo or worktree of the feature. A merged branch that is gone: give a date range.
-- History and pages stay on your machine, in `~/.claude/naphatwx-retro/`. After 2 retros you get "vs your average".
+- History stays on your machine, in `~/.claude/naphatwx-retro/history.jsonl`. After 2 retros you get "vs your average".
 
 ## Output
 
-`~/.claude/naphatwx-retro/<date>-<repo>-<branch>.html`, plus a short chat reply. Example page: `theme/gallery/examples/retro.html` (built from `theme/gallery/data/retro.json`).
+Task: `<task folder>/retro/retro.html` (`tasks/NNN-slug/` or Spec Kit `specs/NNN-slug/`). Branch or date range: `~/.claude/naphatwx-retro/<date>-<repo>-<branch>.html`. Plus a short chat reply. Example page: `theme/gallery/examples/retro.html` (built from `theme/gallery/data/retro.json`).
 
 ## Stats and why
 

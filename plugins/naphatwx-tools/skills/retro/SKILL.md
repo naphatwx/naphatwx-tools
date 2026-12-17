@@ -15,7 +15,7 @@ $ARGUMENTS
 
 ## Rules
 
-- Measure only. Never edit the repo, commit or push. Write only to `~/.claude/naphatwx-retro/`.
+- Measure only. Never edit code, commit or push. Write only the retro page (step 7) and `~/.claude/naphatwx-retro/history.jsonl`.
 - Every number comes from git, the task folder or the session script. No data → write `n/a`, never guess.
 - These stats are for the user to improve, not a score. Compare with the user's own past retros, never with other people.
 - Times in the user's local time zone.
@@ -127,7 +127,9 @@ Read the last 5 lines (if the file exists), then append this retro (create the f
 
 ## 7. Write the HTML page
 
-1. Copy `${CLAUDE_SKILL_DIR}/assets/retro-template.html` to `~/.claude/naphatwx-retro/<YYYY-MM-DD>-<repo>-<task folder or branch slug>.html`. It stays out of the repo.
+1. Copy `${CLAUDE_SKILL_DIR}/assets/retro-template.html` to:
+   - Task mode: `<task folder>/retro/retro.html`, the folder found in step 1 (ship-task: `tasks/NNN-slug/`; ship-task-with-speckit: `specs/NNN-slug/`). A rerun replaces it.
+   - Branch and range mode: `~/.claude/naphatwx-retro/<YYYY-MM-DD>-<repo>-<branch slug>.html`.
 2. Replace `/*__RETRO_DATA__*/null` with the JSON below (escape `<` as `<`). Never edit anything else in the page.
 3. Open it: `open <file>`.
 

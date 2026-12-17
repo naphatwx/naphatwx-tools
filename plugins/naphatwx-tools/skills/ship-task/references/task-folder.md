@@ -1,6 +1,6 @@
 # Task folder: where a skill writes its output
 
-Used by `naphatwx-tools:review-code`, `deployment-plan`, `design-feature`, `generate-use-case`, `generate-mock-ui` and `play-scenarios`. Each names its own subfolder and default place; this file only finds the task.
+Used by `naphatwx-tools:review-code`, `deployment-plan`, `design-feature`, `generate-use-case`, `generate-mock-ui`, `play-scenarios` and `retro`. Each names its own subfolder and default place; this file only finds the task.
 
 A task folder is `NNN-slug/` holding `plan.md` (`naphatwx-tools:ship-task`, in the device's tasks folder) or `status.md` (`naphatwx-tools:ship-task-with-speckit`, under `specs/`).
 
