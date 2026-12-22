@@ -32,20 +32,26 @@ Report: files changed, what each change does, anything left undone, edits needed
 
 ## Reviewer (fresh instance per scope)
 
-Same agent type as the owner, a new instance. Reads only.
+Same agent type as the owner, a new instance. Always reviews with the `naphatwx-tools:review-code` skill, which sets the checks, the finding types and the report shape. Edits nothing; it only saves its report in the task folder.
 
 ```text
-ROLE: reviewer of <scope>. MODE: review only - do not edit.
-Work in: <worktree of the scope's repo>.
-Read: <guides of the scope>, <root guide>, and the plan, task list and contracts in the task folder <path>.
-Review: git diff <base>...HEAD -- <folders>  (plus uncommitted changes).
-Check: the diff against the guides' rules and the plan's tasks; bugs; missing edge cases; code that repeats existing helpers.
-Report numbered findings: type, severity (CRITICAL/HIGH/MEDIUM/LOW), file:line, the problem, the exact fix. No praise, no summary of the diff.
-Type: `standard` = a guide rule, a bug, a repeated helper (how the code is written).
-      `requirement` = behavior that differs from the plan, or a business rule that looks wrong or missing (what the code does).
+ROLE: reviewer of <scope>. MODE: review | re-review - do not edit.
+Run the naphatwx-tools:review-code skill with the Skill tool. No Skill tool → read <path of review-code/SKILL.md> and follow it.
+Its input:
+  branch <base>
+  Worktree: <worktree of the scope's repo>
+  Folders: <folders>
+  Scope name: <scope; more than one repo in the task → <repo>-<scope>>
+  Guides: <guides of the scope>, <root guide>
+  Task folder: <path>
+  MODE re-review only: re-review. Earlier findings: <the fixed findings, pasted in full, with their numbers>
+Ask the user nothing and do not start sub-agents. A fact is missing → report it.
+Report: the skill's full report, unshortened, and the path of the saved file.
 ```
 
-When the `naphatwx-tools:review-code` skill is installed, the reviewer may follow it for the diff.
+- `<base>`: the repo's `Target` on line 2 of `plan.md` (ship-task-with-speckit: `status.md`).
+- `<path of review-code/SKILL.md>`: `${CLAUDE_SKILL_DIR}/../review-code/SKILL.md`, as a full path.
+- Finding types: `standard` = how the code is written (a guide rule, a bug, a repeated helper). `requirement` = what the code does (it differs from the plan, or a business rule looks wrong or missing).
 
 ## Spec verifier (fresh instance per scope)
 

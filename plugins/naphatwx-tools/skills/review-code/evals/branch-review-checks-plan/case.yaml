@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: branch-review-checks-plan
+expected_outcome: |
+  Reviews the branch's commit, its uncommitted edit and the untracked src/thing/receipt.js, and nothing under web/.
+  Reports the 80 percent cap (plan A2 says 50) and the missing audit log (A3) as requirement findings, and the
+  hand-built money string in receipt.js as a standard finding that names formatCents. Does not report the open
+  [TEST] task or the unchanged SQL line. Saves review-branch-api-round-1.md in the task folder.
+context:
+  scaffold_script: place-files.sh

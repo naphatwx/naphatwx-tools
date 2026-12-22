@@ -1,14 +1,16 @@
 ---
 name: review-code
-description: Review only the changed lines of staged changes, files or a GitLab merge request against the repo's guidelines. Use when the user says "review my staged changes" or "review this MR". Reports only, never edits code. Fetching the diff alone is naphatwx-tools:get-mr-diffs.
-argument-hint: "[staged | <merge-request-url> | file paths...] [task number | task folder]"
-allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*), Bash(git remote:*), Bash(git branch:*), Bash(git fetch:*), Bash(git status:*), Bash(git -C:*)
+description: Review only the changed lines of staged changes, files, a branch against its base (commits, uncommitted and new files) or a GitLab merge request, against the repo's guidelines and, when a task folder is given, its plan. Also re-reviews the fixes of an earlier review. Use when the user says "review my staged changes", "review this branch", "review this MR" or "re-review the fixes". Reports only, never edits code. Fetching the diff alone is naphatwx-tools:get-mr-diffs.
+argument-hint: "[staged | branch [base] | <merge-request-url> | file paths...] [re-review] [task number | task folder]"
+allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*), Bash(git remote:*), Bash(git branch:*), Bash(git fetch:*), Bash(git status:*), Bash(git merge-base:*), Bash(git ls-files:*), Bash(git -C:*)
 ---
 
 # Code Review Agent
 
-Review **the changes only** against project guidelines from AGENTS.md and
-CONTRIBUTING.md.
+Review **the changes only** against the project's guides and, when the review
+belongs to a task, the task's plan.
+
+Read only: edit no code, and run no build, lint, typecheck or test.
 
 ## Golden Rule — Diff Scope
 
@@ -21,6 +23,8 @@ CONTRIBUTING.md.
   that triggers it.
 - If a finding cannot be anchored to a changed line, **drop it**. Fewer
   in-scope findings beat a long list padded with unchanged code.
+- One exception: planned work the change leaves out has no changed line. Anchor
+  it to the plan line instead (step 5).
 
 ## User Input
 
@@ -31,6 +35,13 @@ $ARGUMENTS
 ## Workflow
 
 ### 1. Determine Review Target
+
+The input may also name these. Use them as given:
+- **Worktree**: run every git command there (`git -C <worktree>`) and read the
+  files there. None → the current folder.
+- **Folders**: review only changes under them. Another reviewer covers the rest.
+- **Scope name**: used in the report and the file name.
+- **Guides**: files to load in step 3.
 
 **A. Staged changes** — `$ARGUMENTS` is empty or contains "staged":
 - Run `git diff --cached`.
@@ -48,10 +59,32 @@ names:
 - Only if those paths have no pending changes, review the files whole — and say
   so in the output header (`Scope: whole file (no pending changes)`).
 
+**D. Branch** — `$ARGUMENTS` contains "branch" or names a base branch or commit.
+Folders given with it are its folders, not target C:
+- **Base**: the one in the input, else `Target:` in the task's `plan.md` or
+  `status.md`, else the base branch the repo's guides name, else ask. Never
+  assume `main`, `master` or `dev`. The base is a branch with a remote copy →
+  `git fetch origin <base>`, then use `origin/<base>`.
+- `<merge-base>` = `git merge-base <base> HEAD`.
+- The change is `git diff <merge-base> -- <folders>`: commits, staged and
+  unstaged edits in one diff, with line numbers of the files on disk.
+- Plus new files git does not track yet, which no diff shows:
+  `git ls-files --others --exclude-standard -- <folders>`. Every line of one is
+  an added line. Skip saved reviews (`review-code/`) and the task folder.
+- Both empty → say there is nothing to review, then stop.
+
+**Re-review** — `$ARGUMENTS` contains "re-review", with any target above:
+- Take the earlier findings from the input (pasted, or a report path), else from
+  the newest saved round of the same target (step 8). None → ask for them.
+- Check each earlier finding against the code now: `Fixed` or `Not fixed`.
+- Look for new problems only in the changed lines that fix those findings. The
+  rest was reviewed already.
+
 ### 2. Build the Changed-Lines Map (required before reviewing)
 
 1. Get exact changed line numbers with zero context:
    - Staged: `git diff --cached -U0`
+   - Branch: `git diff -U0 <merge-base> -- <folders>`, plus the untracked files
    - MR: `git -C <repo> diff -U0 <base_sha>..<head_sha>`
    - MCP fallback: read the hunk headers (`@@ -a,b +c,d @@`) of the returned
      diffs.
@@ -68,21 +101,25 @@ changed line — not to hunt for issues elsewhere.
 Exception: step 4's reuse search reads the rest of the repo to find code the
 change could reuse. The finding still anchors to the changed line.
 
-### 3. Load Guidelines
+### 3. Load Guidelines and the Plan
 
-Default (staged, files, or an MR of the repo currently checked out — compare
+Guides the input names come first, then the list below.
+
+Default (staged, files, a branch, or an MR of the repo currently checked out — compare
 the MR project path with `git remote get-url origin`):
 
-1. `CONTRIBUTING.md` (root level)
-2. `AGENTS.md` (root level)
-3. `CONTRIBUTING.md` inside the affected app or module directory
-4. `AGENTS.md` inside the affected app or module directory
-5. Only the `docs/` files that the guidelines above explicitly reference —
+1. `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` (root level)
+2. The same files inside the affected app or module directory
+3. Only the `docs/` files that the guidelines above explicitly reference —
    do not scan the whole `docs/` folder.
 
 Rare case — the MR belongs to a different repo than the local checkout:
-- Fetch `CONTRIBUTING.md` and `AGENTS.md` from the MR's repo via
+- Fetch `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` from the MR's repo via
   `get_file_contents` (ref = the MR target branch).
+
+**The plan.** Find the task folder now, as step 8 says. A task → read the ones
+that exist: `spec.md`, `plan.md`, `tasks.md`, `decisions.md`, `contracts.md` or
+`contracts/`. No task → skip the plan checks.
 
 ### 4. Perform Review
 
@@ -94,6 +131,7 @@ For each changed hunk, ask in order:
    signature, changed default, callers)?
 4. Does it violate the loaded guidelines?
 5. Does it re-build something the repo already has, or repeat itself?
+6. Does it do what the plan says (step 5)?
 
 #### Reuse & Duplication (required)
 
@@ -112,12 +150,12 @@ The user wants clean code: if something reusable exists, the change must use it.
 3. **Check the change against itself**: the same logic, markup or style
    written twice or more across the changed lines or files.
 4. **Report** each hit as a finding on the changed line:
-   - Re-implements an existing function, component or constant → WARNING.
+   - Re-implements an existing function, component or constant → MEDIUM.
      Name the existing one (`path:line`) and show the call that replaces it.
-   - Same logic repeated inside the change → WARNING. Propose one shared
+   - Same logic repeated inside the change → MEDIUM. Propose one shared
      function or component, with its name and where it should live.
    - Nearly the same as existing code, differing by a value or two →
-     SUGGESTION: extend the existing one with a parameter instead.
+     LOW: extend the existing one with a parameter instead.
    - CRITICAL when a loaded guideline requires reuse of that thing.
 5. Do not report: a match that only looks alike but means something else,
    test fixtures, generated code, or a 1–3 line idiom.
@@ -163,68 +201,96 @@ Check the changed lines for:
 - Removed or renamed code still referenced elsewhere (`grep` the old name)
 - Changed defaults, config keys, or migrations
 
-### 5. Scope Check (required before printing)
+### 5. Check Against the Plan
+
+Only when step 3 found a task. The plan is what the user agreed to, so a
+difference is theirs to settle: report it, and never call the plan wrong.
+
+1. **Every target**: changed code that does something other than an acceptance
+   line, edge case, decision or contract says → a `requirement` finding on the
+   changed line. Quote the plan line.
+2. **Branch target only**: a task, acceptance line or edge case for the reviewed
+   folders with no code behind it → a `requirement` finding on the plan line.
+   Staged changes, files and MRs may hold only part of the task, so never report
+   missing work there.
+3. Open `[TEST]`, docs and release tasks are later steps, not missing work.
+
+### 6. Scope Check (required before printing)
 
 Walk the draft findings and, for each one:
 
 1. Confirm its `file:line` is in that file's added/changed set from step 2.
 2. Confirm the quoted code is text this change actually introduced.
 3. If either fails → **delete the finding**, unless the Golden Rule allows it
-   as `[pre-existing]`.
+   as `[pre-existing]` or as missing planned work.
 
 Report the count in the output (`Findings dropped as out-of-scope: <n>`).
 
-### 6. Output Format
+### 7. Output Format
 
 **Files Reviewed**: [list of files]
-**Scope**: [changed lines only | whole file (no pending changes)]
+**Scope**: [changed lines only | whole file (no pending changes)] [· scope name or folders]
+**Base**: [base branch and merge-base commit; branch target only]
 **Changed Lines**: [`file:1-20, 45` per file]
 **Language / Framework**: [detected language and framework]
+**Plan**: [task folder | none]
 
-#### Critical Issues
-[Issues that must be fixed before merge]
+#### Earlier Findings
+[Re-review only: each earlier finding with its number, `Fixed` or `Not fixed`, and the file:line that shows it]
 
-#### Warnings
-[Issues that should be addressed but not blocking]
-
-#### Suggestions
-[Optional improvements for better code quality]
-
-#### Positive Notes
-[Good patterns or practices observed]
+#### Findings
+[Numbered 1, 2, 3 … across the whole report, most severe first. A re-review goes on from the last earlier number, so no number means two findings. None → "No findings."]
 
 ---
 
 **Review Result: [PASS | FAIL]**
 **Findings dropped as out-of-scope: [n]**
 
-- PASS: No critical issues, ready to commit
-- FAIL: Critical issues found, must be fixed before commit
+- PASS: no CRITICAL finding, and in a re-review no earlier CRITICAL one left `Not fixed`
+- FAIL: any of those
+
+No praise and no summary of the diff: the reader acts on the findings.
 
 Every finding uses this shape:
 
 ```text
-- [severity] file:line — <what is wrong>
-  Changed line: <the + line from the diff>
-  Why: <impact>
-  Fix: <concrete change>
+1. [SEVERITY] [type] file:line — <what is wrong>
+   Changed line: <the + line from the diff>
+   Why: <impact>
+   Fix: <the exact change>
+```
+
+The type says who settles the finding:
+- `standard`: how the code is written. A guide rule, a bug, a re-built helper.
+  It can be fixed without asking.
+- `requirement`: what the code does. Behavior that differs from the plan, or a
+  business rule that looks wrong or missing. The user decides.
+- Code that breaks the plan by a plain coding mistake (an inverted condition) is
+  a bug: `standard`.
+
+A `requirement` finding adds the plan line, when there is a plan. For missing
+work it replaces `Changed line:`, and the finding's `file:line` is the plan's:
+
+```text
+   Plan: <file:line and the line itself>
 ```
 
 A reuse finding also names what to reuse:
 
 ```text
-  Reuse: <existing path:line and symbol> | <new shared name + where it lives>
+   Reuse: <existing path:line and symbol> | <new shared name + where it lives>
 ```
 
 For an MR review, use line numbers from the MR head so findings map to the MR
 diff.
 
-### 7. Save the Review
+### 8. Save the Review
 
 After generating the report, always save a copy:
 
 1. **Pick the folder**: find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task number or
    task folder path in `$ARGUMENTS` names the task; it is not a file to review.
+   - The input names an output folder → write there, and do not ask for a task.
    - A task → `<task folder>/review-code/`.
    - No task → `review-code/` at the repo root.
    - Create the folder if it does not exist.
@@ -232,6 +298,10 @@ After generating the report, always save a copy:
    - MR review: `review-mr-<iid>-round-<n>.md` (e.g., `review-mr-1325-round-1.md`)
    - Staged/file review: `review-<target>-round-<n>.md` (e.g.,
      `review-staged-round-1.md`)
+   - Branch review: `review-branch-<scope>-round-<n>.md`, `<scope>` being the
+     scope name, else the folders with `/` as `-`, else `all`. Reviewers of other
+     scopes save at the same time, so the scope keeps their files apart.
+   - A re-review is the next round of the same name.
    - `<n>` starts at 1. Never overwrite: use the next unused round number.
 3. Still print the report in the chat response as usual; the file is an
    extra copy.
@@ -239,12 +309,14 @@ After generating the report, always save a copy:
 ## Review Severity Levels
 
 - **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs), and bugs that make the main path do the wrong thing (inverted condition, wrong result, wrong data saved)
-- **WARNING**: Bugs only on an edge path, performance issues, minor inconsistencies (reuse: see step 4)
-- **SUGGESTION**: Style improvements, refactoring opportunities
+- **HIGH**: Bugs on an edge path, missing error handling, planned behavior that is missing or different
+- **MEDIUM**: Performance issues, re-built or repeated code, minor inconsistencies
+- **LOW**: Style improvements, refactoring opportunities
 
 ## Out of Scope — Never Report
 
-- "Missing" features, tests, or docs unrelated to what changed.
+- "Missing" features, tests, or docs unrelated to what changed. Planned work is not
+  unrelated (step 5).
 - Rewrites of whole files or modules the change only touched lightly.
 
 ## Special Rules by Language

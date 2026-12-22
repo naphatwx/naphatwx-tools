@@ -2,7 +2,7 @@
 
 ## Phase 3: Review
 
-1. **Review per scope.** One fresh **reviewer** per changed scope (`roles.md` → Scope), all at once. Never the instance that wrote the code.
+1. **Review per scope.** One fresh **reviewer** per changed scope (`roles.md` → Scope), all at once. Never the instance that wrote the code. It runs the `naphatwx-tools:review-code` skill.
 2. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (`roles.md` → Reviewer):
    - Shared contracts match on both sides: fields, types, names.
    - Names that cross apps (queues, topics, events, routes, permissions) match and follow the guide's naming rules.
@@ -11,7 +11,7 @@
    - Every A# and E# in `plan.md` has code behind it (`tasks.md` cites them). No code → `requirement`. Tests come in Phase 4.
    - Every `(rule: …)` decision in `decisions.md` still holds in the code, and every Rules check line is now settled.
 3. **Collect all findings first.** Drop the ones that are wrong, and say why.
-4. **Fix every `standard` finding in one batch**, without asking. Send each scope's findings to its owner, `MODE: fix`, all at once. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
+4. **Fix every `standard` finding in one batch**, without asking. Send each scope's findings to its owner, `MODE: fix`, all at once. Then **re-review only the fixed parts**, with a fresh reviewer (`MODE: re-review`). No gate runs here; Phase 6 covers the fixes.
 5. **Tell the user every `requirement` finding. Fix none of them yet.** Auto mode: the decider picks one of the three answers below for each, marked `(auto)`, and the flow goes on. One numbered list: the finding, file:line, what the plan says, what the code does, the fix you suggest. Wait for an answer to each:
    - Fix → its owner, `MODE: fix`, then a fresh re-review of that part.
    - The plan changes → Phase 1 for that part (update `plan.md` and `decisions.md`), then back here.

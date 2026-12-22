@@ -3,7 +3,7 @@
 ## Phase 3: Review
 
 1. **Converge.** Write the task folder to `.specify/feature.json`, then run `speckit-converge` with: `Run no build, lint, typecheck or test.` It compares the code with `spec.md`, `plan.md` and `tasks.md` and adds the missing work to `tasks.md` as new tasks. It writes no code.
-2. **Review per scope**, started right after converge: one fresh **reviewer** per changed scope (ship-task's `references/roles.md` → Scope), all at once. Never the instance that wrote the code.
+2. **Review per scope**, started right after converge: one fresh **reviewer** per changed scope (ship-task's `references/roles.md` → Scope), all at once. Never the instance that wrote the code. It runs the `naphatwx-tools:review-code` skill.
 3. **Cross-app check** (main agent; a reviewer sees only its own scope). Mark each finding `standard` or `requirement`, as the reviewer does (ship-task's `references/roles.md` → Reviewer):
    - Shared contracts match on both sides and match `contracts/`: fields, types, names.
    - Names that cross apps (queues, topics, events, routes, permissions) match and follow the guide's naming rules.
@@ -12,7 +12,7 @@
    - Every FR-### and SC-### in `spec.md` has code behind it (`tasks.md` cites them). No code → `requirement`. Tests come in Phase 4.
    - Every `(rule: …)` answer in `spec.md` → Clarifications still holds in the code, and the plan's Constitution Check still passes.
 4. **Collect all findings first**: the new converge tasks and the reviewers' findings. Drop the ones that are wrong, and say why. Remove a dropped converge task from `tasks.md`. A converge task that only adds a test is `standard`; one that adds or changes behavior is `requirement`.
-5. **Fix every `standard` finding and task in one batch**, without asking. Send each scope's findings and tasks to its owner, `MODE: fix`, all at once. Converge tasks are done with the `speckit-implement` skill, for those task ids only; a new `[TEST]` task waits for Phase 4. Then **re-review only the fixed parts**, with a fresh reviewer. No gate runs here; Phase 6 covers the fixes.
+5. **Fix every `standard` finding and task in one batch**, without asking. Send each scope's findings and tasks to its owner, `MODE: fix`, all at once. Converge tasks are done with the `speckit-implement` skill, for those task ids only; a new `[TEST]` task waits for Phase 4. Then **re-review only the fixed parts**, with a fresh reviewer (`MODE: re-review`). No gate runs here; Phase 6 covers the fixes.
 6. **Tell the user every `requirement` finding and task. Fix none of them yet.** Auto mode: the decider picks one of the three answers below for each, marked `(auto)`, and the flow goes on. One numbered list: the finding or task id, file:line, what `spec.md` says, what the code does, the fix you suggest. Wait for an answer to each:
    - Fix → its owner, `MODE: fix` (converge tasks through `speckit-implement`), then a fresh re-review of that part.
    - The spec changes → Phase 1 for that part (update `spec.md`, `plan.md`, `tasks.md`), then back here.
