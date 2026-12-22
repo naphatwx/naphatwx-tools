@@ -7,7 +7,7 @@ Values in `<angle brackets>` come from the user. `PASTE_<VAR>` is a placeholder 
 
 | Group | Prerequisites | Tools | Opt-in tools |
 |-------|---------------|-------|--------------|
-| `dev` | uv, Node, Python, Java | claude-plugins-official (marketplace), gitlab, jenkins, omnisql, playwright-mcp, playwright-cli, playwright, diagram-design, mattpocock-skills, ponytail | mobbin, maestro, spec-kit, ui-ux-pro-max, impeccable, caveman, modern-web-guidance, any other plugin from `claude-plugins-official` |
+| `dev` | Homebrew, uv, Node, Python, Java | claude-plugins-official (marketplace), gitlab, jenkins, omnisql, playwright-mcp, playwright-cli, playwright, apm, diagram-design, mattpocock-skills, ponytail | mobbin, maestro, spec-kit, ui-ux-pro-max, impeccable, caveman, modern-web-guidance, any other plugin from `claude-plugins-official` |
 | `editor` | Homebrew, ffmpeg, uv, Node | yt-dlp, whisper, remotion, hyperframes | |
 
 Opt-in tools are offered but not selected by default. Install one only when the user picks it, or names it in the arguments.
@@ -18,7 +18,7 @@ Each runtime goes through its version manager. Install the manager first when it
 
 | Prerequisite | Manager | Recommended | Group | Needed by |
 |--------------|---------|-------------|-------|-----------|
-| Homebrew | itself | latest | editor | ffmpeg |
+| Homebrew | itself | latest | dev, editor | ffmpeg, apm |
 | ffmpeg | Homebrew | latest | editor | yt-dlp, whisper, hyperframes |
 | uv | itself | latest | dev, editor | Jenkins MCP (`uvx`), Python, yt-dlp, whisper |
 | Node + npm | nvm | 24 LTS | dev, editor | GitLab MCP (20+), Playwright MCP, CLI and library (20+), modern-web-guidance (22+), OmniSQL MCP (`^22.15` or 24+), hyperframes (22+), `npx` installs |
@@ -33,7 +33,7 @@ Update the "Recommended" column when a new LTS line is out (Node: even majors, L
 - Check: `brew --version`
 - Install manager: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`. It may ask for the sudo password: the user runs it with `! <command>`.
 - Load (Linux only): `eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"`
-- Use it for ffmpeg only, never for a runtime.
+- Use it for ffmpeg and apm only, never for a runtime.
 
 ### ffmpeg
 
@@ -222,6 +222,15 @@ Notes:
 - Check: `npm ls -g playwright`
 - Install: `npm i -g playwright`, then `npx playwright install chromium`. Projects still add it per repo with `npm i playwright`.
 - Update: `npm i -g playwright@latest`, then `npx playwright install chromium`.
+
+#### apm
+
+- Repo: https://github.com/microsoft/apm (Homebrew `apm`). Docs: https://microsoft.github.io/apm/
+- Needs: Homebrew.
+- Check: `apm --version` prints `Agent Package Manager`. Another tool named `apm` → tell the user, skip. Already there from `uv`, `pip` or its own installer → skip.
+- Install: `brew install apm`
+- Update: `brew upgrade apm`, never `apm self-update`. Installed with `uv` → `uv tool upgrade apm-cli`; with its own installer → `apm self-update`.
+- Per project, not here: `apm init`, then `apm install`.
 
 #### maestro (opt-in)
 

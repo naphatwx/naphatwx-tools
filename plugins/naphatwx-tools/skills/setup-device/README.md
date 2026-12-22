@@ -14,7 +14,7 @@ It asks which groups first: `dev`, `editor` or both.
 
 | Prerequisite | Through | Version | Group |
 |--------------|---------|---------|-------|
-| Homebrew | its own installer | latest | editor |
+| Homebrew | its own installer | latest | dev, editor |
 | ffmpeg | Homebrew | latest | editor |
 | uv | its own installer | latest | dev, editor |
 | Node + npm | nvm | 24 LTS | dev, editor |
@@ -33,6 +33,7 @@ It installs a missing version manager first, and only adds versions: it never re
 | [playwright-mcp](https://github.com/microsoft/playwright-mcp) | MCP | browser automation for Claude Code |
 | [playwright-cli](https://github.com/microsoft/playwright-cli) | CLI + skills | browser automation for Claude Code |
 | [playwright](https://github.com/microsoft/playwright) | npm library, global + chromium | browser automation scripts |
+| [apm](https://github.com/microsoft/apm) | CLI | installing and locking agent skills, plugins and MCP servers per project |
 | [diagram-design](https://github.com/cathrynlavery/diagram-design) | plugin | diagrams |
 | [mattpocock skills](https://github.com/mattpocock/skills) | plugin | `naphatwx-tools:ship-task` (grilling) |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | plugin | smallest-change coding style |

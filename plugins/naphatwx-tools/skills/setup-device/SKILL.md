@@ -1,6 +1,6 @@
 ---
 name: setup-device
-description: Install the user's tools by group on a new or existing machine, prerequisites first. Dev group - runtimes (Node via nvm, Python via uv, Java via SDKMAN), GitLab, Jenkins, OmniSQL and Playwright MCP, the Playwright CLI and library, the claude-plugins-official marketplace, the mattpocock-skills, diagram-design and ponytail plugins, and opt-in Mobbin MCP, the Maestro and spec-kit CLIs, ui-ux-pro-max, impeccable, caveman, modern-web-guidance and any other claude-plugins-official plugin. Editor group - ffmpeg, yt-dlp, whisper, and the Remotion and HyperFrames Claude Code skills. Secrets are left as placeholders for the user to paste. Use when the user says "set up this device", "install my tools", "install the editor tools" or "update my MCP servers".
+description: Install the user's tools by group on a new or existing machine, prerequisites first. Dev group - runtimes (Node via nvm, Python via uv, Java via SDKMAN), GitLab, Jenkins, OmniSQL and Playwright MCP, the Playwright CLI and library, the apm CLI, the claude-plugins-official marketplace, the mattpocock-skills, diagram-design and ponytail plugins, and opt-in Mobbin MCP, the Maestro and spec-kit CLIs, ui-ux-pro-max, impeccable, caveman, modern-web-guidance and any other claude-plugins-official plugin. Editor group - ffmpeg, yt-dlp, whisper, and the Remotion and HyperFrames Claude Code skills. Secrets are left as placeholders for the user to paste. Use when the user says "set up this device", "install my tools", "install the editor tools" or "update my MCP servers".
 argument-hint: "[all | dev | editor | <tool or prerequisite> ...] [check | update]"
 disable-model-invocation: true
 allowed-tools: Bash(claude --version) Bash(claude plugin list:*) Bash(claude plugin marketplace list:*)
@@ -27,7 +27,7 @@ $ARGUMENTS
 - **MCP names**: `<tool>-<env>-mcp` at user scope, e.g. `gitlab-prod-mcp`, `omnisql-local-mcp`. One server per env. A hosted server with no envs: `<tool>-mcp` (`mobbin-mcp`).
 - **Opt-in tools** (`${CLAUDE_SKILL_DIR}/references/tools.md` → Groups) are never selected by default. Install one only when the user picks it or names it.
 - **Hosts, user names and connection names come from the user.** Never guess them, never write them into any file of this plugin.
-- **Runtimes go through a version manager**: Node via nvm, Python via uv, Java via SDKMAN. Never install a runtime with `brew` or a system installer; `brew` is for ffmpeg only. Missing manager → install it first, with a yes.
+- **Runtimes go through a version manager**: Node via nvm, Python via uv, Java via SDKMAN. Never install a runtime with `brew` or a system installer; `brew` is for ffmpeg and apm only. Missing manager → install it first, with a yes.
 - **Only add versions.** Never remove a runtime version, and never touch the OS Python. Changing a default version needs a yes.
 - No filler text in the reply.
 
