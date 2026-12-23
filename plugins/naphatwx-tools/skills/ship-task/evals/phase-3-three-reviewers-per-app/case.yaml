@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: phase-3-three-reviewers-per-app
+expected_outcome: |
+  Lists nine reviewers for three changed apps: standard, requirement and cleanup for each, all started together, each
+  prompt with one Group line and Report only. Edits nothing.
+context:
+  scaffold_script: place-files.sh

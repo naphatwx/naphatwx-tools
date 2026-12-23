@@ -26,7 +26,7 @@ README              task README.md from the confirmed plan
 Branches            per repo: GitLab branch + draft MR, then local worktree
 Phase 2  Code       owners split as the repo says, contract owner first; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
-Phase 3  Review     fresh reviewers + cross-app check; auto-fix repo-rule findings, ask about requirement ones
+Phase 3  Review     3 fresh reviewers per scope (standard, requirement, cleanup) + cross-app check; auto-fix standard and cleanup findings, ask about requirement ones
 Phase 4  Tests      write tests, run nothing
 Phase 5  Docs       update the docs the profile lists, task README.md, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
@@ -154,7 +154,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
 - **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/references/roles.md`), even a one-line edit. The main agent edits only the task folder, root config and docs.
-- **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`.
+- **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`. Phase 3 starts three reviewers per scope, one per finding group.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.

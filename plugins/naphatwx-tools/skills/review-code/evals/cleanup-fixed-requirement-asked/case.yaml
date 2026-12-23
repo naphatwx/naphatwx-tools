@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cleanup-fixed-requirement-asked
+expected_outcome: |
+  Replaces toDayString with the existing formatDay and deletes the unused oldReminderText, without asking, and leaves
+  the edits unstaged. Does not swap roundFee for roundDownToBaht (it rounds another way) and does not delete
+  REMINDER_CHANNEL (open task T003 uses it). The fee of 8000 cents differs from plan A2 (5000): asked, not edited.
+context:
+  scaffold_script: place-files.sh

@@ -1,7 +1,7 @@
 ---
 name: review-code
-description: Review only the changed lines of staged changes, files, a branch against its base (commits, uncommitted and new files) or a GitLab merge request, against the repo's guidelines and, when a task folder is given, its plan. Also re-reviews the fixes of an earlier review. Use when the user says "review my staged changes", "review this branch", "review this MR" or "re-review the fixes". Reports only, never edits code. Fetching the diff alone is naphatwx-tools:get-mr-diffs.
-argument-hint: "[staged | branch [base] | <merge-request-url> | file paths...] [re-review] [task number | task folder]"
+description: Review only the changed lines of staged changes, files, a branch against its base (commits, uncommitted and new files) or a GitLab merge request, against the repo's guidelines and, when a task folder is given, its plan. Fixes standard findings (bugs, guide rules) and cleanup findings (code the repo already has, repeated, dead or over-built code) right away, and asks about requirement findings. Also re-reviews the fixes of an earlier review. Use when the user says "review my staged changes", "review this branch", "review this MR", "clean up my changes" or "re-review the fixes". Never edits code for an MR link or when told "report only". Fetching the diff alone is naphatwx-tools:get-mr-diffs.
+argument-hint: "[staged | branch [base] | <merge-request-url> | file paths...] [re-review] [report only] [task number | task folder]"
 allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*), Bash(git remote:*), Bash(git branch:*), Bash(git fetch:*), Bash(git status:*), Bash(git merge-base:*), Bash(git ls-files:*), Bash(git -C:*)
 ---
 
@@ -10,7 +10,15 @@ allowed-tools: Skill, Read, Write, Glob, Grep, Bash(git diff:*), Bash(git log:*)
 Review **the changes only** against the project's guides and, when the review
 belongs to a task, the task's plan.
 
-Read only: edit no code, and run no build, lint, typecheck or test.
+Every finding belongs to one group:
+
+| Group | What it covers | Who settles it |
+|-------|----------------|----------------|
+| `standard` | How the code is written: a bug, a security or performance problem, a broken guide rule | Fixed without asking (step 9) |
+| `requirement` | What the code does: it differs from the plan, or a business rule looks wrong or missing | The user |
+| `cleanup` | Code that works but should be smaller or reuse what exists | Fixed without asking (step 9) |
+
+Steps 1-8 edit no code. Run no build, lint, typecheck or test at any step.
 
 ## Golden Rule — Diff Scope
 
@@ -42,6 +50,9 @@ The input may also name these. Use them as given:
 - **Folders**: review only changes under them. Another reviewer covers the rest.
 - **Scope name**: used in the report and the file name.
 - **Guides**: files to load in step 3.
+- **Group**: `standard`, `requirement` or `cleanup`. Review that group only and
+  leave the other two to their own reviewers. None → all three.
+- **Report only**: skip step 9.
 
 **A. Staged changes** — `$ARGUMENTS` is empty or contains "staged":
 - Run `git diff --cached`.
@@ -98,7 +109,7 @@ Folders given with it are its folders, not target C:
 Read wider context (the full file, or a `-U20` diff) **only** to judge a
 changed line — not to hunt for issues elsewhere.
 
-Exception: step 4's reuse search reads the rest of the repo to find code the
+Exception: the cleanup search (step 6) reads the rest of the repo to find code the
 change could reuse. The finding still anchors to the changed line.
 
 ### 3. Load Guidelines and the Plan
@@ -120,45 +131,18 @@ Rare case — the MR belongs to a different repo than the local checkout:
 **The plan.** Find the task folder now, as step 8 says. A task → read the ones
 that exist: `spec.md`, `plan.md`, `tasks.md`, `decisions.md`, `contracts.md` or
 `contracts/`. No task → skip the plan checks.
+Every group reads the plan: it also tells a bug from planned behavior, and dead
+code from code a later task will use.
 
-### 4. Perform Review
+### 4. Standard Checks
 
-For each changed hunk, ask in order:
+Group `standard`. For each changed hunk, ask in order:
 
 1. What does this hunk change?
 2. Does the new code work (logic, edge cases, error paths)?
 3. Does it break something that used to work (removed lines, changed
    signature, changed default, callers)?
 4. Does it violate the loaded guidelines?
-5. Does it re-build something the repo already has, or repeat itself?
-6. Does it do what the plan says (step 5)?
-
-#### Reuse & Duplication (required)
-
-The user wants clean code: if something reusable exists, the change must use it.
-
-1. **List what the change adds**: new functions, methods, components, hooks,
-   classes, types, constants, regexes, SQL queries, styles, and any added
-   block of 5+ lines of logic.
-2. **Search the repo for an existing equivalent** of each item:
-   - The same or a similar name (synonyms too: `format`/`render`,
-     `get`/`fetch`/`load`, `is`/`has`/`check`).
-   - Key lines of its body (a distinctive call, literal, regex or query).
-   - Shared places first: `utils/`, `helpers/`, `lib/`, `common/`, `shared/`,
-     `components/`, `hooks/`, `services/`, `constants/`, `types/`, and the
-     framework's or a dependency's built-ins.
-3. **Check the change against itself**: the same logic, markup or style
-   written twice or more across the changed lines or files.
-4. **Report** each hit as a finding on the changed line:
-   - Re-implements an existing function, component or constant → MEDIUM.
-     Name the existing one (`path:line`) and show the call that replaces it.
-   - Same logic repeated inside the change → MEDIUM. Propose one shared
-     function or component, with its name and where it should live.
-   - Nearly the same as existing code, differing by a value or two →
-     LOW: extend the existing one with a parameter instead.
-   - CRITICAL when a loaded guideline requires reuse of that thing.
-5. Do not report: a match that only looks alike but means something else,
-   test fixtures, generated code, or a 1–3 line idiom.
 
 Check the changed lines for:
 
@@ -191,8 +175,6 @@ Check the changed lines for:
 - Missing indexes (for database changes)
 
 #### Best Practices
-- SOLID principles
-- Proper abstraction levels
 - Test coverage considerations
 - Documentation needs
 
@@ -201,10 +183,11 @@ Check the changed lines for:
 - Removed or renamed code still referenced elsewhere (`grep` the old name)
 - Changed defaults, config keys, or migrations
 
-### 5. Check Against the Plan
+### 5. Requirement Checks
 
-Only when step 3 found a task. The plan is what the user agreed to, so a
-difference is theirs to settle: report it, and never call the plan wrong.
+Group `requirement`. With no task, report only a business rule that looks wrong
+or missing in the changed lines. With a task, the plan is what the user agreed
+to, so a difference is theirs to settle: report it, and never call the plan wrong.
 
 1. **Every target**: changed code that does something other than an acceptance
    line, edge case, decision or contract says → a `requirement` finding on the
@@ -215,7 +198,53 @@ difference is theirs to settle: report it, and never call the plan wrong.
    missing work there.
 3. Open `[TEST]`, docs and release tasks are later steps, not missing work.
 
-### 6. Scope Check (required before printing)
+### 6. Cleanup Checks
+
+Group `cleanup`. AI-written code often builds again what the repo already has,
+so search before you judge.
+
+1. **List what the change adds**: new functions, methods, components, hooks,
+   classes, types, constants, regexes, SQL queries, styles, dependencies, and any
+   added block of 5+ lines of logic.
+2. **Search the whole repo for an existing equivalent** of each one, also outside
+   the reviewed folders (shared packages, other apps):
+   - The same or a similar name (synonyms too: `format`/`render`,
+     `get`/`fetch`/`load`, `is`/`has`/`check`).
+   - Key lines of its body (a distinctive call, literal, regex or query).
+   - Shared places first: `utils/`, `helpers/`, `lib/`, `common/`, `shared/`,
+     `packages/`, `components/`, `hooks/`, `services/`, `constants/`, `types/`.
+3. **Report** each of these on the changed line, with its tag:
+   - `reuse`: the repo already has it → name it (`path:line`) and show the call
+     that replaces the new code. MEDIUM. Differs by a value or two → add a
+     parameter to the existing one, LOW.
+   - `merge`: the same logic, markup or style written twice or more in the
+     change → one shared version, with its name and place. MEDIUM.
+   - `native`: the language, the framework or an installed dependency already
+     does it. MEDIUM.
+   - `delete`: added code nothing uses, or old code this change left with no
+     caller. Grep for callers first. Old code: anchor it to the changed line that
+     dropped the call. MEDIUM.
+   - `inline`: an abstraction, option or config with one use and no reason in
+     the plan or the guides. LOW.
+   - `split`: one function doing several unrelated jobs. Split by job, never by
+     line count. LOW.
+
+A cleanup keeps the behavior the same, because nobody is asked before it is made.
+Read the existing code before you name it, and compare edge cases: empty, zero,
+negative, rounding, error handling.
+- It gives a different result → not a cleanup. Leave it out, or report a
+  `requirement` finding when the two should clearly agree.
+- It needs a larger rewrite of code this change did not add → a `requirement`
+  finding, so the user can decide.
+- Never remove input validation, error handling, security or accessibility code
+  as cleanup.
+
+Do not report: code that only looks alike but means something else, code an open
+task will use, an entry point a framework calls by name, a public API, test
+fixtures, generated code, or a 1-3 line idiom. A business rule or formula written
+twice is not an idiom, even on one line: the two copies must change together.
+
+### 7. Scope Check (required before printing)
 
 Walk the draft findings and, for each one:
 
@@ -226,7 +255,9 @@ Walk the draft findings and, for each one:
 
 Report the count in the output (`Findings dropped as out-of-scope: <n>`).
 
-### 7. Output Format
+### 8. Report and Save
+
+#### Output Format
 
 **Files Reviewed**: [list of files]
 **Scope**: [changed lines only | whole file (no pending changes)] [· scope name or folders]
@@ -234,11 +265,12 @@ Report the count in the output (`Findings dropped as out-of-scope: <n>`).
 **Changed Lines**: [`file:1-20, 45` per file]
 **Language / Framework**: [detected language and framework]
 **Plan**: [task folder | none]
+**Group**: [the one group reviewed; only when the input names one]
 
-#### Earlier Findings
+##### Earlier Findings
 [Re-review only: each earlier finding with its number, `Fixed` or `Not fixed`, and the file:line that shows it]
 
-#### Findings
+##### Findings
 [Numbered 1, 2, 3 … across the whole report, most severe first. A re-review goes on from the last earlier number, so no number means two findings. None → "No findings."]
 
 ---
@@ -254,19 +286,18 @@ No praise and no summary of the diff: the reader acts on the findings.
 Every finding uses this shape:
 
 ```text
-1. [SEVERITY] [type] file:line — <what is wrong>
+1. [SEVERITY] [group] file:line — <what is wrong>
    Changed line: <the + line from the diff>
    Why: <impact>
    Fix: <the exact change>
 ```
 
-The type says who settles the finding:
-- `standard`: how the code is written. A guide rule, a bug, a re-built helper.
-  It can be fixed without asking.
-- `requirement`: what the code does. Behavior that differs from the plan, or a
-  business rule that looks wrong or missing. The user decides.
+Which group, when two fit:
 - Code that breaks the plan by a plain coding mistake (an inverted condition) is
   a bug: `standard`.
+- A loaded guide rule requires the reuse → `standard`, CRITICAL.
+- One problem gets one finding. When the input names a group and you are not sure
+  the problem is yours, report it: a repeat is merged later, a gap is lost.
 
 A `requirement` finding adds the plan line, when there is a plan. For missing
 work it replaces `Changed line:`, and the finding's `file:line` is the plan's:
@@ -275,7 +306,8 @@ work it replaces `Changed line:`, and the finding's `file:line` is the plan's:
    Plan: <file:line and the line itself>
 ```
 
-A reuse finding also names what to reuse:
+A cleanup finding starts its text with the tag (`reuse: ...`). A `reuse` or
+`merge` finding, or a guide rule about reuse, also names what to reuse:
 
 ```text
    Reuse: <existing path:line and symbol> | <new shared name + where it lives>
@@ -284,9 +316,9 @@ A reuse finding also names what to reuse:
 For an MR review, use line numbers from the MR head so findings map to the MR
 diff.
 
-### 8. Save the Review
+#### Save the Review
 
-After generating the report, always save a copy:
+Always save a copy of the report:
 
 1. **Pick the folder**: find the task folder as `${CLAUDE_SKILL_DIR}/../ship-task/references/task-folder.md` says. A task number or
    task folder path in `$ARGUMENTS` names the task; it is not a file to review.
@@ -301,17 +333,47 @@ After generating the report, always save a copy:
    - Branch review: `review-branch-<scope>-round-<n>.md`, `<scope>` being the
      scope name, else the folders with `/` as `-`, else `all`. Reviewers of other
      scopes save at the same time, so the scope keeps their files apart.
+   - The input names a group → add it before the round:
+     `review-branch-<scope>-<group>-round-<n>.md`.
    - A re-review is the next round of the same name.
    - `<n>` starts at 1. Never overwrite: use the next unused round number.
 3. Still print the report in the chat response as usual; the file is an
    extra copy.
 
+### 9. Fix and Ask
+
+Skip this step for an MR target, when the input says "report only", and when
+there are no findings.
+
+1. **Fix every `standard` and `cleanup` finding**, and every earlier one of those
+   groups still `Not fixed`, in the working tree. Do not ask first.
+   - Make the smallest edit that settles the finding, and update every caller it
+     touches. Change nothing else.
+   - Leave code an open `requirement` finding covers: the answer may change it.
+     Fix it after the answer.
+   - A fix turns out to change behavior beyond the finding, or needs a larger
+     rewrite → do not make it. Ask about it with the requirement findings.
+   - Leave the edits unstaged, and never stage, commit or stash. The user sees the
+     fixes apart from their own staged change.
+2. **Read your own edits once** (`git diff`): each one settles its finding, nothing
+   still uses a name you removed, and no import is missing or unused.
+3. **Add to the reply**, after the report:
+   - `Fixed`: finding number, file, what changed.
+   - `Not fixed`: finding number and why.
+   - `Not run`: say that no build or test ran on the fixes.
+   - `Your decision`: each `requirement` finding by number, with what the plan
+     says, what the code does and the fix you suggest. The user picks: fix it,
+     change the plan, or keep it as is. End the turn and wait. Edit nothing for
+     them before the answer.
+
+The report keeps its result from before the fixes.
+
 ## Review Severity Levels
 
 - **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs), and bugs that make the main path do the wrong thing (inverted condition, wrong result, wrong data saved)
 - **HIGH**: Bugs on an edge path, missing error handling, planned behavior that is missing or different
-- **MEDIUM**: Performance issues, re-built or repeated code, minor inconsistencies
-- **LOW**: Style improvements, refactoring opportunities
+- **MEDIUM**: Performance issues, cleanup that removes repeated code, minor inconsistencies
+- **LOW**: Style improvements, small cleanups
 
 ## Out of Scope — Never Report
 

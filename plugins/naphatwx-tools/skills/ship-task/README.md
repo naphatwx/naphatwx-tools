@@ -38,7 +38,7 @@ flowchart TD
     BR --> P2[Phase 2 - Code: owners split as the repo says, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
-    CP -->|continue| P3[Phase 3 - Review: fresh reviewers + cross-app check, auto-fix repo-rule findings, ask about requirement ones]
+    CP -->|continue| P3[Phase 3 - Review: 3 fresh reviewers per scope - standard, requirement, cleanup - + cross-app check, auto-fix standard and cleanup findings, ask about requirement ones]
     P3 --> P4[Phase 4 - Tests: owners write unit + integration tests, run nothing]
     P4 --> P5[Phase 5 - Docs + task README + final summary]
     P5 --> P6
@@ -72,7 +72,7 @@ flowchart TD
 - At the checkpoint you try the code first; the AI review comes next, then tests.
 - No build, lint or test runs before Phase 6, unless you ask for a gate.
 - The main agent only orchestrates. App code is changed by owner sub-agents.
-- How work is split across sub-agents (per app, per folder, one for all) is the repo's rule: the profile's `Agent split`, else the root guide, else one agent per role. Reviewers are always fresh agents.
+- How work is split across sub-agents (per app, per folder, one for all) is the repo's rule: the profile's `Agent split`, else the root guide, else one agent per role. Reviewers are always fresh agents, three per scope: `standard`, `requirement` and `cleanup`.
 
 ## Project profile
 
