@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: status-line-issue-mr-docs
+expected_outcome: |
+  links.txt has one "<label> <url>" line for each of four URLs: the issue, both MRs of the same repo and the spec
+  from the prompt. The design URL is not there. No URL is opened or checked.
+context:
+  scaffold_script: place-files.sh

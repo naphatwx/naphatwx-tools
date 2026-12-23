@@ -60,6 +60,7 @@ flowchart TD
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` with the `specs/NNN-slug/` folder → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists, a Constitution Check only a rule change would fix.
 - Clarify questions that the project's rules already answer are answered for you, with the source, and listed at the plan stop so you can overrule one.
 - Spec Kit's test-first order is not used: code comes in Phase 2, review in Phase 3, tests in Phase 4, after you try the code.
+- The task's issue, MR and docs URLs are kept on the `Links:` line and written to `~/.claude/session-links/<session id>`, one `<label> <url>` per line, for your status line script to show.
 - No build, lint or test runs before Phase 6, unless you ask for a gate.
 - How work is split across sub-agents (per app, per folder, one for all) is the repo's rule: the profile's `Agent split`, else the root guide, else one agent per role. Reviewers are always fresh agents, three per scope: `standard`, `requirement` and `cleanup`.
 

@@ -79,7 +79,7 @@ Run every phase in order and ask the user nothing:
 1. **Parse the input.**
    - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
    - Empty → list every `specs/*/status.md` of this repo and its worktrees (`git worktree list`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
-   - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
+   - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it. Write the status line links first (below).
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
@@ -88,9 +88,20 @@ Run every phase in order and ask the user nothing:
 4. **Status**: at the end of every phase, update `specs/NNN-slug/status.md` (`${CLAUDE_SKILL_DIR}/assets/status-template.md`):
    - Line 2, the status line: `- Phase: 1 | 2 | checkpoint | 3 | 4 | 5 | 6 | done · Apps: <apps> · Target: <branch> · Next: <one line>`, plus ` · Mode: auto` in auto mode
    - Line 3: `- Branch: <branch per repo> · Updated: <today>`
+   - Line 4: `- Links: …` (Status line links, below). No URL yet → leave it out.
    - `## Status`: what is done, what is written but not run, open questions and reviews, the next steps. A snapshot: replace its lines, never add to them. A new session resumes from it.
    - History (what changed, test runs, things found) goes to `log.md` in the same folder, 1–3 dated lines per phase.
 5. **Task files.** `status.md` is read on every resume. Read the Spec Kit files (`spec.md`, `plan.md`, `tasks.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`) only when the step needs them; never read `log.md` to resume.
+
+## Status line links
+
+The task's issue, MR (any number per repo, any repo) and docs (specs included) URLs go on the user's status line. No other kind of URL: no designs, pipelines or app pages.
+
+- **Record**: `status.md`, `- Links: [<label>](<url>) · [<label>](<url>)`, in the order they came up. Label: the key for an issue, `<project>!<number>` for an MR, else a name of 1–3 words.
+- **Show**: write the whole `Links:` line to `~/.claude/session-links/${CLAUDE_SESSION_ID}` (create the folder if needed), replacing the file, one `<label> <url>` per line.
+- **When**: the task folder is first written, a task is resumed, the MRs are made, and any time a new issue, MR or docs URL comes up, from the user or from your own work.
+- Take each URL as it is. Never open or verify it, and never limit how many there are.
+- No `Links:` line (an older task): build it from the issue, MR and docs URLs in `status.md`.
 
 ## README
 
@@ -111,6 +122,7 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
 4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> ../<repo>-<NNN>-<slug> origin/<branch>`. The folder already exists → stop and ask.
 5. **Move the task folder** into the current repo's worktree: `specs/NNN-slug/` → `<worktree>/specs/NNN-slug/`. Write `.specify/feature.json` there. From here on the task folder lives in the worktree and ships with the branch.
 6. Record it: `status.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree path, relative to the repo root>)`, the MR URLs in `## Status`, one line in `log.md`.
+   - Add the MRs to the status line links (above).
 7. From here on, owners, reviewers, gate runners and every Spec Kit skill call work in the worktree of their repo, never the main checkout.
 
 ## Phase 2: Code
@@ -146,7 +158,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 
 - **The flow runs on its own** except for three stops (and a base branch the guides do not name): the clarify rounds in Phase 1 (none with auto-answer, after scope), the plan stop, and the checkpoint. Auto mode has none of them.
 - **The plan stop always stops**, except in auto mode. Code starts only when the user says "implement".
-- **Phase 1 edits nothing but the task folder and `.specify/`.** Do not use plan mode: its exit asks for an approval this flow does not have.
+- **Phase 1 edits nothing but the task folder, `.specify/` and the status line links.** Do not use plan mode: its exit asks for an approval this flow does not have.
 - **The checkpoint after Phase 2 always stops**, except in auto mode. End the turn. Go on only when the user says so ("continue", "review").
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.

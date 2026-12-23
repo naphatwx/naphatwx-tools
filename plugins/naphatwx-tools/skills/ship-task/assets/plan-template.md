@@ -1,7 +1,7 @@
 # NNN · {Title} ({ticket id, if any})
 - Phase: 1 · Apps: {apps} · Target: {MR/PR target per repo, or "not known yet"} · Next: {one line}
 - Branch: {branch per repo, or "not cut yet"} · Updated: {YYYY-MM-DD}
-- Issue: {issue tracker URLs from the input, comma-separated; drop this line when none}
+- Links: {[label](url) of each issue, MR and docs URL, joined by " · "; drop this line when none}
 - Files: [tasks.md](tasks.md) · [decisions.md](decisions.md) · [contracts.md](contracts.md) · [research.md](research.md) · [log.md](log.md)
 
 ## Goal
