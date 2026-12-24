@@ -89,7 +89,7 @@ end the turn (auto mode: show the report, then go on as on "implement"). Report:
 - The answers the user did not give (auto, rule, decider), one short line each, so the user can overrule one.
 - The open questions and what each blocks.
 - The analyze findings left (MEDIUM, LOW), and the top risks.
-- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR.
+- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR. With 2 or more repos, also the workspace file (`SKILL.md` → Branches).
 
 Then wait.
 - "implement" → write the task README (`SKILL.md` → README), run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.

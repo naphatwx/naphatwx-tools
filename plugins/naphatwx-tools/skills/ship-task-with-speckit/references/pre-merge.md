@@ -1,6 +1,6 @@
 # Phase 6: Pre-merge, and Gates
 
-Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate. Run every git step in the task's worktree of each repo (`status.md` line 3).
+Run right before the branch leaves draft or merges. Two parts: fix numbers, then the gate. Run every git step in the task's worktree of each repo (`status.md` line 3, a folder in `<root>`: `SKILL.md` → Branches).
 
 ## Target branch
 

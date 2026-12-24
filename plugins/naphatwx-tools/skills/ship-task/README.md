@@ -34,7 +34,7 @@ flowchart TD
     end
 
     P0 --> TS[README: task README.md from the confirmed plan]
-    TS --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree]
+    TS --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree; 2 or more repos: a VS Code workspace file]
     BR --> P2[Phase 2 - Code: owners split as the repo says, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
@@ -63,7 +63,8 @@ flowchart TD
   ```
 
   A repo inside `~/personal` gets its tasks in `~/personal/tasks/`; any other repo in `~/work/tasks/`. The longest matching folder wins; `default` is optional. Task folders sit outside every repo, so a task that spans repos has one home and one number sequence. No match → ship-task stops and asks you to run setup. Older tasks in a repo's `tasks/` are still found on resume.
-- On `implement`, the task `README.md` is written first, from the confirmed plan. Then each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree next to the repo. All code work happens in those worktrees.
+- On `implement`, the task `README.md` is written first, from the confirmed plan. Then each repo in the plan gets a branch from its base branch (named in your `CLAUDE.md` / `AGENTS.md`, else you are asked), made on GitLab with a draft MR (you as assignee, delete source branch on), then fetched into a worktree. Every worktree of the task, from any repo, goes in one place: the parent folder of the current repo (`~/work/my-app` → `~/work/my-app-043-slug`, `~/work/my-api-043-slug`). All code work happens in those worktrees.
+- A task with 2 or more repos also gets `<NNN>-<slug>.code-workspace` next to those worktrees. It opens every worktree and the task folder in one VS Code window. After Branches and at the checkpoint you see its path, the command to open it, and a `claude --add-dir` command for a session with every repo. A file that already exists is kept; only missing folders are added.
 - Your three stops: the grilling questions, the plan stop (a summary of what will be built; say `implement` to go on), and the checkpoint after code. No plan mode.
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)` in `decisions.md`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). The task folder is not committed. It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists.
 - Auto-answer: write `auto-answer` in the input or in a grill reply. You still answer the scope question; a decider sub-agent answers the rest and gives the final yes. Its answers are marked `(auto)` in the plan.
@@ -109,4 +110,4 @@ Output:
 - `## Status` is a snapshot, replaced at every phase end, so a new session picks up from `plan.md` alone.
 - An older plan (no IDs, or everything in one `plan.md`) is moved to the new files only when you say yes.
 
-Plus the code, tests and docs changes in each repo's task worktree. The branch and draft MR are made on GitLab; nothing is committed unless you ask, or you run in auto mode.
+Plus the code, tests and docs changes in each repo's task worktree. With 2 or more repos, also `<NNN>-<slug>.code-workspace` next to the worktrees. The branch and draft MR are made on GitLab; nothing is committed unless you ask, or you run in auto mode.

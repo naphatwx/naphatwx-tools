@@ -34,7 +34,7 @@ flowchart TD
     end
 
     P0 --> TS[README: task README.md from the confirmed plan]
-    TS --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree; task folder moves in]
+    TS --> BR[Branches: per repo, GitLab branch + draft MR, then local worktree; task folder moves in; 2 or more repos: a VS Code workspace file]
     BR --> P2[Phase 2 - Code: owners run speckit implement, no tests, no checks]
     P2 --> CP{{USER CHECKPOINT - always stops}}
     CP -->|changes| P2
@@ -58,6 +58,8 @@ flowchart TD
 - `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration claude` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
 - Your three stops: the clarify questions, the plan stop, and the checkpoint after code. No plan mode.
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` with the `specs/NNN-slug/` folder → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists, a Constitution Check only a rule change would fix.
+- Every worktree of the task, from any repo, goes in one place: the parent folder of the current repo (`~/work/my-app` → `~/work/my-app-043-slug`, `~/work/my-api-043-slug`).
+- A task with 2 or more repos also gets `<NNN>-<slug>.code-workspace` next to those worktrees. It opens every worktree in one VS Code window; the task folder is inside the first one. After Branches and at the checkpoint you see its path, the command to open it, and a `claude --add-dir` command for a session with every repo. A file that already exists is kept; only missing folders are added.
 - Clarify questions that the project's rules already answer are answered for you, with the source, and listed at the plan stop so you can overrule one.
 - Spec Kit's test-first order is not used: code comes in Phase 2, review in Phase 3, tests in Phase 4, after you try the code.
 - The task's issue, MR and docs URLs are kept on the `Links:` line and written to `~/.claude/session-links/<session id>`, one `<label> <url>` per line, for your status line script to show.
@@ -84,4 +86,4 @@ specs/NNN-<slug>/
 └── README.md      from Phase 5: the whole feature for people, standalone, no progress
 ```
 
-Plus the code, tests and docs changes on the working branch. Nothing is committed unless you ask, or you run in auto mode.
+Plus the code, tests and docs changes on the working branch. With 2 or more repos, also `<NNN>-<slug>.code-workspace` next to the worktrees. Nothing is committed unless you ask, or you run in auto mode.

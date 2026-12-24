@@ -24,7 +24,7 @@ Phase 1  Plan       explore → speckit specify → clarify rounds (YOU, or auto
                     → speckit plan → speckit tasks → speckit analyze + spec verify
    ■ PLAN STOP: summary of the plan; "implement" to go on
 README              task README.md from the confirmed plan
-Branches            per repo: GitLab branch + draft MR, then local worktree; the task folder moves into it
+Branches            per repo: GitLab branch + draft MR, then local worktree; the task folder moves into it; 2 or more repos: a VS Code workspace file
 Phase 2  Code       owners run speckit implement on their tasks; code only: no test files, no checks
    ■ USER CHECKPOINT: always stop here
 Phase 3  Review     speckit converge + 3 fresh reviewers per scope (standard, requirement, cleanup) + cross-app check; auto-fix standard and cleanup findings, ask about requirement ones
@@ -79,7 +79,7 @@ Run every phase in order and ask the user nothing:
 1. **Parse the input.**
    - `setup` → follow `${CLAUDE_SKILL_DIR}/references/setup.md`. Stop.
    - Empty → list every `specs/*/status.md` of this repo and its worktrees (`git worktree list`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
-   - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it. Write the status line links first (below).
+   - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it. Write the status line links first (below). Branches already cut → then run the workspace file step (Branches, step 6) and record a new file (step 7).
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
@@ -109,9 +109,9 @@ Runs when the user says "implement" at the plan stop, before Branches. Write the
 
 ## Branches
 
-Runs once, when the user says "implement" at the plan stop. Skip a repo whose branch is already on `status.md` line 3.
+Runs once, when the user says "implement" at the plan stop. A repo added to the task later → run it again. Skip steps 2–5 for a repo whose branch is already on `status.md` line 3; step 6 always runs.
 
-1. **Repos.** The current repo, plus every other repo the plan touches (`plan.md`, the app tags in `tasks.md`). Another repo's local checkout is not known → ask.
+1. **Repos.** The current repo, plus every other repo the plan touches (`plan.md`, the app tags in `tasks.md`). Another repo's local checkout is not known → ask. **`<root>`** is the parent folder of the current repo's main checkout (the first entry of `git worktree list`): every worktree of the task goes there, other repos' too.
 2. **Base branch**, per repo: the branch the user's guides name for that repo (global and repo `CLAUDE.md` / `AGENTS.md`, e.g. a repo → base / MR target branch table). None → ask the user with AskUserQuestion, one question per such repo, all in one call (auto mode: the GitLab project's default branch). Never assume `main`, `master` or `dev`.
 3. **Branch and draft MR**, per repo, through the GitLab MCP. Pick the server, the project and the assignee the way the `naphatwx-tools:create-merge-request` skill does. No GitLab MCP → stop and say so.
    - Name: the repo guide's branch rule, else `<feature|fix|hotfix>/<NNN>-<slug>`.
@@ -119,11 +119,29 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
    - `create_merge_request`: `source_branch: <branch>`, `target_branch: <base>`, `draft: true`, `title: Draft: <type>(<area>): <spec title>`, `description:` the spec's summary and the task number, `assignee_ids: [<whoami id>]`, `remove_source_branch: true`.
    - An open MR for the branch already exists → keep it.
    - The MR call fails → report the error as it is and go on. The branch stays.
-4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> ../<repo>-<NNN>-<slug> origin/<branch>`. The folder already exists → stop and ask.
+4. **Worktree**, per repo, run in its checkout: `git fetch origin <branch>`, then `git worktree add --track -b <branch> "<root>/<repo>-<NNN>-<slug>" origin/<branch>`. The folder already exists → stop and ask.
 5. **Move the task folder** into the current repo's worktree: `specs/NNN-slug/` → `<worktree>/specs/NNN-slug/`. Write `.specify/feature.json` there. From here on the task folder lives in the worktree and ships with the branch.
-6. Record it: `status.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree path, relative to the repo root>)`, the MR URLs in `## Status`, one line in `log.md`.
+6. **Workspace file**, only when the task has 2 or more repos: `<root>/<NNN>-<slug>.code-workspace`.
+
+   ```json
+   {
+     "folders": [
+       { "name": "<repo-1> (<NNN>)", "path": "<repo-1>-<NNN>-<slug>" },
+       { "name": "<repo-2> (<NNN>)", "path": "<repo-2>-<NNN>-<slug>" }
+     ]
+   }
+   ```
+
+   - Order: the current repo's worktree, then the other repos' worktrees in the order they first appear in `plan.md`, then `tasks.md`. Never a main checkout, and no entry for the task folder: it is inside the first worktree.
+   - Paths are relative to `<root>`: the worktree's folder name. A worktree of an older task can sit elsewhere (`../...`): use its real place.
+   - The file already exists → keep it. Add only the missing folders (compare real paths, not names), and change nothing else in it.
+   - Show the user, with full paths:
+     - the workspace file
+     - to open it: `open -a "Visual Studio Code" "<workspace file>"` on macOS (`code` may not be installed), `code "<workspace file>"` on other systems
+     - to start a new session with every repo: `cd "<current repo's worktree>" && claude --add-dir "<other worktree>" ...`, with every other worktree
+7. Record it: `status.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<worktree's folder name in <root>>)`, the MR URLs and the workspace file (if any, its file name) in `## Status`, one line in `log.md` that names the workspace file too. No absolute paths here: the task folder ships with the branch.
    - Add the MRs to the status line links (above).
-7. From here on, owners, reviewers, gate runners and every Spec Kit skill call work in the worktree of their repo, never the main checkout.
+8. From here on, owners, reviewers, gate runners and every Spec Kit skill call work in the worktree of their repo, never the main checkout.
 
 ## Phase 2: Code
 
@@ -140,6 +158,7 @@ Runs once, when the user says "implement" at the plan stop. Skip a repo whose br
 Auto mode: skip it, go to Phase 3. Otherwise stop and end the turn. Report:
 
 - The task folder path.
+- The workspace file, if any: its path and both commands (Branches, step 6).
 - What was built and the files changed, per scope. Name any file Spec Kit touched outside the plan (ignore files, config).
 - How to try it by hand: the steps in `quickstart.md`, updated to what was built. Mention the `naphatwx-tools:play-scenarios` skill if the task has use cases.
 - Plainly: no tests are written yet and no build, lint or typecheck has run. The user can ask for a gate at any time.
@@ -163,7 +182,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **Phases 1–5 run no checks and no tests.** No build, lint, typecheck, unit test or integration test. The only automatic gate is in Phase 6.
 - **A gate the user asks for runs at any time.** Report the result and stop. Do not fix unless asked.
 - **Phase 2 never creates or edits a test file.** Tests come in Phase 4, after the user confirms the behavior and the review fixes are in.
-- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), even a one-line edit. The main agent edits only the task folder, `.specify/`, root config and docs.
+- **The main agent orchestrates.** App code is changed by an owner sub-agent (`${CLAUDE_SKILL_DIR}/../ship-task/references/roles.md`), even a one-line edit. The main agent edits only the task folder, the workspace file, `.specify/`, root config and docs.
 - **The repo decides the split.** How many owners, reviewers, spec verifiers and gate runners start, and what each one covers, follows the profile's `Agent split`. Phase 3 starts three reviewers per scope, one per finding group.
 - **Keep it flat.** Only the main agent starts sub-agents. Owners, reviewers and gate runners never start their own.
 - **A reviewer is always a fresh instance.** The instance that wrote the code never reviews it or verifies its plan.

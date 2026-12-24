@@ -109,7 +109,7 @@ Set the status line to `Phase: 1 · … · Next: say "implement"` and fill `## S
 - The `[ADR]` decisions whose `rejected:` says `not recorded`, so the user can fill them.
 - The open questions and what each blocks.
 - The top risks, and any Rules check line.
-- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR.
+- What "implement" will create per repo: branch, base branch (or "will ask"), worktree, draft MR. With 2 or more repos, also the workspace file (`SKILL.md` → Branches).
 
 Then wait.
 - "implement" → write the task README (`SKILL.md` → README), run Branches (`SKILL.md`), set the status line to `Phase: 2` and go to Phase 2.
