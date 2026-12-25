@@ -12,7 +12,7 @@ Used by `naphatwx-tools:ship-task` and `naphatwx-tools:ship-task-with-speckit`. 
 
 - **Repos and branches**: line 3 of the `<status file>`. `main` is the first entry of `git worktree list` in that repo. A worktree path there can be relative or missing (an older task): find the branch in `git worktree list`; not listed → use `<root>/<repo>-<NNN>-<slug>`. A repo with two branches is two entries.
 - **MR**, per branch, from GitLab, never from memory or the task files: `get_merge_request` for each MR on the `Links:` line or in `## Status`, else `list_merge_requests` by `source_branch`. Pick the server the way the `naphatwx-tools:create-merge-request` skill does. No GitLab MCP → stop and say so.
-  - `merged` = the `sha` of the newest merged MR of that branch: the last commit of the source branch, not the merge or squash commit.
+  - `merged` = `diff_refs.head_sha` (or `sha`) of the newest merged MR of that branch, from `get_merge_request`: the list call can leave it out. It is the last commit of the source branch, not the merge or squash commit.
   - No merged MR, or another MR of that branch still open → `merged: null`.
 - **Workspace file**: the path in `## Status`, else `<root>/<NNN>-<slug>.code-workspace` when it exists.
 
