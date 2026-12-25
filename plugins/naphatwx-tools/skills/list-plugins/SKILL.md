@@ -24,15 +24,17 @@ List the tool you run in, unless the user names another. Change nothing.
 1. **Read the installed plugins registry:**
     - Read `~/.claude/plugins/installed_plugins.json`
     - Each key is `{plugin}@{marketplace}` with a list of installs (one per scope). Extract per install: scope, version, `installPath`, install date, last updated, git commit SHA
+    - An `installPath` that does not exist → Claude Code reads that plugin straight from a folder (e.g. one APM installed). Take its `readFromFolder` and `folderVersion` from `claude plugin list --json` and use them as the path and version. A field the registry does not have (e.g. the commit SHA) → leave its line out
     - Only these are installed. A folder in `cache/` with no entry here is a leftover, never an install
     - The user asks about one plugin → show only that plugin (no Marketplaces table). Not in the registry → say it is not installed
 
 2. **List all registered marketplaces:**
     - List directories in `~/.claude/plugins/marketplaces/`
-    - Get each one's source (`source.repo` or `source.url`, as written) from `~/.claude/plugins/known_marketplaces.json`
+    - Add each marketplace in `~/.claude/plugins/known_marketplaces.json` whose source is a folder: it has no directory there
+    - Get each one's source (`source.repo`, `source.url` or `source.path`, as written) from `~/.claude/plugins/known_marketplaces.json`
 
 3. **For each installed plugin, list its contents:**
-    - Use its `installPath`. Read `.claude-plugin/plugin.json` there: use the `commands/` and `skills/` folders, plus any extra paths its `commands` and `skills` fields name (they add to the default folders, never replace them)
+    - Use its `installPath`, or the folder from step 1. Read `.claude-plugin/plugin.json` there: use the `commands/` and `skills/` folders, plus any extra paths its `commands` and `skills` fields name (they add to the default folders, never replace them)
     - Commands: every `.md` file in the commands paths. The command name is the file name. Other files (e.g. `.toml`) are for other agents and are not Claude Code commands: skip them
     - Skills: only a folder with a `SKILL.md` directly inside `skills/` or inside a path the `skills` field names, or that path itself when it holds a `SKILL.md`. Look no deeper and nowhere else: test cases, examples and folders for other tools hold `SKILL.md` files that are not this plugin's skills. The skill name is the frontmatter `name`, else the folder name
     - Description: the whole frontmatter `description`, including folded (`>`, `|`) lines; cut to its first sentence in the table

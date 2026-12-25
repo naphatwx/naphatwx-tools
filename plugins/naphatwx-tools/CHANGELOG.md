@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.376
+
+- list-plugins finds the skills and version of a plugin that Claude Code reads from a folder, such as one APM installed.
+
 ## 1.9.375
 
 **Install with APM**

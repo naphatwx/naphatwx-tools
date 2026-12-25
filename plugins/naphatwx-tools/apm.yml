@@ -1,5 +1,5 @@
 # No `targets:` here: the person who installs picks the AI tool with --target.
 name: naphatwx-tools
-version: 1.9.375
+version: 1.9.376
 description: My personal commands shared across PCs
 license: UNLICENSED

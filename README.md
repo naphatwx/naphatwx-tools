@@ -82,7 +82,10 @@ Start a new session in your AI tool after the install.
 ### Update, add a tool, remove
 
 ```bash
-# Update
+# Is there a new version?
+apm outdated -g
+
+# Update to the newest `main`
 apm update -g
 
 # Add a tool later (here: codex). A second `--target` install alone is undone by the next update.
@@ -91,6 +94,9 @@ apm update -g
 # Remove
 apm uninstall -g naphatwx-tools@naphatwx-marketplace
 ```
+
+- Updates are not automatic: you keep your version until you run `apm update -g`.
+- After any of these, start a new session in your AI tool. In Claude Code, `/reload-plugins` is enough.
 
 ### Without APM
 
@@ -103,6 +109,18 @@ claude plugin install naphatwx-tools@naphatwx-marketplace --scope user
 
 # Codex
 codex plugin marketplace add https://github.com/naphatwx/naphatwx-tools.git
+codex plugin add naphatwx-tools@naphatwx-marketplace
+```
+
+To update:
+
+```bash
+# Claude Code
+claude plugin marketplace update naphatwx-marketplace
+claude plugin update naphatwx-tools@naphatwx-marketplace
+
+# Codex
+codex plugin marketplace upgrade naphatwx-marketplace
 codex plugin add naphatwx-tools@naphatwx-marketplace
 ```
 
