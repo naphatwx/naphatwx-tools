@@ -1,8 +1,22 @@
 ---
 name: list-plugins
-description: List installed Claude Code plugins and marketplaces with versions, skills and commands. Use when the user says "list my plugins" or "what plugins are installed".
+description: List the plugins or extensions installed in the AI tool you run in (Claude Code, Codex, Antigravity CLI, Kiro) with versions, skills and commands. Use when the user says "list my plugins", "list my extensions" or "what plugins are installed".
 allowed-tools: Bash, Read, Glob
 ---
+
+## Pick the source
+
+List the tool you run in, unless the user names another. Change nothing.
+
+| Tool | Source |
+|------|--------|
+| Claude Code | the steps below |
+| Codex | `codex plugin list --json` and `codex plugin marketplace list` |
+| Antigravity CLI | `agy plugin list --json` |
+| Kiro | `~/.kiro/powers/installed.json`, and the skill folders in `~/.kiro/skills/` and `.kiro/skills/` |
+
+- Not Claude Code → get what the source gives, then go to step 4. Use the same format, leave out every field and table the source does not give, and write a skill the way that tool calls it.
+- Never show `~/.claude` as another tool's plugins.
 
 ## Steps
 
@@ -19,7 +33,7 @@ allowed-tools: Bash, Read, Glob
 3. **For each installed plugin, list its contents:**
     - Use its `installPath`. Read `.claude-plugin/plugin.json` there: use the `commands/` and `skills/` folders, plus any extra paths its `commands` and `skills` fields name (they add to the default folders, never replace them)
     - Commands: every `.md` file in the commands paths. The command name is the file name. Other files (e.g. `.toml`) are for other agents and are not Claude Code commands: skip them
-    - Skills: every folder with a `SKILL.md`. The skill name is the frontmatter `name`, else the folder name
+    - Skills: only a folder with a `SKILL.md` directly inside `skills/` or inside a path the `skills` field names, or that path itself when it holds a `SKILL.md`. Look no deeper and nowhere else: test cases, examples and folders for other tools hold `SKILL.md` files that are not this plugin's skills. The skill name is the frontmatter `name`, else the folder name
     - Description: the whole frontmatter `description`, including folded (`>`, `|`) lines; cut to its first sentence in the table
 
 4. **Display results in this format:**

@@ -1,6 +1,6 @@
 ---
 name: setup-device
-description: Install the user's tools by group on a new or existing machine, prerequisites first. Dev group - runtimes (Node via nvm, Python via uv, Java via SDKMAN), GitLab, Jenkins, OmniSQL and Playwright MCP, the Playwright CLI and library, the apm CLI, the claude-plugins-official marketplace, the mattpocock-skills, diagram-design and ponytail plugins, and opt-in Mobbin MCP, the Maestro and spec-kit CLIs, ui-ux-pro-max, impeccable, caveman, modern-web-guidance and any other claude-plugins-official plugin. Editor group - ffmpeg, yt-dlp, whisper, and the Remotion and HyperFrames Claude Code skills. Secrets are left as placeholders for the user to paste. Use when the user says "set up this device", "install my tools", "install the editor tools" or "update my MCP servers".
+description: Install the user's tools for Claude Code by group on a new or existing machine, prerequisites first. Dev group - runtimes (Node via nvm, Python via uv, Java via SDKMAN), GitLab, Jenkins, OmniSQL and Playwright MCP, the Playwright CLI and library, the apm CLI, the claude-plugins-official marketplace, the mattpocock-skills, diagram-design and ponytail plugins, and opt-in Mobbin MCP, the Maestro and spec-kit CLIs, ui-ux-pro-max, impeccable, caveman, modern-web-guidance and any other claude-plugins-official plugin. Editor group - ffmpeg, yt-dlp, whisper, and the Remotion and HyperFrames Claude Code skills. Secrets are left as placeholders for the user to paste. Use when the user says "set up this device", "install my tools", "install the editor tools" or "update my MCP servers".
 argument-hint: "[all | dev | editor | <tool or prerequisite> ...] [check | update]"
 disable-model-invocation: true
 allowed-tools: Bash(claude --version) Bash(claude plugin list:*) Bash(claude plugin marketplace list:*)
@@ -9,6 +9,19 @@ allowed-tools: Bash(claude --version) Bash(claude plugin list:*) Bash(claude plu
 # Setup Device
 
 Install the tools in `${CLAUDE_SKILL_DIR}/references/tools.md`. Each entry there has its commands, what to ask and its secrets.
+
+Run this skill only when the user asked for it. Otherwise stop.
+
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
 
 ## User Input
 
@@ -22,6 +35,7 @@ $ARGUMENTS
 
 ## Rules
 
+- **Claude Code only.** MCP servers, plugins and skills are set up for Claude Code, whichever tool runs this skill. No `claude` command → install only the runtimes and CLIs, and list the rest as skipped.
 - **Secrets never pass through the chat.** Never ask for a token, never read one, never print a config value. Add each secret as the placeholder `PASTE_<VAR>`; the user pastes the real value (step 6).
 - **Never overwrite or remove** an existing server or plugin. Same name already there → skip it and say so. Replace only when the user asks, and confirm first.
 - **MCP names**: `<tool>-<env>-mcp` at user scope, e.g. `gitlab-prod-mcp`, `omnisql-local-mcp`. One server per env. A hosted server with no envs: `<tool>-mcp` (`mobbin-mcp`).

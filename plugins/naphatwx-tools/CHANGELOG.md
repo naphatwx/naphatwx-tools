@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.9.374
+
+**Codex, Antigravity CLI and Kiro support**
+
+- Every skill that uses a Claude Code feature has a short note that tells other AI tools how to read it.
+- Codex: the 6 skills only the user may start have `agents/openai.yaml`, so the model can't start them.
+- Antigravity CLI: `.antigravity-plugin/plugin.json`. Written from its docs, not tested yet.
+- list-plugins lists the plugins of the tool it runs in.
+- wrap-up-day and retro work from git alone when there are no Claude Code sessions; `day.mjs` has `--repo`.
+- copy-reports: on Linux a rerun no longer replaces a newer report in the task folder.
+- generate-use-case: its `argument-hint` is now valid YAML.
+
+**Fixes**
+
+- check-job finds errors written in lower case.
+- review-code: a broken format-only rule (e.g. line length) is LOW, not CRITICAL.
+- get-mr-diffs reads the file itself when GitLab leaves out the diff of a large file.
+- list-plugins no longer counts test cases and other tools' folders as skills.
+- wrap-up-day shows uncommitted files for today only.
+
 ## 1.9.333
 
 **Claude Code only**

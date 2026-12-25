@@ -1,5 +1,7 @@
 # Claude Code Only (1.9.333)
 
+> History. Since 1.9.374 the plugin supports Codex and Kiro again, and Antigravity CLI in place of Gemini CLI, in another way: the skills keep their Claude Code wording, and one synced note (`theme/other-tools.md`) tells the other tools how to read it. The rules are in `AGENTS.md`.
+
 In 1.9.333 the plugin dropped support for every agent except Claude Code. This file lists what changed, so it can be undone later.
 
 ## Fastest rollback

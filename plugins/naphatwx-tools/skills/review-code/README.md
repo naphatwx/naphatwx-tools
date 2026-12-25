@@ -72,7 +72,7 @@ Rules the diagrams don't show:
 - A re-review marks each earlier finding `Fixed` or `Not fixed`, and looks for new problems only in the fixes.
 - A pre-existing problem counts only when the change makes it worse or newly reachable. It gets a `[pre-existing]` label.
 - Cleanup check: each new function, component, constant or logic block is searched for in the repo (`utils/`, `components/`, `hooks/` and the like first). A re-built one or a repeat inside the change is a MEDIUM finding that names what to reuse.
-- Breaking a loaded guideline is CRITICAL. Any CRITICAL finding means FAIL.
+- Breaking a loaded guideline is CRITICAL, or LOW when it is about format only (e.g. line length). Any CRITICAL finding means FAIL.
 - MR findings use line numbers from the MR head.
 
 ## Input → output

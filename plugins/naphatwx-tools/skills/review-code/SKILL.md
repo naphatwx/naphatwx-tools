@@ -20,6 +20,17 @@ Every finding belongs to one group:
 
 Steps 1-8 edit no code. Run no build, lint, typecheck or test at any step.
 
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
+
 ## Golden Rule — Diff Scope
 
 - Review **only lines this change adds or modifies** (`+` lines) and the direct
@@ -75,7 +86,8 @@ Folders given with it are its folders, not target C:
 - **Base**: the one in the input, else `Target:` in the task's `plan.md` or
   `status.md`, else the base branch the repo's guides name, else ask. Never
   assume `main`, `master` or `dev`. The base is a branch with a remote copy →
-  `git fetch origin <base>`, then use `origin/<base>`.
+  `git fetch origin <base>`, then use `origin/<base>`. The fetch fails → use the
+  `origin/<base>` already here and say in the report that it may be old.
 - `<merge-base>` = `git merge-base <base> HEAD`.
 - The change is `git diff <merge-base> -- <folders>`: commits, staged and
   unstaged edits in one diff, with line numbers of the files on disk.
@@ -370,10 +382,10 @@ The report keeps its result from before the fixes.
 
 ## Review Severity Levels
 
-- **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs), and bugs that make the main path do the wrong thing (inverted condition, wrong result, wrong data saved)
+- **CRITICAL**: Security vulnerabilities, data loss risks, breaking changes, violations of project guidelines (AGENTS.md, CONTRIBUTING.md, or any loaded docs) except format-only rules, and bugs that make the main path do the wrong thing (inverted condition, wrong result, wrong data saved)
 - **HIGH**: Bugs on an edge path, missing error handling, planned behavior that is missing or different
 - **MEDIUM**: Performance issues, cleanup that removes repeated code, minor inconsistencies
-- **LOW**: Style improvements, small cleanups
+- **LOW**: Style improvements, small cleanups, and broken format-only guide rules: what a formatter fixes without changing the code's meaning (line length, spacing, quotes, import order)
 
 ## Out of Scope — Never Report
 

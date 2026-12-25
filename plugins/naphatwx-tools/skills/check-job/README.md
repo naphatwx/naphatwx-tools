@@ -44,7 +44,7 @@ graph TD
 
 Rules the diagram doesn't show:
 
-- Runs as a background sub-agent. The chat stays free; the report arrives when the build ends.
+- In Claude Code, runs as a background sub-agent. The chat stays free; the report arrives when the build ends.
 
 - Never starts, stops or reconfigures a build. Never edits files or runs git.
 - Quotes only the log lines that prove the cause. No log, no guess: "not enough log evidence".

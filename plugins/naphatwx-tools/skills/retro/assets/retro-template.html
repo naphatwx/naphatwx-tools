@@ -444,11 +444,11 @@ function render() {
   app.append(createElement('div', { class: 'tiles' },
     [['Lead time', h.lead], ['Active time', h.active], ['Flow ratio', h.flow]].filter(([, v]) => v != null).map(([label, value]) =>
       createElement('div', { class: 'tile' }, createElement('span', { class: 'label' }, label), createElement('span', { class: 'value' }, value))),
-    createElement('div', { class: 'tile ph-' + longest.name }, createElement('span', { class: 'label' }, 'Longest phase'),
-      createElement('span', { class: 'value ph-name' }, longest.name + ' ' + Math.round(longest.min / total * 100) + '%'))));
+    longest.min ? createElement('div', { class: 'tile ph-' + longest.name }, createElement('span', { class: 'label' }, 'Longest phase'),
+      createElement('span', { class: 'value ph-name' }, longest.name + ' ' + Math.round(longest.min / total * 100) + '%')) : null));
 
   const panels = [];
-  app.append(...section('Phases', createElement('div', { class: 'card phases' },
+  if (longest.min) app.append(...section('Phases', createElement('div', { class: 'card phases' },
     phases.map((p, i) => {
       const pct = Math.round(p.min / total * 100);
       const blocks = (DATA.blocks || []).filter((b) => b.phase === p.name);
@@ -511,7 +511,7 @@ function render() {
   if (DATA.sinks && DATA.sinks.length) {
     app.append(...section('Why it took long', createElement('div', { class: 'card' }, createElement('ol', { class: 'list' },
       DATA.sinks.map((s) => createElement('li', { class: 'sink' },
-        createElement('strong', { class: 'num' }, hours(s.min)),
+        s.min ? createElement('strong', { class: 'num' }, hours(s.min)) : null,
         s.phase ? createElement('span', { class: 'pill tone-neutral' }, s.phase) : null,
         createElement('span', { class: 'text' }, s.text),
         s.why ? createElement('span', { class: 'why' }, 'Why: ' + s.why) : null))))));

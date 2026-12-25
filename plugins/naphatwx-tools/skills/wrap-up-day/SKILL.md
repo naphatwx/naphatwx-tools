@@ -7,6 +7,17 @@ allowed-tools: Bash(node:*), Bash(git log:*), Bash(git status:*)
 
 # Wrap Up Day
 
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
+
 ## User Input
 
 ```text
@@ -30,17 +41,19 @@ $ARGUMENTS
 ## 2. Collect
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/day.mjs" --date <YYYY-MM-DD>
+node "${CLAUDE_SKILL_DIR}/scripts/day.mjs" --date <YYYY-MM-DD> [--repo "<path>" ...]
 ```
+
+- The script knows only Claude Code sessions, and finds repos through them. Not in Claude Code, or `sessionCount` is 0 → run it with `--repo` for the current repo (when there is one) and each repo the user names, so their commits still count. Never outside a repo.
 
 It prints JSON:
 - `activeMin`: working minutes of the day, parallel sessions counted once. A wait over 15 min before a prompt is a break.
 - `workspaces`: one per main repo (worktrees fold into their repo), or per folder when not a repo. Each has `activeMin`, `commits` (the user's own, all branches: `time`, `hash`, `refs`, `subject`, `stat`) and `sessions`.
-- Each session: `cwd`, `branches`, `start`, `end`, `activeMin`, `prompts` (`t`, `text`, `min` spent on it), `skills`, `toolErrors`, `interrupts`, `uncommitted` (files not committed in that checkout now).
+- Each session: `cwd`, `branches`, `start`, `end`, `activeMin`, `prompts` (`t`, `text`, `min` spent on it), `skills`, `toolErrors`, `interrupts`, `uncommitted` (files not committed in that checkout now; only when the day is today, because git does not keep it for a past day). A `--repo` workspace with no sessions has `uncommitted` itself.
 
-Output is large → save it to a new file with a unique name in the scratchpad (e.g. `day-<date>-<random>.json`, never a shared name: another session may be writing at the same time) and read it in parts.
+Output is large → save it to a new file with a unique name in a temp folder (e.g. `day-<date>-<random>.json`, never a shared name: another session may be writing at the same time) and read it in parts.
 
-No sessions with prompts and no commits → the file has only the date heading and the totals line, and the reply says the day had no work. Invent nothing.
+No sessions with prompts and no commits → the file has only the date heading and the totals line, and the reply says no Claude Code session or commit was found for the day, and which repos were checked. Invent nothing.
 
 ## 3. Read it
 
@@ -79,14 +92,16 @@ Per workspace:
 <n> files not committed in <checkout folder name>.
 ```
 
+- A workspace with commits but no prompts → its time is unknown: write `n/a` for it, and one line per commit (time, hash, subject) instead of blocks.
 - Workspaces in the order of the script (most time first). The home folder is `~ (home)`.
 - Tasks table: most time first. Times as `2h 15m` or `25m`.
 - Blocks in time order. One short line each, no paragraphs. Add sub-items only for real details: decisions made, what was found, what was fixed and why. At most 3 per block.
 - A block over 60m with one prompt is a long Claude run: say so (`long run`).
-- Leave out the last line when nothing is uncommitted.
+- Leave out the last line when nothing is uncommitted, and for a past day. Never run `git status` to fill it in.
 - Past tense for done work. Name the ticket id when the prompts or commits have one.
 
 ## 5. Reply
 
 - The file path.
 - The day in 3 to 5 lines: where the time went, what got done, what is still open.
+- Not in Claude Code → one line: the times cover Claude Code sessions only, not work done in this tool.

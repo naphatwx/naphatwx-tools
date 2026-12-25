@@ -127,9 +127,9 @@ Who plays each scenario, by its surface tag in `use-cases.js`:
 graph LR
     S[scenario] --> Q{surface}
     Q -->|ui| H[you, by hand: the real screen in the frame]
-    Q -->|mcp| M[Claude Code: the app's MCP tools]
-    Q -->|api| R[Claude Code: REST or gRPC, curl or grpcurl]
-    Q -->|job| J[Claude Code: the job's command]
+    Q -->|mcp| M[AI agent: the app's MCP tools]
+    Q -->|api| R[AI agent: REST or gRPC, curl or grpcurl]
+    Q -->|job| J[AI agent: the job's command]
     M --> P[prompt + recorded calls in the frame]
     R --> P
     J --> P
@@ -141,7 +141,7 @@ Rules the diagrams don't show:
 - Seeds call the app's API only. No SQL, no database client.
 - The page shows the same tree as the mock and e2e-test: use cases in order, each with its scenarios in order, each with a surface tag (`ui`, `mcp`, `api`, `job`).
 - A skipped scenario keeps its place in the tree, struck through, with its reason.
-- A scenario with no screen (`mcp`, `api`, `job`) shows a prompt for Claude Code and the calls of its last run. ▶ Seed puts the new ids into the prompt. The agent's Pass / Fail fills the Result until you mark it yourself.
+- A scenario with no screen (`mcp`, `api`, `job`) shows a prompt for your AI agent and the calls of its last run. ▶ Seed puts the new ids into the prompt. The agent's Pass / Fail fills the Result until you mark it yourself.
 - The agent records only calls it really made on the local app, with tokens and internal hosts masked.
 - The agent asks before it changes the app (a dev login route, a dev-only frame header).
 

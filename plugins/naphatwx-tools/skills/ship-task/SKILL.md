@@ -10,6 +10,19 @@ allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status
 
 The project's own rules come from its guide files and its **flow profile**.
 
+Run this skill only when the user asked for it. Otherwise stop.
+
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
+
 ## User Input
 
 ```text
@@ -96,7 +109,7 @@ Run every phase in order and ask the user nothing:
 The task's issue, MR (any number per repo, any repo) and docs (specs included) URLs go on the user's status line. No other kind of URL: no designs, pipelines or app pages.
 
 - **Record**: `plan.md`, `- Links: [<label>](<url>) · [<label>](<url>)`, in the order they came up. Label: the key for an issue, `<project>!<number>` for an MR, else a name of 1–3 words.
-- **Show**: write the whole `Links:` line to `~/.claude/session-links/${CLAUDE_SESSION_ID}` (create the folder if needed), replacing the file, one `<label> <url>` per line.
+- **Show** (Claude Code only): write the whole `Links:` line to `~/.claude/session-links/${CLAUDE_SESSION_ID}` (create the folder if needed), replacing the file, one `<label> <url>` per line.
 - **When**: the task folder is first written, a task is resumed, the MRs are made, and any time a new issue, MR or docs URL comes up, from the user or from your own work.
 - Take each URL as it is. Never open or verify it, and never limit how many there are.
 - No `Links:` line (an older task): build it from the issue, MR and docs URLs in `plan.md`.
@@ -136,7 +149,7 @@ Runs once, when the user says "implement" at the plan stop. A repo added to the 
    - Show the user, with full paths:
      - the workspace file
      - to open it: `open -a "Visual Studio Code" "<workspace file>"` on macOS (`code` may not be installed), `code "<workspace file>"` on other systems
-     - to start a new session with every repo: `cd "<current repo's worktree>" && claude --add-dir "<other worktree>" ...`, with every other worktree
+     - in Claude Code, to start a new session with every repo: `cd "<current repo's worktree>" && claude --add-dir "<other worktree>" ...`, with every other worktree
 6. Record it: `plan.md` line 2 `Target: <base per repo>`, line 3 `Branch: <repo>: <branch> (<absolute worktree path>)`, the current repo first, the MR URLs and the workspace file (if any, its absolute path) in `## Status`, one line in `log.md` that names the workspace file too.
    - Add the MRs to the status line links (above).
 7. From here on, owners, reviewers and gate runners work in the worktree of their repo, never the main checkout. The task folder stays where Phase 1 wrote it.

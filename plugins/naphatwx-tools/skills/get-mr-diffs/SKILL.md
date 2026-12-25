@@ -69,6 +69,14 @@ Use only if the repo was not found locally, or fetch/SHAs fail:
   if the calling skill asks for noise filtering.
 - Still too large → `list_merge_request_changed_files`, then
   `get_merge_request_file_diff` on the files that matter.
+- A file comes back with an empty `diff` and no error → GitLab left the diff out,
+  mostly because the file is too large. It is not "no change", unless the entry
+  shows a pure rename, a mode change or an empty file. Asking for that one file
+  with `get_merge_request_file_diff` gives the same empty diff.
+  - Read the file with `get_file_contents` at `head_sha`, and at `base_sha` when it
+    is not new, and compare the two.
+  - Binary, or the file can't be read in full → list the file as "diff not available".
+    Never leave it out of the result.
 
 ## Rules
 

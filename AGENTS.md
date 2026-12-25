@@ -3,13 +3,18 @@
 ## Layout
 
 - `plugins/naphatwx-tools/skills/<name>/SKILL.md` is the single source for every tool. Edit only here.
-- The plugin targets Claude Code only. Use its features freely: `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, AskUserQuestion, the Agent and Skill tools.
+- The plugin is written for Claude Code and also runs in Codex, Antigravity CLI and Kiro. Use Claude Code's features freely: `$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`, AskUserQuestion, the Agent and Skill tools.
+- `theme/other-tools.md` tells the other tools how to read those features. `node theme/sync.mjs` copies it into every `SKILL.md` between the `<!-- other-tools:start -->` and `<!-- other-tools:end -->` markers; `--check` fails when a skill uses one of those features and has no markers. Put them before the first `##` heading.
+  - Never write a literal `$ARGUMENTS` or `${CLAUDE_SKILL_DIR}` in that note: Claude Code fills them in there too.
+  - A Claude Code feature the note does not cover (session files, `claude ...` commands, status line, `context: fork`) → say in the skill what the other tools do instead.
+- A skill with `disable-model-invocation: true` also needs `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex ignores the field) and the line "Run this skill only when the user asked for it. Otherwise stop." (Kiro has no such field).
+- Quote an `argument-hint` that starts with `[`: strict YAML parsers reject it.
 - Frontmatter: `name` + `description` are required. Optional: `allowed-tools` (read-only commands only, never writes or MCP tools), `argument-hint`, `disable-model-invocation`, `user-invocable`, `context`, `background`.
 - `context: fork` runs a skill in a fresh sub-agent that does not see the chat. Use it only for skills that ask the user nothing and return one report (e.g. `check-job`). It runs in the background by default; add `background: false` only when the skill needs a tool that background sub-agents lack.
 - Refer to other skills by full name, e.g. the `naphatwx-tools:get-mr-diffs` skill.
 - Paths an agent opens, runs or copies: `${CLAUDE_SKILL_DIR}/...` for the skill's own files, `${CLAUDE_SKILL_DIR}/../<skill>/...` for another skill's files.
 - Sub-agents: name the type, `Explore` for read-only search, `general-purpose` for work that edits, runs commands or uses a browser.
-- Skill folders: `scripts/` (code the agent runs), `references/` (docs loaded when needed), `assets/` (files that go into the output or the repo: templates, copied code, preview data), `evals/` (test cases, below). No other folder names.
+- Skill folders: `scripts/` (code the agent runs), `references/` (docs loaded when needed), `assets/` (files that go into the output or the repo: templates, copied code, preview data), `agents/` (only `openai.yaml`, above), `evals/` (test cases, below). No other folder names.
 - `skills/<name>/README.md` is for people; agents follow `SKILL.md` only. `assets/README.md` ships inside the generated folder.
 - No filler text in any skill or template. Add no intro line, subtitle, legend or note that repeats a heading or explains what the page shows, and no section or example block the user did not ask for. Every page-making `SKILL.md` repeats this as a rule, because agents read only `SKILL.md`.
 - Keep every skill, script, template and example generic, so it works in any project. Never name a real project, company, repo, branch, environment, URL, team or person; use placeholders (`my-app`, `main`, `Thing`, `pluto`). This covers names hidden inside code identifiers too. A skill reads project details from the project at run time (its guide, code, config), never from the skill itself. When porting from a project's own skill, keep the method and drop its project parts.
@@ -63,18 +68,22 @@
 |------|------|
 | `.claude-plugin/marketplace.json` | Claude Code marketplace |
 | `plugins/naphatwx-tools/.claude-plugin/plugin.json` | Claude Code plugin (lists each skill) |
+| `plugins/naphatwx-tools/.antigravity-plugin/plugin.json` | Antigravity CLI plugin |
 
-Codex, Gemini and `npx skills add` support was removed in 1.9.333. See `docs/claude-code-only.md` to bring it back.
+- Codex reads the two Claude Code files. Kiro has no manifest: the user links the skill folders into `~/.kiro/skills/`.
+- Hooks run in Claude Code only. Do not add `hooks/hooks.json` for another tool: Claude Code loads it too.
+- `docs/claude-code-only.md` is the history of 1.9.333, when the other tools were dropped.
 
 ## Versioning Rule
 
-When any skill or hook is added, updated, or removed, you **must** bump the `version` field (patch increment) in both:
+When any skill or hook is added, updated, or removed, you **must** bump the `version` field (patch increment) in all three:
 
 1. `plugins/naphatwx-tools/.claude-plugin/plugin.json`
 2. `.claude-plugin/marketplace.json`
+3. `plugins/naphatwx-tools/.antigravity-plugin/plugin.json`
 
-Both files must always have matching versions.
+All three files must always have matching versions.
 
-A README-only or `evals/`-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps both.
+A README-only or `evals/`-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps all three.
 
 When adding or removing a skill, also update the `skills` list in `plugins/naphatwx-tools/.claude-plugin/plugin.json`.

@@ -7,6 +7,17 @@ allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(npx playwright --version
 
 # E2E Test
 
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
+
 ## User Input
 
 ```text
@@ -146,6 +157,7 @@ PLAYWRIGHT_DASHBOARD=1 E2E_SPEC=<spec> PW_BASE_URL=<url> npx playwright test <e2
 
 - Needs `@playwright/test` 1.59 or newer (`npx playwright --version`). Older → ask once to upgrade it. No → run without watch and say so.
 - Before the first run, start the dashboard in the background: `npx -y @playwright/cli show`. It opens a window on the user's screen; `npx -y @playwright/cli show --kill` closes it. Start it once; later runs show in the same window. `show` reuses a dashboard that is already running, even one started with `--port`, so no window opens: `--kill` it first, then `show` again.
+- The dashboard can't start (no window, no background process) → run without watch and say so.
 - `PLAYWRIGHT_DASHBOARD=1` makes each worker's browser show there as `worker-<n>`, headless or not. The user can click one to watch it, take over, or open DevTools.
 - Tests run inside Docker → start the dashboard in the same container with `show --port <port> --host 0.0.0.0` and give the user the published URL. The port is not published → run without watch and say so.
 - Tell the user before the run starts: "Watch it live in the Playwright dashboard window." `--no-watch` → drop `PLAYWRIGHT_DASHBOARD=1`.
@@ -157,7 +169,7 @@ PLAYWRIGHT_DASHBOARD=1 E2E_SPEC=<spec> PW_BASE_URL=<url> npx playwright test <e2
 - From the repo root, add `--config <path to the Playwright config>`.
 - Core pass → list only the core ids (writers also tag every core test `@core`), and give each AI tester only its core scenarios.
 - Run it the way the repo's guide says to run tools (for example in its Docker service).
-- After Playwright, spawn one **AI tester** (`general-purpose` sub-agent) per use case that has a `.ai-tests.json`, with the prompt in `${CLAUDE_SKILL_DIR}/references/ai-tester-agent.md`, **one after another, never in parallel**: they share one stack, and parallel testers time out on setup and mix up each other's results. Each writes `<run>/ai-results-<UC>.json`. The tester needs the MCP server of the app under test (local, not production) and a shell for `job` steps.
+- After Playwright, spawn one **AI tester** (`general-purpose` sub-agent) per use case that has a `.ai-tests.json`, with the prompt in `${CLAUDE_SKILL_DIR}/references/ai-tester-agent.md`, **one after another, never in parallel**: they share one stack, and parallel testers time out on setup and mix up each other's results. Each writes `<run>/ai-results-<UC>.json`. The tester needs the MCP server of the app under test (local, not production) and a shell for `job` steps. Sub-agents get no MCP tools in your tool → play these scenarios yourself.
 - A failure caused by the environment (server down, cold compile timeout, expired session, MCP server not connected) is not a product failure. Fix the environment and re-run only the failed files or scenarios once, into the same `<run>`.
 - A real failure: keep it. Never bend an assertion to pass.
 - Check that no records with a `-e2e<N>-` marker are left behind.

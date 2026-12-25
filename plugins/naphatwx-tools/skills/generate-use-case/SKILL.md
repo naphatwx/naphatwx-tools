@@ -1,7 +1,7 @@
 ---
 name: generate-use-case
 description: Write a feature's use cases (one per user goal), their scenarios (one per rule or outcome, on every channel users reach it - UI, MCP, API, job) and the spec's acceptance criteria to one use-cases.js file. Scenarios are traced in the code, each with file:line evidence; where the spec and the code disagree, the code wins and the gap is listed. Use when the user says "use cases for this spec folder", "list the use cases", or "verify the use cases" after a merge or refactor. Data only; naphatwx-tools:design-feature, naphatwx-tools:generate-mock-ui, naphatwx-tools:play-scenarios and naphatwx-tools:e2e-test read the file.
-argument-hint: [verify] <spec-folder | plan-folder | task number | use-cases.js | feature description> [output-folder]
+argument-hint: "[verify] <spec-folder | plan-folder | task number | use-cases.js | feature description> [output-folder]"
 ---
 
 # Use Case Generator
@@ -19,6 +19,17 @@ The words, used the same way in every skill:
 | Flow diagram | the steps of a use case, drawn as its flowchart and sequence diagram (not a "flow" in the basic / alternate flow sense: that is a scenario) | a diagram, not a list item | the flowchart of Create a thing |
 
 The file holds real example values but no mock wiring and no selectors, so it works for features with no UI too.
+
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
 
 ## User Input
 

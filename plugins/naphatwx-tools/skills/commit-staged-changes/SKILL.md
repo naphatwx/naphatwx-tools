@@ -5,6 +5,8 @@ description: Commit your staged changes with a conventional commit message writt
 allowed-tools: Bash
 ---
 
+Run this skill only when the user asked for it. Otherwise stop.
+
 ## Steps
 
 1. Run `git diff --staged`. If empty → stop silently.

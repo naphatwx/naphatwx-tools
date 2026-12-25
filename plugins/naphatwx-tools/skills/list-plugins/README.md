@@ -1,6 +1,6 @@
 # list-plugins
 
-Lists the installed Claude Code plugins and marketplaces, with versions, skills and commands.
+Lists the plugins or extensions of the AI tool you run it in (Claude Code, Codex, Antigravity CLI, Kiro), with versions, skills and commands.
 
 ## When to use it
 
@@ -15,7 +15,7 @@ Lists the installed Claude Code plugins and marketplaces, with versions, skills 
 
 ## How it works
 
-Reads the local Claude Code plugin folders only. It changes nothing.
+In Claude Code it reads the local plugin folders, as below. In Codex and Antigravity CLI it runs their own list command; in Kiro it reads `~/.kiro`. It changes nothing.
 
 ```mermaid
 graph TD

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Copies the theme/ blocks into skill templates between marker comments, so every generated page carries its own copy.
-// Also refreshes design-feature's preview copies (PREVIEWS), the use-cases.js type (TYPES_COPIES) and the layout review brief (REVIEW_COPIES).
+// Also refreshes design-feature's preview copies (PREVIEWS), the use-cases.js type (TYPES_COPIES), the layout review brief (REVIEW_COPIES)
+// and the note for other AI tools in each SKILL.md (other-tools.md).
 // Usage: node theme/sync.mjs          write the blocks and preview copies
 //        node theme/sync.mjs --check  fail on drift, stale previews, off-palette hex colors, or low contrast
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs';
@@ -158,6 +159,27 @@ for (const copy of REVIEW_COPIES) {
     copied++;
     if (CHECK) problems.push(`review: ${copy} differs from theme/layout-review.md (run node theme/sync.mjs)`);
     else { mkdirSync(dirname(join(SKILLS, copy)), { recursive: true }); writeFileSync(join(SKILLS, copy), REVIEW); }
+}
+
+// ---- the note for other AI tools, between markers in every SKILL.md that uses a Claude Code feature ----
+const NOTE = '<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->\n'
+    + readFileSync(join(ROOT, 'theme/other-tools.md'), 'utf8').replace(/\r\n/g, '\n') + '<!-- other-tools:end -->';
+const NOTE_MARK = /<!-- other-tools:start[\s\S]*?<!-- other-tools:end -->/;
+const CLAUDE_ONLY = /\$ARGUMENTS|\$\{CLAUDE_SKILL_DIR\}|AskUserQuestion|Skill tool|SendMessage|`Explore`|`general-purpose`/;
+for (const skill of readdirSync(SKILLS)) {
+    const file = join(SKILLS, skill, 'SKILL.md');
+    let source;
+    try { source = readFileSync(file, 'utf8'); } catch { continue; }
+    if (!NOTE_MARK.test(source)) {
+        const use = source.match(CLAUDE_ONLY);
+        if (use) problems.push(`other-tools: ${skill}/SKILL.md uses ${use[0]} but has no other-tools markers`);
+        continue;
+    }
+    const next = source.replace(NOTE_MARK, () => NOTE);
+    if (next === source) continue;
+    copied++;
+    if (CHECK) problems.push(`other-tools: ${skill}/SKILL.md differs from theme/other-tools.md (run node theme/sync.mjs)`);
+    else writeFileSync(file, next);
 }
 
 if (!CHECK) print(`theme: ${synced} file(s) updated, ${copied} preview copy(ies) refreshed`);

@@ -8,6 +8,17 @@ allowed-tools: Bash(sleep:*)
 
 # Check Jenkins Job
 
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
+
 ## User Input
 
 ```text
@@ -26,13 +37,16 @@ $ARGUMENTS
   whose host matches the build URL. Still unclear → name the servers found
   and stop.
 - Tool names below are the first choice. Servers differ, so list the
-  server's tools once (one ToolSearch) before step 2. If the server lacks a
+  server's tools once (in Claude Code, one ToolSearch) before step 2. If the server lacks a
   tool, use its full console output tool (e.g. `get_build_console_output`):
   pass a regex `pattern` if it takes one, else read it and search it yourself.
+- Search the console without case: `(?i)` at the start of the pattern, or
+  `[Ee]rror` style when the server refuses it. Compilers and package tools write
+  `error` in lower case.
 - Every console search also matches `Finished:`. No match at all means the
   search failed, not that the log is clean: retry without the pattern.
-- If no Jenkins MCP tool is reachable from this sub-agent, report that and
-  stop. Do not hand the polling back to the main session.
+- If no Jenkins MCP tool is reachable, report that and stop. As a sub-agent,
+  do not hand the polling back to the main session.
 - If the MCP returns an authentication error, tell the user the Jenkins MCP
   needs credentials (Jenkins URL, user, API token) and stop.
 
@@ -78,11 +92,12 @@ Skip this step if `building` is false.
 `get_build` on each and average their `duration`. If none are found, use
 `estimatedDuration`. Put in the report the average and how many builds it used.
 
-**How to wait.** This skill runs as a background sub-agent, so the main
-session stays free and gets only the final report. Wait with Bash `sleep`
-calls of at most 300 seconds each (a single long sleep can hit the shell
-timeout). If a foreground `sleep` is refused, run it with
-`run_in_background: true` and wait for its end notification.
+**How to wait.** In Claude Code this skill runs as a background sub-agent, so
+the main session stays free and gets only the final report. In another tool it
+holds the chat: first tell the user how long the wait should take. Wait with
+shell `sleep` calls of at most 300 seconds each, and shorter than your shell
+timeout. If a foreground `sleep` is refused, run it in the background
+(`run_in_background: true` in Claude Code) and wait for it to end.
 
 **First wait.** Wait = average − time already elapsed (`now - timestamp`).
 If the wait is 0 or less, skip it.
@@ -123,7 +138,9 @@ Gather evidence in this order. Stop early once the cause is clear.
 
 1. `get_build_failure_excerpt` - first failing block and failing tests.
 2. `search_build_console` with targeted queries, `context_lines: 5`:
-   - `ERROR`, `FAILED`, `Quality Gate`, `exit code`, `panic:`, `Exception`
+   - `\berror\b`, `failed`, `Quality Gate`, `exit code`, `panic:`, `Exception`
+   - only a general line found (`script returned exit code 1`) → that is the
+     result, not the cause: search again for the failing stage or its tool
    - the name of the failing stage if known
 3. `get_build_test_report` (or the server's test-failures tool, e.g.
    `get_build_test_failures`) when the failure is in a test stage or

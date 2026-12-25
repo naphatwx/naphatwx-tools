@@ -1,6 +1,6 @@
 # How to Install naphatwx-tools
 
-A Claude Code plugin. Every tool is a skill (`SKILL.md`) under `plugins/naphatwx-tools/skills/`.
+A plugin for Claude Code that also works in Codex, Antigravity CLI and Kiro. Every tool is a skill (`SKILL.md`) under `plugins/naphatwx-tools/skills/`.
 
 ## 🧰 Skills
 
@@ -31,19 +31,21 @@ Each skill folder has a `README.md` with diagrams of how it works.
 | [write-user-guide](plugins/naphatwx-tools/skills/write-user-guide/) | Write a markdown user guide for a feature, in plain words for end users |
 | [generate-html-docs](plugins/naphatwx-tools/skills/generate-html-docs/) | Make a single-file HTML docs page in the naphatwx theme, with a numbered section rail and search |
 | [generate-html-slides](plugins/naphatwx-tools/skills/generate-html-slides/) | Make a single-file full-window HTML slide deck |
-| [list-plugins](plugins/naphatwx-tools/skills/list-plugins/) | List installed Claude Code plugins and marketplaces |
-| [setup-device](plugins/naphatwx-tools/skills/setup-device/) | Install the MCP servers and plugins these skills use; you paste the secrets |
+| [list-plugins](plugins/naphatwx-tools/skills/list-plugins/) | List the plugins or extensions installed in the AI tool you run in |
+| [setup-device](plugins/naphatwx-tools/skills/setup-device/) | Install the MCP servers and plugins these skills use, for Claude Code; you paste the secrets |
 
 ---
 
 ## Prerequisites
 
 - **Git** installed.
-- **Claude Code** installed.
+- **Claude Code**, **Codex**, **Antigravity CLI** or **Kiro** installed.
 
 ---
 
 ## 📥 Installation
+
+### Claude Code
 
 Register this repository as a plugin marketplace, then install the plugin.
 
@@ -54,11 +56,63 @@ Register this repository as a plugin marketplace, then install the plugin.
 /plugin install naphatwx-tools@naphatwx-marketplace
 ```
 
-Some skills call MCP servers (GitLab, Jenkins). `setup-device` installs them.
+### Codex
+
+```bash
+codex plugin marketplace add https://github.com/naphatwx/naphatwx-tools.git
+codex plugin add naphatwx-tools@naphatwx-marketplace
+```
+
+### Antigravity CLI
+
+Written from its docs, not tested yet. It replaces Gemini CLI, which no longer accepts personal accounts ([migration guide](https://antigravity.google/docs/cli/gcli-migration)).
+
+```bash
+git clone https://github.com/naphatwx/naphatwx-tools.git
+agy plugin install "$PWD/naphatwx-tools/plugins/naphatwx-tools"
+```
+
+To update, run `git pull` in the clone and install again: Antigravity CLI keeps its own copy.
+
+### Kiro
+
+Link every skill folder into your Kiro skills folder. Run it again after an update that adds a skill.
+
+```bash
+git clone https://github.com/naphatwx/naphatwx-tools.git
+mkdir -p ~/.kiro/skills
+ln -sfn "$PWD"/naphatwx-tools/plugins/naphatwx-tools/skills/* ~/.kiro/skills/
+```
+
+### What differs outside Claude Code
+
+| | Codex | Antigravity CLI (not tested) | Kiro |
+|---|---|---|---|
+| Start a skill by name | `$ship-task` | `/ship-task` | `/ship-task` |
+| The 6 skills only you may start (`ship-task`, `ship-task-with-speckit`, `update-merge-request`, `commit-staged-changes`, `copy-reports`, `setup-device`) | blocked for the model | blocked for the model | a line in the skill asks the model not to, and Kiro asks before it loads a skill |
+| `retro`, `wrap-up-day` | git data only, no times | git data only, no times | git data only, no times |
+| `setup-device` | sets up Claude Code | sets up Claude Code | sets up Claude Code |
+| The browser check of a generated page | the sandbox stops Chrome: approve the command when Codex asks | not tested | works |
+| The hooks below | no | no | no |
+
+You let Kiro load every skill without asking? This rule in `~/.kiro/settings/permissions.yaml` keeps the question for the 6 skills:
+
+```yaml
+rules:
+  - capability: skill
+    match: ["ship-task", "ship-task-with-speckit", "update-merge-request", "commit-staged-changes", "copy-reports", "setup-device"]
+    effect: ask
+```
+
+### MCP servers
+
+Some skills call MCP servers (GitLab, Jenkins). `setup-device` installs them for Claude Code. In another tool, add them yourself.
 
 ---
 
 ## 🧩 Response Rules Hook
+
+Claude Code only.
 
 The plugin ships a hook that injects chat formatting rules (plain language, short answers). It is always on.
 

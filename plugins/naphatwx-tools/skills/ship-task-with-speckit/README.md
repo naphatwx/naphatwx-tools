@@ -55,7 +55,7 @@ flowchart TD
     AUTO[/auto mode/] -.->|no stops, commit and push each phase, draft MR for your review| DONE
 ```
 
-- `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration claude` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
+- `setup` installs the `specify` CLI if you agree, and runs `specify init --here --force --integration <your tool>` on a clean tree: Spec Kit core only, no extensions. It then offers a constitution and a flow profile.
 - Your three stops: the clarify questions, the plan stop, and the checkpoint after code. No plan mode.
 - Auto mode: no stops. A decider sub-agent answers every question (marked `(auto)`), an unnamed base branch becomes the GitLab default branch, and each phase ends in one commit and push (`feat` with the `specs/NNN-slug/` folder → `fix` review fixes → `test` → `docs` → merge, renumber, gate fixes). It still stops on a blocker: a step that fails more than 3 times, no GitLab MCP, a branch or worktree that already exists, a Constitution Check only a rule change would fix.
 - Every worktree of the task, from any repo, goes in one place: the parent folder of the current repo (`~/work/my-app` → `~/work/my-app-043-slug`, `~/work/my-api-043-slug`).

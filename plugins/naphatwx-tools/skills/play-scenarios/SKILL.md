@@ -1,6 +1,6 @@
 ---
 name: play-scenarios
-description: Play a feature's use-case scenarios by hand on the real running app, in the same framed layout as the mock UI. Each pick creates new data through the app's API, signs in as the scenario's role and opens the screen; mark Pass / Fail. A scenario with no screen (API, MCP, job) gets a prompt for Claude Code; Claude Code plays it on the local app and records each call and its Pass / Fail. Works on any project. Use when the user says "play the scenarios on my local app" or "test this spec folder by hand". Manual testing only; the mock with fake data is naphatwx-tools:generate-mock-ui, automated browser tests are naphatwx-tools:e2e-test.
+description: Play a feature's use-case scenarios by hand on the real running app, in the same framed layout as the mock UI. Each pick creates new data through the app's API, signs in as the scenario's role and opens the screen; mark Pass / Fail. A scenario with no screen (API, MCP, job) gets a prompt for your AI agent; the agent plays it on the local app and records each call and its Pass / Fail. Works on any project. Use when the user says "play the scenarios on my local app" or "test this spec folder by hand". Manual testing only; the mock with fake data is naphatwx-tools:generate-mock-ui, automated browser tests are naphatwx-tools:e2e-test.
 argument-hint: <plan-folder | spec-folder | task number> [base-url] [app-repo-path]
 ---
 
@@ -13,9 +13,9 @@ The page shows the same tree as every skill that reads `use-cases.js`: use cases
 | Surface | Who plays it | How |
 |---------|--------------|-----|
 | `ui` | you, by hand | the real screen in the frame |
-| `mcp` | Claude Code | calls the app's MCP tools |
-| `api` | Claude Code | calls REST or gRPC directly (`curl`, `grpcurl`) |
-| `job` | Claude Code | runs the job's command |
+| `mcp` | your AI agent | calls the app's MCP tools |
+| `api` | your AI agent | calls REST or gRPC directly (`curl`, `grpcurl`) |
+| `job` | your AI agent | runs the job's command |
 
 A **core** scenario (`"core": true` in `use-cases.js`: play it first) shows a solid **Core** pill in the list and in its heading. The Results line shows core results apart ("Core: 18/20 pass").
 
@@ -43,6 +43,17 @@ live/
 ```
 
 `${CLAUDE_SKILL_DIR}/assets/` already has this working against a stand-in app (`assets/preview/`): copy it and fill it in, don't rebuild it. Its index reads `../use-cases.js`, which is `${CLAUDE_SKILL_DIR}/use-cases.js` (preview data only; never copy it).
+
+<!-- other-tools:start (synced from theme/other-tools.md, do not edit here) -->
+**Not in Claude Code** (Codex, Antigravity CLI, Kiro)? Read this skill, and every file it points to, this way:
+
+- `ARGUMENTS` placeholder not filled in → it is the text the user gave with this request, or empty when there is none.
+- `CLAUDE_SKILL_DIR` placeholder not filled in → it is the folder that holds this `SKILL.md`. Put in its full path before you run a command or pass the path on.
+- `<plugin>:<name>` is the `<name>` skill, and the Skill tool is your own way to run a skill. No such way → read `<name>/SKILL.md` in the folder next to this skill's folder and follow it. Not there → tell the user which skill to install, and stop if the step needs it.
+- AskUserQuestion is your own tool for asking the user. None → ask in chat and wait for the answer.
+- `Explore` is a read-only search sub-agent, `general-purpose` one that can use every tool. You can't start a sub-agent, or you are one → do its work yourself with the same prompt, one after the other, and say so in the reply. SendMessage can't reach a sub-agent → start a new one with the same brief.
+- The sandbox blocks the network, a browser or a folder → ask the user to allow it. Never report the block as a result of the work.
+<!-- other-tools:end -->
 
 ## How it works
 
@@ -163,7 +174,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
 | `url` | only for a scenario with no seed: a fixed path starting with `/` |
 | `role` | optional role for this scenario (read-only user, another team). A scenario with `roleGroup` signs in as the group's first role in `ROLE_GROUPS` unless the login can't use it; `check-live.js` errors when the role (or the default) is not in the group |
 | `steps` | "How to play": imperative; name the exact values the reviewer picks and should see, with `{key}` for what the seed creates (`Read the {ownerName} list: Second thing, then First thing.`) |
-| `prompt` | AI scenarios only: the text a viewer pastes into Claude Code, below. `{key}` tokens are filled from the seed's `values`; with no seed, the viewer types them |
+| `prompt` | AI scenarios only: the text a viewer pastes into your AI agent, below. `{key}` tokens are filled from the seed's `values`; with no seed, the viewer types them |
 | `skip` | instead of the fields above, for a scenario you can't play live: one sentence saying why and where to play it instead |
 
 - **One scenario = one screen = one result.** An entry opens one screen from one seed or url. Never `parts`, part buttons or a list of seeds; `check-live.js` errors on a `parts` field. A scenario that needs a second seed or screen is two scenarios: report it for the `naphatwx-tools:generate-use-case` skill.
@@ -183,7 +194,7 @@ One entry per scenario in `<plan>/use-cases.js`, same `id`, same order:
     - Names the scenario's `evidence.entry` (`path:line`), so the agent can read the handler when an answer surprises it.
     - Ends by asking for the values `expect` checks ("Tell me the new thing's status and the audit message, and the second call's error").
     - A value MCP can't give (e.g. a number only the screen shows) → the seed returns it in `values`. With no seed, a `{key}` the viewer types, and a `lookup` line in the recorded calls saying where it came from.
-- An AI scenario's `steps`: for `mcp`, connect Claude Code to the local MCP server once (`claude mcp add …`, the token's source; never a token); for `api`, where Claude Code gets the API token. Then press ▶ Seed, copy the prompt into Claude Code and approve its calls, check its answer against What you should see.
+- An AI scenario's `steps`: for `mcp`, connect the AI agent to the local MCP server once (its own command, e.g. `claude mcp add …` in Claude Code, the token's source; never a token); for `api`, where the agent gets the API token. Then press ▶ Seed, copy the prompt into the agent and approve its calls, check its answer against What you should see.
 - A scenario whose `expect` doesn't match what the app should do → report it; don't change `use-cases.js`.
 
 ### 5b. List the secrets (`.env.example`)
@@ -228,7 +239,7 @@ Do this after step 7 with the app up and `server.mjs` running, or when the user 
         - `job`: its command, run in `appDir`.
     - Record every call in order: `{ role, tool, arguments, isError, response }` for MCP, `{ command, isError, response }` for an API call (the `curl` / `grpcurl` line, token masked) or a job, `{ lookup }` for a value found another way. The response as returned, masked (Hard Rule 10).
     - Compare with `expect`. Pass only when every item matches. A value that comes from the mock (an id, a count) and differs only because the local data differs is a pass with a note; a different message, status or field is a fail.
-- Write `live/results.js`: `PLAYED_RESULTS[<id>] = { status, by, at, note, calls }`. `note` is one line starting with who and when ("Claude over MCP, 2026-10-14: …"). An AI scenario that can't be played gets `status: ""` and the reason in `note`.
+- Write `live/results.js`: `PLAYED_RESULTS[<id>] = { status, by, at, note, calls }`. `note` is one line starting with who and when ("<agent name> over MCP, 2026-10-14: …"). An AI scenario that can't be played gets `status: ""` and the reason in `note`.
 - Write `live/ai-results.md`, the report:
     - Title and date; the stack (web, API, MCP endpoint, play server).
     - **How it ran**: auth, MCP transport, how data was seeded, local stand-ins for the mock's ids.
@@ -250,4 +261,4 @@ Do this after step 7 with the app up and `server.mjs` running, or when the user 
     1. Copy `live/.env.example` to `live/.env` and fill in the values. A value already set in the shell wins.
     2. `node <plan>/live/server.mjs --up` (starts the app, waits for it, serves the page). Without `--up` when the app is already running.
     3. Open the URL it prints. Pick a scenario, play it, mark Pass or Fail, then "Copy as Markdown" under Results. To test again, **Clear** (per use case) or **Clear all** (bottom right) drops the Pass / Fail marks and notes.
-    4. An AI scenario already shows the agent's result and its calls. To check it yourself: ▶ Seed, Copy prompt, paste it into Claude Code.
+    4. An AI scenario already shows the agent's result and its calls. To check it yourself: ▶ Seed, Copy prompt, paste it into your AI agent.

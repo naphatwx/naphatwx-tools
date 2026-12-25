@@ -25,10 +25,11 @@ files written + verified
 
 ## 3. Brief for each agent
 
-- Open the file in a headless browser (Playwright when installed, else Chrome / Chromium `--headless`, with `--allow-file-access-from-files`). Add `--use-mock-keychain --password-store=basic` to the launch args, so macOS never asks for the keychain.
+- Open the file in a headless browser (Playwright when installed, else Chrome / Chromium `--headless`; on macOS Chrome is not in `PATH`, it is `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`; with `--allow-file-access-from-files`). Add `--use-mock-keychain --password-store=basic` to the launch args, so macOS never asks for the keychain.
     - Widths: 1300, 1920 and 2560px. A full-window page (slides, a mock frame) also at 1280×720; step through every slide or state.
     - Take a full-page screenshot at each width and look at it.
-    - No browser at all → read the HTML and CSS instead, and say the review is static.
+    - Your sandbox stops the browser → ask the user to allow that command.
+    - No browser, or it can't start → read the HTML and CSS instead: check that every connector starts and ends on a node and that text fits its box. Say the review is static and give the error. Never skip the browser without trying it.
 - Look for:
     - a page wider than the window (`document.documentElement.scrollWidth > innerWidth`);
     - text that overlaps, is clipped, or runs out of its box; long words or code that do not wrap or scroll;

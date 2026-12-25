@@ -54,10 +54,10 @@ free_name() {
   echo "$candidate"
 }
 
-# Newest file time (epoch seconds) inside a file or folder; BSD and GNU stat.
+# Newest file time (epoch seconds) inside a file or folder. GNU stat first: its -f prints other text instead of failing clean.
 newest() {
-  find "$1" -type f -exec stat -f %m {} + 2>/dev/null | sort -n | tail -1 ||
-    find "$1" -type f -exec stat -c %Y {} + | sort -n | tail -1
+  find "$1" -type f -exec stat -c %Y {} + 2>/dev/null | sort -n | tail -1 ||
+    find "$1" -type f -exec stat -f %m {} + | sort -n | tail -1
 }
 
 # e2e-results/ and scripts/smoke/results/ hold one folder per spec (or _adhoc): the newer copy wins.

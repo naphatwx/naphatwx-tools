@@ -34,8 +34,9 @@ only the user can start. Rounds go on until no decision is left open.
   phase or task it blocks. Only the user can defer; the decider never does.
 - The grill ends when `grilling` asks to confirm shared understanding and gets a yes. That yes ends the
   grill only: go straight on to step 4. The go-ahead to code is "implement" in step 6.
-- `grilling` missing → stop and tell the user to install it:
-  `/plugin install mattpocock-skills@claude-plugins-official`
+- `grilling` missing → stop and tell the user to install it. Claude Code:
+  `/plugin install mattpocock-skills@claude-plugins-official`. Another tool: the `grilling` skill of
+  https://github.com/mattpocock/skills, in that tool's skills folder.
 
 ### Auto-answer
 

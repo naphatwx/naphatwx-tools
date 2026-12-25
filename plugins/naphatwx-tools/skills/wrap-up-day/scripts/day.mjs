@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // One local day of work: Claude Code sessions (~/.claude/projects/*/*.jsonl) and the user's git commits,
 // grouped by workspace (the main repo of each session's folder; worktrees fold into their repo).
-// Usage: node day.mjs [--date YYYY-MM-DD]   (default today)   |   node day.mjs --self-test
+// --repo adds a repo that has no session that day, so its commits still count.
+// Usage: node day.mjs [--date YYYY-MM-DD] [--repo <path> ...]   (default today)   |   node day.mjs --self-test
 import { readdirSync, readFileSync, statSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
-import { join, basename, dirname } from 'node:path';
+import { join, basename, dirname, resolve } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -102,7 +103,8 @@ function workspaceOf(cwd) {
 }
 
 function main() {
-  const date = arg('date') ?? new Date().toLocaleDateString('sv');
+  const today = new Date().toLocaleDateString('sv');
+  const date = arg('date') ?? today;
   const from = new Date(`${date}T00:00:00`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(from)) throw new Error(`--date must be YYYY-MM-DD, got ${date}`);
   const to = new Date(from.getTime() + 864e5);
@@ -118,11 +120,18 @@ function main() {
     }
   }
 
+  // `git status` shows only now, so a past day gets no count.
+  const uncommitted = (cwd) => (date === today ? git(cwd, 'status', '--porcelain').split('\n').filter(Boolean).length : undefined);
   const spaces = {};
   const cache = {};
   for (const s of sessions.sort((a, b) => a.sortKey.localeCompare(b.sortKey))) {
     const ws = (cache[s.cwd] ??= s.cwd ? workspaceOf(s.cwd) : { root: s.cwd, repo: false });
     (spaces[ws.root] ??= { workspace: basename(ws.root), root: ws.root, repo: ws.repo, sessions: [] }).sessions.push(s);
+  }
+  for (const path of process.argv.flatMap((a, i) => (a === '--repo' ? [process.argv[i + 1]] : []))) {
+    const ws = workspaceOf(resolve(path));
+    if (!ws.repo) throw new Error(`--repo is not a git repo: ${path}`);
+    if (!spaces[ws.root]) spaces[ws.root] = { workspace: basename(ws.root), root: ws.root, repo: true, sessions: [], uncommitted: uncommitted(resolve(path)) };
   }
   for (const w of Object.values(spaces)) {
     w.activeMin = unionMin(w.sessions.flatMap((s) => s.intervals));
@@ -145,8 +154,8 @@ function main() {
   for (const s of sessions) {
     delete s.intervals;
     delete s.sortKey;
-    // Uncommitted files now, per checkout (a worktree has its own).
-    try { s.uncommitted = dirty[s.cwd] ??= git(s.cwd, 'status', '--porcelain').split('\n').filter(Boolean).length; } catch { /* not a repo */ }
+    // Per checkout: a worktree has its own.
+    try { s.uncommitted = dirty[s.cwd] ??= uncommitted(s.cwd); } catch { /* not a repo */ }
   }
   const workspaces = Object.values(spaces).sort((a, b) => b.activeMin - a.activeMin);
   process.stdout.write(JSON.stringify({ date, activeMin: unionMin(all), sessionCount: sessions.length, workspaces }, null, 1) + '\n');
