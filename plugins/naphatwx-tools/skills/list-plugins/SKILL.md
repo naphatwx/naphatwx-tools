@@ -15,6 +15,7 @@ List the tool you run in, unless the user names another. Change nothing.
 | Antigravity CLI | `agy plugin list --json` |
 | Kiro | `~/.kiro/powers/installed.json`, and the skill folders in `~/.kiro/skills/` and `.kiro/skills/` |
 
+- Not Claude Code, and `apm` is on the machine → also run `apm list -g -t <codex | antigravity | kiro>` for the tool you run in: the tool's own list does not show what APM installed. Group those skills by package under "Installed with APM", and list no skill twice.
 - Not Claude Code → get what the source gives, then go to step 4. Use the same format, leave out every field and table the source does not give, and write a skill the way that tool calls it.
 - Never show `~/.claude` as another tool's plugins.
 

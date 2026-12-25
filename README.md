@@ -38,50 +38,72 @@ Each skill folder has a `README.md` with diagrams of how it works.
 
 ## Prerequisites
 
-- **Git** installed.
-- **Claude Code**, **Codex**, **Antigravity CLI** or **Kiro** installed.
+- **Git** and [**APM**](https://microsoft.github.io/apm/getting-started/installation/) (`brew install apm`).
+- **Claude Code**, **Codex**, **Antigravity CLI** or **Kiro**.
 
 ---
 
 ## 📥 Installation
 
-### Claude Code
+Install once for your whole account. The skills are then there in every project:
 
-Register this repository as a plugin marketplace, then install the plugin.
+- **Nothing to add per project.** One install covers every repo, and no plugin files land in your repos or your team's git status.
+- **One version everywhere.** One update reaches every project.
+- **Works in git worktrees.** `ship-task` makes one per task, and Claude Code [can miss an APM project install there or load the wrong version](https://github.com/anthropics/claude-code/issues/111812).
 
-> **Note:** Use the HTTPS URL (not SSH) to ensure compatibility.
+### 1. Add the marketplace
 
 ```bash
-/plugin marketplace add https://github.com/naphatwx/naphatwx-tools.git
-/plugin install naphatwx-tools@naphatwx-marketplace
+apm marketplace add naphatwx/naphatwx-tools
 ```
 
-### Codex
+### 2. Install for your AI tool
+
+There is no default tool, so always name yours with `--target`:
 
 ```bash
+apm install -g naphatwx-tools@naphatwx-marketplace --target <tool>
+```
+
+| AI tool | `<tool>` |
+|---|---|
+| Claude Code | `claude` |
+| Codex | `codex` |
+| Kiro | `kiro` |
+| Antigravity CLI (skills not tested there yet) | `antigravity` |
+
+- Several tools: `--target claude,kiro`.
+- Keep the `-g`: without it, APM installs into the current project only.
+- Without `--target`, APM picks the tools it finds, or GitHub Copilot when it finds none.
+- Claude Code or Codex already has this plugin from its own marketplace? Remove that one first, or every skill and hook loads twice: `claude plugin uninstall naphatwx-tools@naphatwx-marketplace` or `codex plugin remove naphatwx-tools@naphatwx-marketplace`.
+
+Start a new session in your AI tool after the install.
+
+### Update, add a tool, remove
+
+```bash
+# Update
+apm update -g
+
+# Add a tool later (here: codex). A second `--target` install alone is undone by the next update.
+(cd ~/.apm && apm targets add codex) && apm install -g
+
+# Remove
+apm uninstall -g naphatwx-tools@naphatwx-marketplace
+```
+
+### Without APM
+
+Claude Code and Codex can also install it for your whole account by themselves:
+
+```bash
+# Claude Code
+claude plugin marketplace add https://github.com/naphatwx/naphatwx-tools.git
+claude plugin install naphatwx-tools@naphatwx-marketplace --scope user
+
+# Codex
 codex plugin marketplace add https://github.com/naphatwx/naphatwx-tools.git
 codex plugin add naphatwx-tools@naphatwx-marketplace
-```
-
-### Antigravity CLI
-
-Written from its docs, not tested yet. It replaces Gemini CLI, which no longer accepts personal accounts ([migration guide](https://antigravity.google/docs/cli/gcli-migration)).
-
-```bash
-git clone https://github.com/naphatwx/naphatwx-tools.git
-agy plugin install "$PWD/naphatwx-tools/plugins/naphatwx-tools"
-```
-
-To update, run `git pull` in the clone and install again: Antigravity CLI keeps its own copy.
-
-### Kiro
-
-Link every skill folder into your Kiro skills folder. Run it again after an update that adds a skill.
-
-```bash
-git clone https://github.com/naphatwx/naphatwx-tools.git
-mkdir -p ~/.kiro/skills
-ln -sfn "$PWD"/naphatwx-tools/plugins/naphatwx-tools/skills/* ~/.kiro/skills/
 ```
 
 ### What differs outside Claude Code
@@ -89,11 +111,11 @@ ln -sfn "$PWD"/naphatwx-tools/plugins/naphatwx-tools/skills/* ~/.kiro/skills/
 | | Codex | Antigravity CLI (not tested) | Kiro |
 |---|---|---|---|
 | Start a skill by name | `$ship-task` | `/ship-task` | `/ship-task` |
-| The 6 skills only you may start (`ship-task`, `ship-task-with-speckit`, `update-merge-request`, `commit-staged-changes`, `copy-reports`, `setup-device`) | blocked for the model | blocked for the model | a line in the skill asks the model not to, and Kiro asks before it loads a skill |
+| The 6 skills only you may start (`ship-task`, `ship-task-with-speckit`, `update-merge-request`, `commit-staged-changes`, `copy-reports`, `setup-device`) | blocked for the model | a line in the skill asks the model not to | a line in the skill asks the model not to, and Kiro asks before it loads a skill |
 | `retro`, `wrap-up-day` | git data only, no times | git data only, no times | git data only, no times |
 | `setup-device` | sets up Claude Code | sets up Claude Code | sets up Claude Code |
 | The browser check of a generated page | the sandbox stops Chrome: approve the command when Codex asks | not tested | works |
-| The hooks below | no | no | no |
+| The response rules hook below | APM installs it, not tested | no | APM installs it, not tested |
 
 You let Kiro load every skill without asking? This rule in `~/.kiro/settings/permissions.yaml` keeps the question for the 6 skills:
 
@@ -112,7 +134,7 @@ Some skills call MCP servers (GitLab, Jenkins). `setup-device` installs them for
 
 ## 🧩 Response Rules Hook
 
-Claude Code only.
+Made for Claude Code.
 
 The plugin ships a hook that injects chat formatting rules (plain language, short answers). It is always on.
 

@@ -15,7 +15,7 @@ Lists the plugins or extensions of the AI tool you run it in (Claude Code, Codex
 
 ## How it works
 
-In Claude Code it reads the local plugin folders, as below. In Codex and Antigravity CLI it runs their own list command; in Kiro it reads `~/.kiro`. It changes nothing.
+In Claude Code it reads the local plugin folders, as below. In Codex and Antigravity CLI it runs their own list command; in Kiro it reads `~/.kiro`. In those three it also lists what APM installed. It changes nothing.
 
 ```mermaid
 graph TD

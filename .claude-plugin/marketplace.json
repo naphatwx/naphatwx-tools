@@ -1,15 +1,14 @@
 {
-    "name": "naphatwx-marketplace",
-    "owner": {
-        "name": "naphatwx"
-    },
-    "autoUpdate": true,
-    "plugins": [
-        {
-            "name": "naphatwx-tools",
-            "source": "./plugins/naphatwx-tools",
-            "description": "My personal tools",
-            "version": "1.9.374"
-        }
-    ]
+  "name": "naphatwx-marketplace",
+  "owner": {
+    "name": "naphatwx"
+  },
+  "plugins": [
+    {
+      "name": "naphatwx-tools",
+      "description": "My personal tools",
+      "version": "1.9.375",
+      "source": "./plugins/naphatwx-tools"
+    }
+  ]
 }

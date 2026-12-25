@@ -7,7 +7,7 @@
 - `theme/other-tools.md` tells the other tools how to read those features. `node theme/sync.mjs` copies it into every `SKILL.md` between the `<!-- other-tools:start -->` and `<!-- other-tools:end -->` markers; `--check` fails when a skill uses one of those features and has no markers. Put them before the first `##` heading.
   - Never write a literal `$ARGUMENTS` or `${CLAUDE_SKILL_DIR}` in that note: Claude Code fills them in there too.
   - A Claude Code feature the note does not cover (session files, `claude ...` commands, status line, `context: fork`) → say in the skill what the other tools do instead.
-- A skill with `disable-model-invocation: true` also needs `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex ignores the field) and the line "Run this skill only when the user asked for it. Otherwise stop." (Kiro has no such field).
+- A skill with `disable-model-invocation: true` also needs `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (Codex ignores the field) and the line "Run this skill only when the user asked for it. Otherwise stop." (Kiro has no such field; Antigravity CLI documents it only for its own plugins).
 - Quote an `argument-hint` that starts with `[`: strict YAML parsers reject it.
 - Frontmatter: `name` + `description` are required. Optional: `allowed-tools` (read-only commands only, never writes or MCP tools), `argument-hint`, `disable-model-invocation`, `user-invocable`, `context`, `background`.
 - `context: fork` runs a skill in a fresh sub-agent that does not see the chat. Use it only for skills that ask the user nothing and return one report (e.g. `check-job`). It runs in the background by default; add `background: false` only when the skill needs a tool that background sub-agents lack.
@@ -66,12 +66,15 @@
 
 | File | Tool |
 |------|------|
-| `.claude-plugin/marketplace.json` | Claude Code marketplace |
+| `apm.yml` | [APM](https://github.com/microsoft/apm) marketplace, the source of `marketplace.json` |
+| `plugins/naphatwx-tools/apm.yml` | APM package |
 | `plugins/naphatwx-tools/.claude-plugin/plugin.json` | Claude Code plugin (lists each skill) |
-| `plugins/naphatwx-tools/.antigravity-plugin/plugin.json` | Antigravity CLI plugin |
+| `.claude-plugin/marketplace.json` | Marketplace that APM, Claude Code and Codex read. Built by `apm pack`; never edit it |
 
-- Codex reads the two Claude Code files. Kiro has no manifest: the user links the skill folders into `~/.kiro/skills/`.
-- Hooks run in Claude Code only. Do not add `hooks/hooks.json` for another tool: Claude Code loads it too.
+- APM installs the skills for every tool. Never add `targets:` to an `apm.yml`: the user picks the tool with `--target`.
+- Keep the skills in `skills/`, not in `.apm/`: Claude Code and Codex also install this plugin without APM.
+- The README tells users to install for the whole account only (`-g`). Never add steps for a project install.
+- Hooks are written for Claude Code. APM also copies them to Codex and Kiro. Do not add `hooks/hooks.json` for another tool: Claude Code loads it too.
 - `docs/claude-code-only.md` is the history of 1.9.333, when the other tools were dropped.
 
 ## Versioning Rule
@@ -79,10 +82,10 @@
 When any skill or hook is added, updated, or removed, you **must** bump the `version` field (patch increment) in all three:
 
 1. `plugins/naphatwx-tools/.claude-plugin/plugin.json`
-2. `.claude-plugin/marketplace.json`
-3. `plugins/naphatwx-tools/.antigravity-plugin/plugin.json`
+2. `plugins/naphatwx-tools/apm.yml`
+3. `apm.yml`
 
-All three files must always have matching versions.
+All three files must always have matching versions. Then run `apm pack` to rebuild `marketplace.json`, and `apm pack --check-versions --check-clean` before committing. That check does not read `plugin.json`.
 
 A README-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps all three.
 

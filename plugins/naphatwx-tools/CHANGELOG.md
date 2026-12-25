@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.375
+
+**Install with APM**
+
+- The repo is an APM marketplace: `apm.yml` at the root and in the plugin folder. No default AI tool: pick yours with `--target`.
+- The README installs for the whole account only.
+- `marketplace.json` is built by `apm pack`. `.antigravity-plugin/` is gone, because APM installs the skills there without it.
+- list-plugins also lists what APM installed.
+
 ## 1.9.374
 
 **Codex, Antigravity CLI and Kiro support**
