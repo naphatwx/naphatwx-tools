@@ -11,6 +11,7 @@ Carries one feature, bug fix or hotfix from idea to a merge-ready branch, in the
 - Add `auto mode` (`/ship-task auto mode add CSV export`) to run every phase with no stop and no question: it commits and pushes each phase to the task branch and leaves the draft MR for you to review.
 - Phase 5 writes `<tasks folder>/043-slug/README.md`: one standalone file that explains the whole feature (what, why, how to try it, key decisions), with no progress, status or IDs. `/ship-task 043 readme` re-writes it at any time.
 - After `Phase: done`, run `/naphatwx-tools:retro <NNN>` to see the time per phase and your working stats.
+- After the MR is merged, run `/ship-task 043 done` (or say `done` in the task's session) to clean your device.
 - Slash only. The agent never starts it by itself.
 
 | You want | Use instead |
@@ -52,6 +53,7 @@ flowchart TD
     end
 
     D --> DONE([ready to merge])
+    DONE -->|you merge, then say done| CLEAN[check, show the list, you say yes, clean this device]
     AUTO[/auto mode/] -.->|no stops, commit and push each phase, draft MR for your review| DONE
     ASK[/you ask for a gate, any phase/] -.-> ON[gate runners, report only]
 ```
@@ -76,13 +78,33 @@ flowchart TD
 - The main agent only orchestrates. App code is changed by owner sub-agents.
 - How work is split across sub-agents (per app, per folder, one for all) is the repo's rule: the profile's `Agent split`, else the root guide, else one agent per role. Reviewers are always fresh agents, three per scope: `standard`, `requirement` and `cleanup`.
 
+## Clean your device: `done`
+
+1. Checks each repo: its MR is merged, no uncommitted or untracked files, every local commit is in the merged MR. A repo that fails is left alone, with the reason.
+2. Shows the exact list and asks once, in auto mode too.
+3. Saves reports (test results, deploy plans) into the task folder.
+4. Removes what belongs to this task only:
+
+| Item | Removed |
+|---|---|
+| Dev servers | those still listening on a port from the worktree |
+| Docker | the worktree's containers, volumes, networks and the images it built |
+| Worktree | the folder, with its caches and git-ignored files (`.env`); the list names them |
+| Branch | the local branch |
+| Workspace file | only when it holds nothing but this task's folders |
+
+- Volumes hold local database data. They cannot be brought back.
+- A docker project is this task's when it runs from the worktree and is named after its folder (`<folder>` or `<folder>-<hash>`). With any other name, its containers go and its volumes stay, shown as `KEPT`.
+- Never touched: the task folder, main checkouts and their docker data, other tasks, the remote branch, shared caches (docker build cache, package caches).
+- `scripts/cleanup.mjs` does the checks and the removing. `node scripts/cleanup.mjs --self-test` tests it.
+
 ## Project profile
 
 The flow reads a `## Flow profile` section in the project's root `AGENTS.md` or `CLAUDE.md`: apps, guides, agent split, owner agents, gate commands, integration tests, numbered folders, docs paths. With no profile, it detects what it can, asks you for the rest, and offers to save it. See [references/profile.md](references/profile.md).
 
 ## Input → output
 
-Input: `<what you want | task number [phase] | (empty)>`
+Input: `<what you want | task number [phase | readme | done] | (empty)>`
 
 Output:
 

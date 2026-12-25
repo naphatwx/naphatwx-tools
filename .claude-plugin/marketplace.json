@@ -7,7 +7,7 @@
     {
       "name": "naphatwx-tools",
       "description": "My personal tools",
-      "version": "1.9.376",
+      "version": "1.9.377",
       "source": "./plugins/naphatwx-tools"
     }
   ]

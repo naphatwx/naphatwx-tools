@@ -41,7 +41,7 @@ another checkout, can collide by merge time.
 
 After the gate passes, run the `naphatwx-tools:deployment-plan` skill once for the task, with the Skill tool, in the current repo's worktree. Pass the task folder and every MR URL from `## Status` (no MR → the branch). Put the plan's file path in `## Status`.
 
-Report per scope and per test run, plus the deployment plan path. Set the `status.md` status line to `Phase: done`. Auto mode: then the End step (`SKILL.md` → Auto mode). End the report with one line: `Retro: /naphatwx-tools:retro <NNN>`.
+Report per scope and per test run, plus the deployment plan path. Set the `status.md` status line to `Phase: done`. Auto mode: then the End step (`SKILL.md` → Auto mode). End the report with two lines: `Retro: /naphatwx-tools:retro <NNN>` and `After the merge: /naphatwx-tools:ship-task-with-speckit <NNN> done` (cleans this device).
 
 If the target branch moves after this → redo the number check. Re-gate only the scopes the new merge changed.
 

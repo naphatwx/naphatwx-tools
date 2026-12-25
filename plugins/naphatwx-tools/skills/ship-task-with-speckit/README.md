@@ -7,6 +7,7 @@ The `naphatwx-tools:ship-task` phases, with [Spec Kit](https://github.com/github
 - You want Spec Kit's spec → plan → tasks → implement flow, but with ship-task's stops, review and pre-merge gate.
 - Needs the `specify` CLI and Spec Kit core in the repo: run `/ship-task-with-speckit setup` once per repo.
 - Run: `/ship-task-with-speckit add CSV export to the users page` (add `auto-answer` to let a decider answer the clarify questions after scope), `/ship-task-with-speckit 043` to resume task 043, or `/ship-task-with-speckit` for status. `/ship-task-with-speckit 043 readme` re-writes the task's `README.md`.
+- After the MR is merged, `/ship-task-with-speckit 043 done` cleans your device: worktrees, local branches, docker containers and volumes. It checks first and asks once. See [ship-task](../ship-task/README.md#clean-your-device-done). The task folder goes with the worktree (it is in the merged branch); reports are saved to `<NNN>-<slug>-reports/` next to the worktrees.
 - Add `auto mode` (`/ship-task-with-speckit auto mode add CSV export`) to run every phase with no stop and no question: it commits and pushes each phase to the task branch and leaves the draft MR for you to review.
 - Slash only. The agent never starts it by itself.
 
@@ -52,6 +53,7 @@ flowchart TD
     end
 
     D --> DONE([ready to merge])
+    DONE -->|you merge, then say done| CLEAN[check, show the list, you say yes, clean this device]
     AUTO[/auto mode/] -.->|no stops, commit and push each phase, draft MR for your review| DONE
 ```
 
@@ -68,7 +70,7 @@ flowchart TD
 
 ## Input → output
 
-Input: `<setup | what you want | task number [phase] | (empty)>`
+Input: `<setup | what you want | task number [phase | readme | done] | (empty)>`
 
 Output:
 

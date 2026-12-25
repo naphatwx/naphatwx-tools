@@ -1,7 +1,7 @@
 ---
 name: ship-task-with-speckit
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases ("auto mode" runs them all with no stop, commits and pushes each phase, and leaves the MR for the user to review), with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, review (speckit converge + fresh reviewers), tests, docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. Works on any project. Slash only.
-argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme] | (empty = status)>
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases ("auto mode" runs them all with no stop, commits and pushes each phase, and leaves the MR for the user to review), with Spec Kit (github/spec-kit) writing the plan and the code - plan (speckit specify, clarify, plan, tasks, analyze), a plan stop, code (speckit implement), a stop for the user, review (speckit converge + fresh reviewers), tests, docs, pre-merge gate. The plan is a specs/NNN-slug/ folder. "/ship-task-with-speckit setup" installs Spec Kit core in a repo. After the merge, "/ship-task-with-speckit <number> done" removes the task's worktrees, local branches and docker containers and volumes from this device. Works on any project. Slash only.
+argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme | done] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -44,6 +44,7 @@ Phase 3  Review     speckit converge + 3 fresh reviewers per scope (standard, re
 Phase 4  Tests      owners run speckit implement on the [TEST] tasks; run nothing
 Phase 5  Docs       update the docs the profile lists, task README.md, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
+Done                after the merge, when the user says "done": clean this device
 ```
 
 With `auto mode` the ■ stops are skipped and each phase ends in a commit and push (below).
@@ -58,6 +59,7 @@ README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others,
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
 | README, 5, `readme` | `${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
+| `done` | `${CLAUDE_SKILL_DIR}/../ship-task/references/done.md` |
 
 ## Auto mode
 
@@ -94,6 +96,7 @@ Run every phase in order and ask the user nothing:
    - Empty → list every `specs/*/status.md` of this repo and its worktrees (`git worktree list`) not at `Phase: done`, with its number, phase and next step; ask which to pick up. Stop.
    - A task number (`043`) or a task folder, found in `specs/` of this repo or its worktrees → resume at the phase in its `status.md`. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it. Write the status line links first (below). Branches already cut → then run the workspace file step (Branches, step 6) and record a new file (step 7).
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/../ship-task/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
+   - `done`, after a task number or alone, also as a later message in this session → `${CLAUDE_SKILL_DIR}/../ship-task/references/done.md`, then stop. Skip steps 2 and 3. It is not a resume: no profile, no links, no other phase file. Alone → the task this session is on; none → ask which task.
    - Anything else → a new task, feature or bug fix alike. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
 2. **Spec Kit check.** No `.specify/` at the repo root (`git rev-parse --show-toplevel`), or no `speckit-*` skills → stop: "Spec Kit is not set up here. Run `/ship-task-with-speckit setup`."
@@ -202,6 +205,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
 - **Local runs in sequence, agent work in parallel.** Anything that uses this machine's processor (build, lint, typecheck, tests, codegen, running the app) runs one at a time, so the device does not overload. Sub-agents that only read, write, fix or review code start together in one message.
 - **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those. Auto mode also commits and pushes each phase. Never merge the MR itself.
+- **Remove worktrees, branches and docker data only through `done`**, after the user says yes to its list. Auto mode never starts it.
 - **No Spec Kit installs inside a task.** Extensions, presets and upgrades are for `setup` or the user.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.

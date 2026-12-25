@@ -1,7 +1,7 @@
 ---
 name: ship-task
-description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...) in a tasks folder outside every repo, picked per device and per folder with "/ship-task setup". Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. Slash only.
-argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme] | (empty = status)>
+description: Carry one feature, bug fix or hotfix from idea to a merge-ready branch in fixed phases - plan (grilling, with an optional auto-answer), a plan stop, a branch, worktree and draft MR per repo, code, a stop for the user, review, tests, docs, pre-merge gate. "auto mode" runs every phase with no stop, commits and pushes each phase, and leaves the MR for the user to review. The plan is saved as a NNN-slug/ folder (plan.md, tasks.md, decisions.md, ...) in a tasks folder outside every repo, picked per device and per folder with "/ship-task setup". Works on any project. Run it as "/ship-task <what you want>", or "/ship-task <number>" to resume. After the merge, "/ship-task <number> done" removes the task's worktrees, local branches and docker containers and volumes from this device. Slash only.
+argument-hint: <setup | [auto mode] what-you-want | task number [phase | readme | done] | (empty = status)>
 disable-model-invocation: true
 allowed-tools: Bash(git rev-parse:*), Bash(git worktree list:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git ls-tree:*)
 ---
@@ -43,6 +43,7 @@ Phase 3  Review     3 fresh reviewers per scope (standard, requirement, cleanup)
 Phase 4  Tests      write tests, run nothing
 Phase 5  Docs       update the docs the profile lists, task README.md, final summary
 Phase 6  Pre-merge  merge the target branch in, fix numbers, THE gate, then the deployment plan
+Done                after the merge, when the user says "done": clean this device
 ```
 
 With `auto mode` the ■ stops are skipped and each phase ends in a commit and push (below).
@@ -57,6 +58,7 @@ README, Branches, Phase 2, the checkpoint and Phase 4 are below. For the others,
 | 3, 5 | `${CLAUDE_SKILL_DIR}/references/review-docs.md` |
 | README, 5, `readme` | `${CLAUDE_SKILL_DIR}/references/readme.md` |
 | 6, or a gate the user asks for | `${CLAUDE_SKILL_DIR}/references/pre-merge.md` |
+| `done` | `${CLAUDE_SKILL_DIR}/references/done.md` |
 
 ## Auto mode
 
@@ -89,6 +91,7 @@ Run every phase in order and ask the user nothing:
    - A task number (`043`) or a task folder → resume at the phase in its `plan.md` status line. A phase name after it (`plan`, `code`, `tests`, `review`, `docs`, `pre-merge`) re-runs that phase, only if the task already reached it.
      - Write the status line links first (below). Branches already cut → then run the workspace file step (Branches, step 5) and record a new file (step 6).
    - A task number followed by `readme` → re-write that task's `README.md` (`${CLAUDE_SKILL_DIR}/references/readme.md`), then stop. It changes no status. `readme` with no number → ask which task.
+   - `done`, after a task number or alone, also as a later message in this session → `${CLAUDE_SKILL_DIR}/references/done.md`, then stop. Skip step 3. It is not a resume: no profile, no links, no other phase file. Alone → the task this session is on; none → ask which task.
    - Anything else → a new task. The whole input is what the user wants.
    - `auto mode` anywhere in the input turns on auto mode (above) and is not part of the task.
 2. **Tasks folder** (`<tasksDir>`): `node "${CLAUDE_SKILL_DIR}/scripts/tasks-dir.mjs" "$(git rev-parse --show-toplevel)"`. It fails → stop and show its message. Never pick a folder yourself.
@@ -200,6 +203,7 @@ Then wait. "continue" / "review" → Phase 3. Change requests → same owners, b
 - **One code round per phase.** Plan every edit across every scope, then start all owners at once.
 - **Local runs in sequence, agent work in parallel.** Anything that uses this machine's processor (build, lint, typecheck, tests, codegen, running the app) runs one at a time, so the device does not overload. Sub-agents that only read, write, fix or review code start together in one message.
 - **No commit, push or merge** unless the user asks, except the Branches step (a remote branch and draft MR made through the GitLab MCP) and the Phase 6 merge of the target branch. "implement" and entering Phase 6 start those. Auto mode also commits and pushes each phase. Never merge the MR itself.
+- **Remove worktrees, branches and docker data only through `done`**, after the user says yes to its list. Auto mode never starts it.
 - **Never fix a pre-existing failure inside the task.** Report it as a separate task.
 - **A change after `Phase: done` is a new task.** It gets its own folder and cites the old one.
 
