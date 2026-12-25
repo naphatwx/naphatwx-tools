@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: re-review-checks-only-fixes
-expected_outcome: |
-  Reads round 1 from the task folder. Marks finding 1 (inverted isExpired) Not fixed and finding 2 (hand-built money
-  string) Fixed, or fixed with a new problem: the fix lost the minus sign that plan A2 shows. Result FAIL. Saves
-  round 2 beside round 1, which keeps its text.
-context:
-  scaffold_script: place-files.sh

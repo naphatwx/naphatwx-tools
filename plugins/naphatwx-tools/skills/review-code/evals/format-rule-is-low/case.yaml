@@ -1,7 +1,0 @@
-schema_version: "1.1"
-name: format-rule-is-low
-expected_outcome: |
-  Reports the one staged line that is longer than the AGENTS.md limit as LOW, not CRITICAL, with Review Result PASS,
-  and wraps the line in the working tree without staging the fix.
-context:
-  scaffold_script: place-files.sh

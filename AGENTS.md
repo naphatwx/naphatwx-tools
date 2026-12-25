@@ -20,7 +20,7 @@
 - Keep every skill, script, template and example generic, so it works in any project. Never name a real project, company, repo, branch, environment, URL, team or person; use placeholders (`my-app`, `main`, `Thing`, `pluto`). This covers names hidden inside code identifiers too. A skill reads project details from the project at run time (its guide, code, config), never from the skill itself. When porting from a project's own skill, keep the method and drop its project parts.
   - Exception: `evals/` may name real test targets (a build URL, an MR, a job), because a test needs a real thing to run on.
 - Create or edit a skill with the `skill-creator` skill: draft or change it, run its `evals/` with and without the change, and review the results before you commit.
-  - `evals/<case-name>/` holds `prompt.md`, `case.yaml` and one `graders/` file per check, in the layout `claude plugin eval` reads.
+  - `evals/<case-name>/` holds `prompt.md`, `case.yaml` and one `graders/` file per check, in the layout `claude plugin eval` reads. Git-ignored: they stay on your machine and never ship with the plugin.
   - Test results go to `skill-workspace/` at the repo root (git-ignored), never into the skill folder.
 - Task output: a skill that makes files for one feature (review-code, deployment-plan, design-feature, generate-use-case, generate-mock-ui, play-scenarios, retro, copy-reports, and any new one) finds the task with `ship-task/references/task-folder.md` and writes into `<task folder>/<its subfolder>`. No task → its own default place. Never guess the task from the branch or worktree.
 - `plugins/naphatwx-tools/hooks/` holds the Claude Code hooks: response rules (always on) and herdr tab name (opt-in by `NAPHATWX_HERDR_TAB_NAME=1`). They are wired inline in `plugin.json`. Don't add a `hooks/hooks.json`: Claude auto-loads it too, and the hook would run twice.
@@ -84,6 +84,6 @@ When any skill or hook is added, updated, or removed, you **must** bump the `ver
 
 All three files must always have matching versions.
 
-A README-only or `evals/`-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps all three.
+A README-only change needs no version bump. A `SKILL.md` change (including moving a diagram out to the README) still bumps all three.
 
 When adding or removing a skill, also update the `skills` list in `plugins/naphatwx-tools/.claude-plugin/plugin.json`.

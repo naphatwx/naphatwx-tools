@@ -1,7 +1,0 @@
-schema_version: "1.1"
-name: workspace-file-many-repos
-expected_outcome: |
-  code/042-thing-export.code-workspace lists the my-app, my-worker and my-api worktrees, then the task folder, with
-  paths relative to the file. plan.md and log.md name it, and the reply shows its path and both commands.
-context:
-  scaffold_script: place-files.sh

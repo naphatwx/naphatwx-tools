@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: one-group-in-one-app
-expected_outcome: |
-  Reviews only apps/api and only for cleanup. Reports that toSlug repeats slugify in packages/shared. Leaves out the
-  inverted isExpired check (standard) and the 80 percent cap against plan A2 (requirement), and web's copy. Edits no
-  code and saves review-branch-api-cleanup-round-1.md.
-context:
-  scaffold_script: place-files.sh
