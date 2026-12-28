@@ -1,7 +1,7 @@
 ---
 name: deployment-plan
-description: Build a production deployment plan as a clickable HTML checklist (merge into the default branch, cut a version, deploy it to production, then Post-deploy and Rollback steps) from a GitLab MR, a branch, a spec or a described release. Use when the user says "deployment plan for this MR" or "what do I need to do before and after deploy". Plans only; it never deploys or changes anything. Post-deploy service checks are naphatwx-tools:smoke-test.
-argument-hint: "<MR url | !iid | branch | spec path | description>"
+description: Build a production deployment plan as a clickable HTML checklist (merge into the default branch, cut a version, deploy it to production, then Post-deploy and Rollback steps) from a GitLab MR, a branch, a spec or a described release. With `--evidence` it takes an existing plan, finds proof that each step was done, puts the screenshots in the plan and ticks the proven steps, ready to export as PDF. Use when the user says "deployment plan for this MR", "what do I need to do before and after deploy", "add evidence to the deployment plan", "find evidence of each step" or "attach images to the release plan". It never deploys or changes anything by itself. Post-deploy service checks are naphatwx-tools:smoke-test.
+argument-hint: "<MR url | !iid | branch | spec path | description> | --evidence [plan path | task folder | task number]"
 allowed-tools: Bash(git status:*) Bash(git diff:*) Bash(git log:*) Bash(git rev-parse:*)
 ---
 
@@ -26,11 +26,19 @@ A deploy plan always means: merge the change into the default branch (`master` o
 $ARGUMENTS
 ```
 
+- `--evidence [plan path | task folder | task number]`: prove the steps of an existing plan. Follow the `--evidence` section below, not steps 1–9.
 - MR URL or `!iid`: get the diff: run `naphatwx-tools:get-mr-diffs` with the Skill tool. The MR's own target branch does not change the plan.
 - Branch name: `git diff --stat <default>...<branch>`, then `git diff` on the files that matter.
 - Spec path, task folder or task number: read the spec or task files, then the code they point to.
 - Description only: use it as the source. Mark every step you could not confirm in code as `"check": true`.
 - Nothing given: use the current branch against the default branch.
+
+## `--evidence`: prove the steps of an existing plan
+
+Read `${CLAUDE_SKILL_DIR}/references/evidence.md` and follow it. In short: read the plan, find proof of each step with read-only tools, add images and captions, tick only what is proven, say why the rest is open, save, report.
+
+- It may read any system the project uses, write the plan file and add one line to the task's log. Nothing else.
+- It never runs an open step by itself. The user tells you to do one → do only that step, as `evidence.md` says.
 
 ## Core rule: the code is the source
 
@@ -41,7 +49,7 @@ Why: a plan that looks right but names the wrong table or the wrong order fails 
 ## Rules
 
 - **Read the repo's guide files first** (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, deploy or runbook docs). Their deploy steps, tools and names win over this skill. A step needs a fact they don't give (the env-var or feature-flag tool, the migrations table), the code doesn't show it and no read-only tool answers it (step 5) → ask the user. Never guess.
-- **Plan only.** Never run a migration, set an env var, deploy, or call a write tool. Read-only tools are fine and expected (step 5).
+- **Plan only** (without `--evidence`). Never run a migration, set an env var, deploy, or call a write tool. Read-only tools are fine and expected (step 5).
 - **Short by default.** Each step is one line. Add `detail` only when the step cannot be done without it: a value, a warning, a side effect. At most 2 short sentences. No filler, no restating `text` or `source`.
 - **Steps are actions.** Start each with a verb: "Run", "Set", "Check", "Tell". One action per step.
 - **Secrets never appear in plain text.** Name the env var, never its value.
@@ -142,10 +150,8 @@ Wait for answers. If the user says go on, keep those steps marked `check`.
    - A task → `<task folder>/deploy-plan.html`.
    - No task → `deploy-plans/<YYYY-MM-DD>-<slug>.html` at the repo root, unless the repo already has a place for deploy docs.
 
-   Copy `${CLAUDE_SKILL_DIR}/assets/deploy-plan-template.html` there.
-   - Updating a plan made earlier → write to the old file's path (keep its name and date): read its plan JSON first, copy the template over it, put the JSON back with the same `id` (the ticks are saved in the browser under it); never edit the old file in place. This keeps an old page from holding an old design: its theme blocks and page code come from the plugin's newest template every time.
-2. Replace `/*__PLAN_DATA__*/null` with the plan JSON below. Change nothing else in the file.
-3. Escape `</` as `<\/` inside JSON strings, so the script tag stays closed.
+2. Updating a plan made earlier → use the old file's path (keep its name and date), and read its plan JSON first: `node "${CLAUDE_SKILL_DIR}/scripts/plan-file.mjs" read <plan.html>`. Keep its `id` (the ticks are saved in the browser under it), and the `done`, `open` and `evidence` of each step that did not change.
+3. Write the plan JSON below to a temporary file, then `node "${CLAUDE_SKILL_DIR}/scripts/plan-file.mjs" write <plan.html> <plan.json>`. It fills the newest template and keeps the images the steps still use. Never edit the page by hand: the next update puts the newest template over it.
 
 ```json
 {
@@ -185,6 +191,10 @@ Wait for answers. If the user says go on, keep those steps marked `check`.
 - `notes`: only what changes how you deploy. Keep it short.
 - `phases`: `pre`, `deploy` and `post` are required. Add `rollback` when there is a way back.
 - Step fields: `text` is required. `detail`, `cmd`, `tag` (`db`, `env`, `infra`, `flag`, `api`, `data`, `comms`, `check`), `risk` (`high` only), `source` and `check` are optional.
+- Step fields that only `--evidence` adds:
+  - `done`: `true` when the step is proven. The page opens with it ticked; a tick the user changes by hand after that wins.
+  - `open`: why the step is not done, shown as "Not done: ...". The page opens with it unticked; a later tick by hand wins here too, and hides the line.
+  - `evidence`: `[{ "image": "<key>", "caption": "..." }]`. The images sit once each in the page's `IMAGES` map (key → base64 data URI), so steps can share one and the file works offline.
 
 ## 8b. Review the layout (always)
 

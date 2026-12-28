@@ -293,7 +293,8 @@
   .steps { list-style: none; margin: 0; padding: 0; }
   .steps > li + li { border-top: 1px solid var(--line); }
   /* The whole row toggles the step; buttons and links inside it keep their own click */
-  .step { display: grid; grid-template-columns: 22px 2.5ch minmax(0, 1fr); gap: 4px 10px; padding: 8px 14px; cursor: pointer; transition: background-color .15s var(--ease); }
+  .step, .more-evidence { display: grid; grid-template-columns: 22px 2.5ch minmax(0, 1fr); gap: 4px 10px; padding: 8px 14px; }
+  .step { cursor: pointer; transition: background-color .15s var(--ease); }
   .step:hover { background: var(--hover); }
   .step input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ok); cursor: pointer; }
   .step .number { color: var(--text-3); font-variant-numeric: tabular-nums; text-align: right; }
@@ -308,6 +309,15 @@
   .step.is-done { background: var(--ok-soft); }
   .step.is-done label { color: var(--text-3); text-decoration: line-through; font-weight: 500; }
   .step.is-done .detail, .step.is-done .command { opacity: .7; }
+  .step .not-done { color: var(--warn); overflow-wrap: anywhere; }
+  .step.is-done .not-done { display: none; }
+  /* The first image sits in .step, so print keeps it with the text. The others follow the row and can move to the next page. */
+  .steps figure { display: grid; gap: 4px; justify-items: start; min-width: 0; margin: 4px 0 0; cursor: auto; }
+  .steps figure img { display: block; max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  .steps figcaption { font-size: var(--fs-meta); overflow-wrap: anywhere; }
+  .more-evidence { padding-top: 0; }
+  .more-evidence figure { grid-column: -2; margin: 0; }
+  .step.is-done ~ .more-evidence { background: var(--ok-soft); }
   .empty { padding: 10px 14px; color: var(--text-3); }
 
   /* PDF: show every step, drop the buttons. */
@@ -315,12 +325,14 @@
     main { padding: 16px; max-width: none; }
     .tools, .command button { display: none !important; }
     .steps > li[hidden] { display: block !important; }
-    .step { break-inside: avoid; }
-    .phase-head { break-after: avoid; }
+    .step, .more-evidence { break-inside: avoid; }
+    /* Leaves room on the page for the step's text, so step and image always fit together */
+    .steps figure img { max-height: 60vh; }
+    .phase-head { break-inside: avoid; break-after: avoid; }
   }
 
   @media (max-width: 600px) {
-    .step { grid-template-columns: 22px minmax(0, 1fr); }
+    .step, .more-evidence { grid-template-columns: 22px minmax(0, 1fr); }
     .step .number { display: none; }
     .step .line { flex-wrap: wrap; }
     .step .line label { flex: 1 1 100%; }
@@ -394,6 +406,8 @@ function addFontSize(target) {
 }
 /* theme:font-size-js:end */
 const DATA = /*__PLAN_DATA__*/null;
+// Evidence images: key -> base64 data URI. Stored once, so steps can share one.
+const IMAGES = /*__PLAN_IMAGES__*/{};
 
 const createElement = (tag, attributes = {}, ...children) => {
   const node = document.createElement(tag);
@@ -430,14 +444,16 @@ const copyButton = (text, what, label = 'Copy') => {
 };
 
 const TAGS = { db: 'DB', env: 'Env', infra: 'Infra', flag: 'Flag', api: 'API', data: 'Data', comms: 'Comms', check: 'Check' };
-const stepId = (phase, index) => phase.key + ':' + index;
+// A checked step (done or open) saves its hand ticks under its own key: ticks from before the check don't count, later ones win.
+const stepId = (phase, index) => phase.key + ':' + index + (phase.steps[index].done ? ':done' : phase.steps[index].open ? ':open' : '');
+const isTicked = (step, id) => state[id] ?? !!step.done;
 
 function markdown() {
   const lines = ['# ' + (DATA.title || 'Deploy plan') + (DATA.env ? ' (' + DATA.env + ')' : ''), ''];
   for (const phase of DATA.phases) {
     lines.push('## ' + phase.title, '');
     phase.steps.forEach((step, i) => {
-      lines.push('- [' + (state[stepId(phase, i)] ? 'x' : ' ') + '] ' + step.text + (step.risk === 'high' ? ' **(high risk)**' : ''));
+      lines.push('- [' + (isTicked(step, stepId(phase, i)) ? 'x' : ' ') + '] ' + step.text + (step.risk === 'high' ? ' **(high risk)**' : ''));
       if (step.cmd) lines.push('  `' + step.cmd + '`');
     });
     lines.push('');
@@ -445,13 +461,17 @@ function markdown() {
   return lines.join('\n');
 }
 
+const figure = ({ image, caption }) => createElement('figure', {},
+  IMAGES[image] ? createElement('img', { src: IMAGES[image], alt: caption }) : null,
+  createElement('figcaption', { class: 'meta' }, caption));
+
 const phaseViews = [];
 function update() {
   let done = 0, total = 0;
   for (const phaseView of phaseViews) {
     let phaseDone = 0;
-    phaseView.rows.forEach(({ row, box, id }) => {
-      const ticked = !!state[id];
+    phaseView.rows.forEach(({ row, box, id, step }) => {
+      const ticked = isTicked(step, id);
       box.checked = ticked;
       row.classList.toggle('is-done', ticked);
       row.parentElement.hidden = hideDone && ticked;
@@ -481,7 +501,7 @@ function render() {
   const hideButton = createElement('button', { type: 'button', 'aria-pressed': 'false' }, 'Hide done');
   hideButton.addEventListener('click', () => { hideDone = !hideDone; hideButton.setAttribute('aria-pressed', String(hideDone)); update(); });
   const resetButton = createElement('button', { type: 'button' }, 'Reset');
-  resetButton.addEventListener('click', () => { if (confirm('Clear every tick on this plan?')) { state = {}; save(state); update(); say('All ticks cleared'); } });
+  resetButton.addEventListener('click', () => { if (confirm('Clear every tick on this plan?')) { state = Object.fromEntries(phaseViews.flatMap(({ rows }) => rows.map(({ id }) => [id, false]))); save(state); update(); say('All ticks cleared'); } });
   const markdownButton = createElement('button', { type: 'button', 'data-what': 'plan as Markdown' }, 'Copy as Markdown');
   markdownButton.addEventListener('click', () => copy(markdown(), markdownButton));
 
@@ -516,6 +536,7 @@ function render() {
       const boxId = 'c-' + id.replace(/[^a-z0-9]/gi, '-');
       const box = createElement('input', { type: 'checkbox', id: boxId });
       box.addEventListener('change', () => { state[id] = box.checked; save(state); update(); say((box.checked ? 'Done: ' : 'Not done: ') + step.text); });
+      const [firstEvidence, ...moreEvidence] = step.evidence || [];
       const row = createElement('div', { class: 'step' },
         box,
         createElement('span', { class: 'number', 'aria-hidden': 'true' }, i + 1),
@@ -527,14 +548,16 @@ function render() {
             createElement('label', { for: boxId }, step.text)),
           step.detail ? createElement('div', { class: 'detail' }, step.detail) : null,
           step.cmd ? createElement('div', { class: 'command' }, createElement('code', {}, step.cmd), copyButton(step.cmd, 'command')) : null,
-          step.source ? createElement('div', { class: 'meta' }, 'From ', createElement('code', {}, step.source)) : null));
+          step.source ? createElement('div', { class: 'meta' }, 'From ', createElement('code', {}, step.source)) : null,
+          step.open ? createElement('div', { class: 'not-done' }, 'Not done: ' + step.open) : null,
+          firstEvidence ? figure(firstEvidence) : null));
       row.addEventListener('click', (e) => {
-        if (e.target.closest('input, label, button, a, code')) return;
+        if (e.target.closest('input, label, button, a, code, figure')) return;
         box.checked = !box.checked;
         box.dispatchEvent(new Event('change'));
       });
-      list.append(createElement('li', {}, row));
-      rows.push({ row, box, id });
+      list.append(createElement('li', {}, row, moreEvidence.map((item) => createElement('div', { class: 'more-evidence' }, figure(item)))));
+      rows.push({ row, box, id, step });
     });
     phaseViews.push({ section, count, bar, pill, rows });
     app.append(section);
