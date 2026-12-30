@@ -259,7 +259,7 @@
   .ph-Review { --ph: var(--bad); }
   .ph-Tests { --ph: var(--ok); }
   .ph-Docs { --ph: var(--neutral); }
-  .ph-Pre-merge { --ph: var(--line-3); }
+  .ph-Pre-merge { --ph: color-mix(in srgb, var(--accent), var(--bad)); }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 10px; }
   .tile { display: grid; gap: 2px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
@@ -283,7 +283,8 @@
   .blocks { grid-column: 1 / -1; margin: 0 0 6px; padding: 8px 12px; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; border-left: 3px solid var(--ph); background: var(--surface-2); border-radius: var(--radius); }
   /* subgrid lines up every block's "what" column */
   .block { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 2px; }
-  .block .when { font-variant-numeric: tabular-nums; }
+  /* fits the widest date, so the text starts at the same place in every phase */
+  .block .when { min-width: 10.5em; font-variant-numeric: tabular-nums; }
   .block .what { overflow-wrap: anywhere; }
   .block ul { grid-column: 2 / -1; margin: 0; padding-left: 1.2em; color: var(--text-2); font-size: var(--fs-meta); }
   .block code { color: var(--text-2); overflow-wrap: anywhere; }
@@ -420,7 +421,7 @@ const createElement = (tag, attributes = {}, ...children) => {
   for (const child of children.flat()) if (child != null) node.append(child.nodeType ? child : document.createTextNode(String(child)));
   return node;
 };
-const hours = (min) => (min >= 60 ? (min / 60).toFixed(1) + ' h' : Math.round(min) + ' min');
+const hours = (min) => (min > 0 && min < 1 ? '<1 min' : min >= 60 ? (min / 60).toFixed(1) + ' h' : Math.round(min) + ' min');
 const section = (title, ...body) => [createElement('h2', {}, title), ...body];
 
 function render() {
